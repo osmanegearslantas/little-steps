@@ -24,6 +24,8 @@ export interface Task {
   steps: Step[];
   done: boolean;
   createdAt: number;
+  /** Tamamlandığı an (ms) */
+  completedAt?: number;
 }
 
 /** Shape returned by the AI organizer (server or local fallback). */

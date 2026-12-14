@@ -190,6 +190,36 @@ export const UserIcon = ({ size = 20, color = colors.inkSoft }: IconProps) => (
   </Svg>
 );
 
+export const HomeIcon = ({ size = 24, color = colors.inkSoft }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path d="M3.5 11L12 4l8.5 7M6 9.5V20h4.5v-5h3v5H18V9.5" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+export const ListIcon = ({ size = 24, color = colors.inkSoft }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path d="M4 6.5l1.5 1.5L8 5.5M4 12.5l1.5 1.5L8 11.5M4 18.5l1.5 1.5L8 17.5M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5" stroke={color} strokeWidth={2.1} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+export const FocusIcon = ({ size = 24, color = colors.inkSoft }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Circle cx={12} cy={12} r={8.5} stroke={color} strokeWidth={2.1} />
+    <Circle cx={12} cy={12} r={4.5} stroke={color} strokeWidth={2.1} />
+    <Circle cx={12} cy={12} r={1.4} fill={color} />
+  </Svg>
+);
+
+export const PawIcon = ({ size = 24, color = colors.inkSoft }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path d="M12 13c-3 0-5.5 2.7-5.5 5 0 1.6 1.4 2.4 3 2 1-.3 1.7-.6 2.5-.6s1.5.3 2.5.6c1.6.4 3-.4 3-2 0-2.3-2.5-5-5.5-5z" fill={color} />
+    <Circle cx={6} cy={10} r={2.1} fill={color} />
+    <Circle cx={18} cy={10} r={2.1} fill={color} />
+    <Circle cx={9.3} cy={5.8} r={2.1} fill={color} />
+    <Circle cx={14.7} cy={5.8} r={2.1} fill={color} />
+  </Svg>
+);
+
 export const SparkleIcon = ({ size = 18, color = colors.lilac }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 24 24">
     <Path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z" fill={color} />

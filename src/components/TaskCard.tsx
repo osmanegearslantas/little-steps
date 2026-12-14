@@ -1,0 +1,112 @@
+import React, { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { formatMinutes, friendlyDue } from '../lib/dates';
+import { formatReminder } from '../lib/reminders';
+import { useStore } from '../store';
+import { colors, font, priorityColor, radius, shadow } from '../theme';
+import type { Task } from '../types';
+import { ReminderChip, ReminderPicker } from './ReminderPicker';
+import { BellIcon, CheckIcon, ClockIcon, PressableScale, ProgressBar, TrashIcon } from './ui';
+
+/** Görev kartı: dokununca adımlar açılır; ana sayfada ve Görevlerim'de kullanılır */
+export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: boolean; onToggle: () => void }) {
+  const { toggleStep, deleteTask, setReminder } = useStore();
+  const [picking, setPicking] = useState(false);
+  const doneCount = task.steps.filter((s) => s.done).length;
+  const total = task.steps.length;
+  const minutesLeft = task.steps.filter((s) => !s.done).reduce((a, s) => a + s.minutes, 0);
+  const due = friendlyDue(task.dueDate);
+  const next = task.steps.find((s) => !s.done);
+
+  return (
+    <View style={[styles.card, task.done && { opacity: 0.6 }]}>
+      <PressableScale onPress={onToggle} haptic={false} style={styles.cardTop}>
+        <View style={[styles.emoji, { backgroundColor: task.done ? colors.leafSoft : colors.bgDeep }]}>
+          <Text style={{ fontSize: 22 }}>{task.done ? '✅' : task.emoji}</Text>
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={[font.h3, task.done && { textDecorationLine: 'line-through' }]} numberOfLines={2}>
+            {task.title}
+          </Text>
+          <View style={styles.metaRow}>
+            <View style={[styles.prioDot, { backgroundColor: priorityColor[task.priority] }]} />
+            <Text style={font.small}>
+              {doneCount}/{total} adım
+            </Text>
+            {!task.done && minutesLeft > 0 && (
+              <View style={styles.metaItem}>
+                <ClockIcon />
+                <Text style={font.small}>{formatMinutes(minutesLeft)}</Text>
+              </View>
+            )}
+            {due && (
+              <Text style={[font.small, due === 'Gecikti' && { color: colors.danger }, due === 'Bugün' && { color: colors.carrotDeep }]}>· {due}</Text>
+            )}
+            {task.reminderAt && !task.done && (
+              <View style={styles.metaItem}>
+                <BellIcon size={13} color={task.reminderFired ? colors.inkFaint : colors.carrotDeep} />
+                <Text style={[font.small, { color: task.reminderFired ? colors.inkFaint : colors.carrotDeep }]}>{formatReminder(task.reminderAt)}</Text>
+              </View>
+            )}
+          </View>
+        </View>
+      </PressableScale>
+
+      <View style={{ marginTop: 12 }}>
+        <ProgressBar value={total ? doneCount / total : 0} color={task.done ? colors.leaf : colors.carrot} height={6} />
+      </View>
+
+      {!expanded && next && !task.done && (
+        <PressableScale onPress={() => toggleStep(task.id, next.id)} style={styles.nextStep}>
+          <View style={styles.checkbox} />
+          <Text style={[font.body, { flex: 1 }]} numberOfLines={1}>
+            <Text style={{ color: colors.inkSoft }}>Sıradaki: </Text>
+            {next.title}
+          </Text>
+        </PressableScale>
+      )}
+
+      {expanded && (
+        <View style={{ marginTop: 10, gap: 2 }}>
+          {task.steps.map((s) => (
+            <PressableScale key={s.id} onPress={() => toggleStep(task.id, s.id)} style={styles.stepRow}>
+              <View style={[styles.checkbox, s.done && styles.checkboxOn]}>{s.done && <CheckIcon size={14} />}</View>
+              <Text style={[font.body, { flex: 1 }, s.done && { color: colors.inkFaint, textDecorationLine: 'line-through' }]}>{s.title}</Text>
+              <Text style={font.small}>{s.minutes} dk</Text>
+            </PressableScale>
+          ))}
+          {!task.done && (
+            <View style={{ marginTop: 6 }}>
+              <ReminderChip value={task.reminderFired ? null : task.reminderAt} onPress={() => setPicking(true)} />
+            </View>
+          )}
+          <ReminderPicker
+            visible={picking}
+            value={task.reminderFired ? null : task.reminderAt}
+            taskTitle={task.title}
+            onClose={() => setPicking(false)}
+            onSave={(at) => setReminder(task.id, at)}
+          />
+          <PressableScale onPress={() => deleteTask(task.id)} style={styles.deleteRow}>
+            <TrashIcon size={16} />
+            <Text style={font.small}>Görevi sil</Text>
+          </PressableScale>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, ...shadow, shadowOpacity: 0.07 },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  emoji: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  prioDot: { width: 8, height: 8, borderRadius: 4 },
+  nextStep: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, backgroundColor: colors.bg, borderRadius: radius.md, padding: 12 },
+  stepRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  checkbox: { width: 24, height: 24, borderRadius: 8, borderWidth: 2.5, borderColor: colors.carrot, alignItems: 'center', justifyContent: 'center' },
+  checkboxOn: { backgroundColor: colors.leaf, borderColor: colors.leaf },
+  deleteRow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end', paddingTop: 8 },
+});

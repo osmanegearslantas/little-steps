@@ -102,7 +102,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const steps = t.steps.map((s) => (s.id === stepId ? { ...s, done: !s.done } : s));
       const allDone = steps.length > 0 && steps.every((s) => s.done);
       if (allDone && !t.done) completedTask = true;
-      return { ...t, steps, done: allDone };
+      return { ...t, steps, done: allDone, completedAt: allDone ? (t.done ? t.completedAt : Date.now()) : undefined };
     });
     // Bir görev ilk kez tamamlandığında 1 havuç kazanılır.
     const next = { ...d, tasks, carrots: d.carrots + (completedTask ? 1 : 0) };
