@@ -4,18 +4,25 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bunny } from '../components/Bunny';
-import { CheckIcon, CloseIcon, KeyboardIcon, MicIcon, PauseIcon, PressableScale } from '../components/ui';
+import { PlanList, PlanThinking } from '../components/PlanPanel';
+import { Button, CheckIcon, CloseIcon, KeyboardIcon, MicIcon, PauseIcon, PencilIcon, PressableScale } from '../components/ui';
+import { organizeTasks } from '../lib/ai';
 import { useSpeech } from '../lib/useSpeech';
 import { useStore } from '../store';
 import { colors, font, radius } from '../theme';
+import type { OrganizeResult } from '../types';
 
 const TIPS = ['“Yarın faturayı ödemem lazım”', '“Cuma annemi arayacağım”', '“Bir ara odamı toplamalıyım”'];
 
 export default function VoiceScreen() {
   const insets = useSafeAreaInsets();
-  const { setTranscript } = useStore();
+  const { setTranscript, addTasks } = useStore();
   const speech = useSpeech();
   const [typing, setTyping] = useState(false);
+  // input: konuşma/yazma · thinking: yapay zeka düşünüyor · plan: adımlar hazır
+  const [phase, setPhase] = useState<'input' | 'thinking' | 'plan'>('input');
+  const [plan, setPlan] = useState<OrganizeResult | null>(null);
+  const runId = useRef(0);
   const [seconds, setSeconds] = useState(0);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
@@ -61,13 +68,94 @@ export default function VoiceScreen() {
     setTyping((t) => !t);
   };
 
+  /** Bitti: söylenenleri/yazılanları yapay zekaya gönder, adımları aynı ekranda göster */
   const finish = async () => {
     if (listening) await speech.pause();
     const text = speech.getText();
     if (!text) return;
     setTranscript(text);
-    router.replace('/review');
+    setPlan(null);
+    setPhase('thinking');
+    const id = ++runId.current;
+    const res = await organizeTasks(text);
+    if (id !== runId.current) return;
+    setPlan(res);
+    setPhase('plan');
   };
+
+  /** Metni değiştirmek için konuşma/yazma ekranına dön */
+  const editText = () => {
+    runId.current++;
+    setPlan(null);
+    setPhase('input');
+    setTyping(true);
+  };
+
+  const savePlan = () => {
+    if (!plan?.tasks.length) return;
+    addTasks(plan.tasks);
+    router.dismissTo('/home');
+  };
+
+  if (phase !== 'input') {
+    const thinking = phase === 'thinking';
+    const count = plan?.tasks.length ?? 0;
+    return (
+      <LinearGradient colors={[colors.night, '#4A3A6B']} style={{ flex: 1 }}>
+        <View style={[styles.wrap, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
+          <View style={styles.topBar}>
+            <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel="Kapat">
+              <CloseIcon color="#fff" />
+            </PressableScale>
+            <View style={styles.timer}>
+              <Text style={styles.timerText}>{thinking ? 'Düşünüyorum' : count ? `${count} görev` : 'Plan'}</Text>
+            </View>
+            <View style={{ width: 44 }} />
+          </View>
+
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 14, paddingTop: 12, paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
+            <View style={styles.planHead}>
+              <Bunny size={74} mood={thinking ? 'thinking' : 'happy'} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.planTitle}>{thinking ? 'Bir saniye…' : count ? 'İşte adım adım planın' : 'Hımm…'}</Text>
+                <Text style={styles.planSub}>
+                  {thinking ? 'Söylediklerini anlamaya çalışıyorum.' : count ? 'İlk adım hep en kolayı. Oradan başla!' : 'Bir iş bulamadım.'}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.saidCard}>
+              <View style={styles.saidHead}>
+                <Text style={styles.saidLabel}>Söylediklerin</Text>
+                <PressableScale onPress={editText} style={styles.saidEdit} accessibilityLabel="Metni değiştir">
+                  <PencilIcon size={14} color="#fff" />
+                  <Text style={styles.saidEditText}>Değiştir</Text>
+                </PressableScale>
+              </View>
+              <Text style={styles.saidText} numberOfLines={5}>
+                {speech.getText()}
+              </Text>
+            </View>
+
+            {thinking ? <PlanThinking /> : plan && <PlanList plan={plan} />}
+          </ScrollView>
+
+          {!thinking && (
+            <View style={styles.planActions}>
+              {count ? (
+                <>
+                  <Button title="Düzenle" variant="secondary" icon={<PencilIcon size={16} color={colors.ink} />} onPress={() => router.replace('/review')} style={{ flex: 1, minHeight: 56 }} />
+                  <Button title="Kaydet" icon={<CheckIcon size={18} />} onPress={savePlan} style={{ flex: 1.4, minHeight: 56 }} />
+                </>
+              ) : (
+                <Button title="Tekrar anlat" onPress={editText} style={{ flex: 1, minHeight: 56 }} />
+              )}
+            </View>
+          )}
+        </View>
+      </LinearGradient>
+    );
+  }
 
   const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
   const ss = String(seconds % 60).padStart(2, '0');
@@ -165,10 +253,10 @@ export default function VoiceScreen() {
             </View>
 
             <View style={styles.sideCtl}>
-              <PressableScale onPress={finish} disabled={!hasText} style={[styles.smallBtn, styles.doneBtn]} accessibilityLabel="Bitti">
+              <PressableScale onPress={finish} disabled={!hasText} style={[styles.smallBtn, styles.doneBtn]} accessibilityLabel="Adımlara ayır">
                 <CheckIcon size={24} />
               </PressableScale>
-              <Text style={styles.ctlLabel}>Bitti</Text>
+              <Text style={styles.ctlLabel}>Adımlara ayır</Text>
             </View>
           </View>
         </View>
@@ -290,9 +378,19 @@ const styles = StyleSheet.create({
   helpBtnText: { color: '#fff', fontWeight: '800', fontSize: 15 },
   error: { color: '#FFB3BD', textAlign: 'center', marginTop: 8, fontWeight: '600' },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 20, paddingHorizontal: 12 },
-  sideCtl: { alignItems: 'center', gap: 6, width: 64 },
+  sideCtl: { alignItems: 'center', gap: 6, width: 80 },
   ctlLabel: { color: 'rgba(255,255,255,0.75)', fontWeight: '700', fontSize: 12 },
   smallBtn: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
   doneBtn: { backgroundColor: colors.leaf },
+  planHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  planTitle: { ...font.h2, color: '#fff' },
+  planSub: { ...font.body, color: 'rgba(255,255,255,0.7)', marginTop: 2 },
+  saidCard: { backgroundColor: 'rgba(255,255,255,0.09)', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', padding: 14, gap: 6 },
+  saidHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  saidLabel: { color: 'rgba(255,255,255,0.6)', fontWeight: '800', fontSize: 12, letterSpacing: 0.4, textTransform: 'uppercase' },
+  saidEdit: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill },
+  saidEditText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  saidText: { color: '#fff', fontSize: 16, lineHeight: 23, fontWeight: '600' },
+  planActions: { flexDirection: 'row', gap: 12, paddingTop: 10, flexShrink: 0 },
   micBtn: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.carrot, alignItems: 'center', justifyContent: 'center' },
 });

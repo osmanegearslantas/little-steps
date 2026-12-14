@@ -53,6 +53,22 @@ ANTHROPIC_API_KEY=sk-ant-... npm start     # http://localhost:8787
 
 Sonra kök dizinde bir `.env` dosyası oluştur: `EXPO_PUBLIC_API_URL=http://<bilgisayarının-IP'si>:8787`
 
+## Netlify'da yayınlama (iPhone'da yapay zeka ile)
+
+Netlify Drop (zip sürükle-bırak) sadece sayfaları yükler; yapay zeka fonksiyonu çalışmaz.
+Yapay zekanın çalışması için siteyi GitHub üzerinden bağla:
+
+1. Kodu bir GitHub deposuna yükle.
+2. app.netlify.com → **Add new site → Import an existing project** → GitHub → depoyu seç.
+   Ayarları `netlify.toml` dosyası verir, bir şey değiştirme.
+3. **Site configuration → Environment variables → Add a variable**:
+   `ANTHROPIC_API_KEY` = console.anthropic.com'dan aldığın anahtar. (Anahtarı asla koda veya sohbete yazma.)
+4. **Deploys → Trigger deploy**. Bitince `https://…netlify.app` adresini iPhone'da Safari'de aç.
+
+Akış: mikrofon → konuş/yaz → **Adımlara ayır** → uygulama `/api/organize` adresine sorar
+(`netlify/functions/organize.mts`) → Claude görevleri ve "nasıl yapılır" adımlarını döndürür → aynı ekranda gösterilir.
+Telefon uygulaması (EAS) için `.env` içine `EXPO_PUBLIC_API_URL=https://SİTEN.netlify.app/api` yaz.
+
 ## Oyunlaştırma kuralları (şimdilik)
 
 - Bir görevin tüm adımları bitince **+1 havuç** kazanılır.

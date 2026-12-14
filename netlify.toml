@@ -1,7 +1,23 @@
+# Netlify: GitHub'a bağlanınca uygulamayı kurar, yapay zeka fonksiyonunu da yayınlar.
+# Gerekli ayar: Site configuration → Environment variables → ANTHROPIC_API_KEY
 [build]
   command = "npx expo export --platform web --output-dir dist"
   publish = "dist"
 
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+
+# Yapay zeka isteği → fonksiyon (SPA kuralından ÖNCE gelmeli)
+[[redirects]]
+  from = "/api/organize"
+  to = "/.netlify/functions/organize"
+  status = 200
+  force = true
+
+# Uygulama içi sayfalar (/home, /voice …) → index.html
 [[redirects]]
   from = "/*"
   to = "/index.html"

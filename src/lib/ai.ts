@@ -1,5 +1,6 @@
+import { Platform } from 'react-native';
 import type { DraftTask, OrganizeResult, Priority } from '../types';
-import { loadSample } from './claudeHost';
+import { isArtifact, loadSample } from './claudeHost';
 import { organizeLocally } from './localOrganizer';
 import { buildOrganizePrompt } from './prompt';
 
@@ -8,6 +9,20 @@ import { buildOrganizePrompt } from './prompt';
  * API anahtarı ASLA uygulamada durmaz; sadece sunucuda durur.
  */
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
+
+/**
+ * Yapay zeka adresi:
+ *  - .env'de EXPO_PUBLIC_API_URL varsa → {adres}/organize  (ör. https://site.netlify.app/api)
+ *  - Netlify'da yayınlanan web sürümü → aynı sitedeki /api/organize fonksiyonu
+ */
+function organizeEndpoint(): string | null {
+  if (API_URL) return `${API_URL.replace(/\/$/, '')}/organize`;
+  if (Platform.OS === 'web' && !isArtifact()) return '/api/organize';
+  return null;
+}
+
+// Aynı metin için ikinci kez sormayalım (ses ekranı → düzenleme ekranı)
+let lastRun: { text: string; promise: Promise<OrganizeResult> } | null = null;
 
 const minDelay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -41,7 +56,19 @@ export function normalizeTasks(raw: unknown): DraftTask[] {
     .slice(0, 12);
 }
 
-export async function organizeTasks(transcript: string): Promise<OrganizeResult> {
+export function organizeTasks(transcript: string): Promise<OrganizeResult> {
+  const text = transcript.trim();
+  if (lastRun?.text === text) return lastRun.promise;
+  const promise = runOrganize(text);
+  lastRun = { text, promise };
+  // Başarısız olursa bir sonraki denemede tekrar sorulsun
+  promise.then((r) => {
+    if (r.source === 'local' && lastRun?.promise === promise) lastRun = null;
+  });
+  return promise;
+}
+
+async function runOrganize(transcript: string): Promise<OrganizeResult> {
   const started = Date.now();
   const now = new Date();
 
@@ -57,11 +84,12 @@ export async function organizeTasks(transcript: string): Promise<OrganizeResult>
   }
 
   // 2) Telefon: kendi sunucumuz üzerinden Claude
-  if (API_URL) {
+  const endpoint = organizeEndpoint();
+  if (endpoint) {
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 45000);
-      const res = await fetch(`${API_URL.replace(/\/$/, '')}/organize`, {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
