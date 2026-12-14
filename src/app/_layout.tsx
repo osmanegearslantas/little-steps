@@ -23,6 +23,7 @@ export default function RootLayout() {
           <Stack.Screen name="tasks" options={{ animation: 'none' }} />
           <Stack.Screen name="settings" options={{ animation: 'none' }} />
           <Stack.Screen name="focus" options={{ animation: 'none' }} />
+          <Stack.Screen name="mascots" options={{ animation: 'none' }} />
           <Stack.Screen name="saved" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="focus-session" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="voice" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />

@@ -7,6 +7,8 @@ import { useBottomInset } from '../lib/layout';
 import { PushNudge, PushSetupSheet, usePushStatus } from '../components/PushSetup';
 import { Bunny, BunnyMood } from '../components/Bunny';
 import { BOTTOM_BAR_SPACE, BottomBar } from '../components/BottomBar';
+import { MascotArt } from '../components/MascotArt';
+import { currentMascot } from '../lib/mascots';
 import { TaskCard } from '../components/TaskCard';
 import { CarrotIcon, Chip, PlusIcon, PressableScale, ProgressRing, UserIcon } from '../components/ui';
 import { startListeningNow } from '../lib/useSpeech';
@@ -37,6 +39,7 @@ export default function HomeScreen() {
   const doneCount = tasks.length - open.length;
 
   const remaining = CARROTS_PER_LEVEL - carrotsInLevel;
+  const buddy = currentMascot(level);
 
   // Web: hatırlatma var ama telefon bildirimi kapalıysa öneri kartı
   const push = usePushStatus();
@@ -71,7 +74,7 @@ export default function HomeScreen() {
           {/* Pofuduk'un etrafında havuç ilerleme halkası */}
           <View style={styles.mascotWrap} accessibilityLabel={`Havuç ilerlemesi: ${carrotsInLevel} / ${CARROTS_PER_LEVEL}`}>
             <ProgressRing value={carrotsInLevel / CARROTS_PER_LEVEL} size={128} stroke={9} color={colors.carrot} track="rgba(255,255,255,0.75)">
-              <Bunny size={92} mood={mood} />
+              {buddy.species === 'rabbit' ? <Bunny size={92} mood={mood} /> : <MascotArt species={buddy.species} size={84} />}
             </ProgressRing>
             <View style={styles.ringBadge}>
               <CarrotIcon size={14} />
@@ -81,10 +84,10 @@ export default function HomeScreen() {
             </View>
           </View>
           <View style={{ flex: 1, gap: 6 }}>
-            <Text style={font.tiny}>SEVİYE {level} · TAVŞAN</Text>
-            <Text style={styles.mascotName}>Pofuduk</Text>
+            <Text style={font.tiny}>SEVİYE {level} · {buddy.animal.toLocaleUpperCase('tr')}</Text>
+            <Text style={styles.mascotName}>{buddy.name}</Text>
             <Text style={styles.mascotHint}>
-              {open.length === 0 ? 'Pofuduk acıktı! Bir görev ekleyelim mi?' : `Yeni arkadaşa ${remaining} havuç kaldı`}
+              {open.length === 0 ? `${buddy.name} acıktı! Bir görev ekleyelim mi?` : `Yeni arkadaşa ${remaining} havuç kaldı`}
             </Text>
           </View>
         </LinearGradient>

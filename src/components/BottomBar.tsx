@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { useBottomInset } from '../lib/layout';
-import { colors, radius, shadow } from '../theme';
+import { colors, shadow } from '../theme';
 import { FocusIcon, HomeIcon, ListIcon, PawIcon, PressableScale, SettingsIcon } from './ui';
 
 export type Tab = 'home' | 'tasks' | 'focus' | 'mascots' | 'settings';
@@ -13,21 +13,16 @@ export type Tab = 'home' | 'tasks' | 'focus' | 'mascots' | 'settings';
  */
 export function BottomBar({ active, above }: { active: Tab; above?: React.ReactNode }) {
   const bottom = useBottomInset();
-  const [soon, setSoon] = useState<string | null>(null);
 
   const go = (tab: Tab) => {
     if (tab === active) return;
-    if (tab === 'mascots') {
-      setSoon('Maskot koleksiyonu çok yakında geliyor 🐰');
-      return;
-    }
-    router.replace(tab === 'home' ? '/home' : tab === 'tasks' ? '/tasks' : tab === 'focus' ? '/focus' : '/settings');
+    const path = { home: '/home', tasks: '/tasks', focus: '/focus', mascots: '/mascots', settings: '/settings' } as const;
+    router.replace(path[tab]);
   };
 
   return (
     <View style={[styles.wrap, { paddingBottom: Math.max(bottom, 10) }]}>
       {above ? <View style={styles.above} pointerEvents="box-none">{above}</View> : null}
-      <SoonToast text={soon} onDone={() => setSoon(null)} />
       <View style={styles.row}>
         <TabButton label="Görevlerim" on={active === 'tasks'} onPress={() => go('tasks')} icon={(c) => <ListIcon color={c} />} />
         <TabButton label="Odak Mod" on={active === 'focus'} onPress={() => go('focus')} icon={(c) => <FocusIcon color={c} />} />
@@ -48,27 +43,6 @@ function TabButton({ label, on, onPress, icon }: { label: string; on: boolean; o
         {label}
       </Text>
     </PressableScale>
-  );
-}
-
-function SoonToast({ text, onDone }: { text: string | null; onDone: () => void }) {
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (!text) return;
-    v.setValue(0);
-    const a = Animated.sequence([
-      Animated.spring(v, { toValue: 1, useNativeDriver: true, bounciness: 8 }),
-      Animated.delay(1500),
-      Animated.timing(v, { toValue: 0, duration: 200, useNativeDriver: true }),
-    ]);
-    a.start(() => onDone());
-    return () => a.stop();
-  }, [text, v, onDone]);
-  if (!text) return null;
-  return (
-    <Animated.View pointerEvents="none" style={[styles.toast, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }]}>
-      <Text style={styles.toastText}>{text}</Text>
-    </Animated.View>
   );
 }
 
@@ -93,15 +67,4 @@ const styles = StyleSheet.create({
   tab: { flex: 1, alignItems: 'center', gap: 3, paddingVertical: 6 },
   tabText: { fontSize: 11, fontWeight: '800' },
   above: { position: 'absolute', bottom: '100%', left: 0, right: 0, alignItems: 'center', paddingBottom: 14 },
-  toast: {
-    position: 'absolute',
-    bottom: '100%',
-    marginBottom: 12,
-    alignSelf: 'center',
-    backgroundColor: colors.ink,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: radius.pill,
-  },
-  toastText: { color: '#fff', fontWeight: '800', fontSize: 14 },
 });
