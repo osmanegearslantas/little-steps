@@ -4,10 +4,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '../lib/layout';
-import { Bunny } from '../components/Bunny';
+import { Buddy } from '../components/Buddy';
 import { ReminderChip, ReminderPicker } from '../components/ReminderPicker';
 import { Button, Chip, ClockIcon, CloseIcon, MicIcon, PencilIcon, PlusIcon, PressableScale, SparkleIcon, TrashIcon } from '../components/ui';
 import { organizeTasks } from '../lib/ai';
+import { currentMascot } from '../lib/mascots';
 import { maskProfanity } from '../lib/contentFilter';
 import { formatMinutes, friendlyDue } from '../lib/dates';
 import { uid, useStore } from '../store';
@@ -102,7 +103,7 @@ export default function ReviewScreen() {
         </View>
 
         <View style={styles.hero}>
-          <Bunny size={92} mood="happy" />
+          <Buddy size={92} mood="happy" />
           <View style={{ flex: 1 }}>
             <Text style={font.h1}>Planın hazır!</Text>
             <Text style={[font.body, { color: colors.inkSoft }]}>
@@ -257,6 +258,7 @@ function ReviewCard({
 }
 
 function Thinking() {
+  const buddyName = currentMascot(useStore().level).name;
   const insets = useSafeAreaInsets();
   const [line, setLine] = useState(0);
   const dots = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
@@ -287,9 +289,9 @@ function Thinking() {
           <Animated.View key={i} style={[styles.thoughtDot, { transform: [{ translateY: d.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }) }] }]} />
         ))}
       </View>
-      <Bunny size={170} mood="thinking" />
+      <Buddy size={170} mood="thinking" />
       <Text style={[font.h2, { marginTop: 24, textAlign: 'center' }]}>{THINKING_LINES[line]}</Text>
-      <Text style={[font.body, { color: colors.inkSoft, marginTop: 6, textAlign: 'center' }]}>Pofuduk her işi minik adımlara ayırıyor</Text>
+      <Text style={[font.body, { color: colors.inkSoft, marginTop: 6, textAlign: 'center' }]}>{buddyName} her işi minik adımlara ayırıyor</Text>
     </View>
   );
 }

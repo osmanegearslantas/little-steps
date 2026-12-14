@@ -5,9 +5,10 @@ import { Animated, LayoutAnimation, Platform, ScrollView, StyleSheet, Text, UIMa
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '../lib/layout';
 import { PushNudge, PushSetupSheet, usePushStatus } from '../components/PushSetup';
-import { Bunny, BunnyMood } from '../components/Bunny';
+import { Buddy } from '../components/Buddy';
+import type { BunnyMood } from '../components/Bunny';
 import { BOTTOM_BAR_SPACE, BottomBar } from '../components/BottomBar';
-import { FoodIcon, MascotArt } from '../components/MascotArt';
+import { FoodIcon } from '../components/MascotArt';
 import { currentMascot, foodWord, mascotForPoints, type MascotInfo } from '../lib/mascots';
 import { TaskCard } from '../components/TaskCard';
 import { Chip, PlusIcon, PressableScale, ProgressRing, UserIcon } from '../components/ui';
@@ -74,7 +75,7 @@ export default function HomeScreen() {
           {/* Arkadaşın etrafında yiyecek ilerleme halkası (her seviyede 20) */}
           <View style={styles.mascotWrap} accessibilityLabel={`${buddy.foodName} ilerlemesi: ${carrotsInLevel} / ${CARROTS_PER_LEVEL}`}>
             <ProgressRing value={carrotsInLevel / CARROTS_PER_LEVEL} size={128} stroke={9} color={colors.carrot} track="rgba(255,255,255,0.75)">
-              {buddy.species === 'rabbit' ? <Bunny holding size={92} mood={mood} /> : <MascotArt species={buddy.species} size={84} />}
+              <Buddy size={92} mood={mood} />
             </ProgressRing>
             <View style={styles.ringBadge}>
               <FoodIcon food={buddy.food} size={14} />

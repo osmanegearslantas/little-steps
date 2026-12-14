@@ -3,8 +3,7 @@ import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BOTTOM_BAR_SPACE, BottomBar } from '../components/BottomBar';
-import { Bunny } from '../components/Bunny';
-import { MascotArt } from '../components/MascotArt';
+import { Buddy } from '../components/Buddy';
 import { ClockIcon, FocusIcon, PressableScale } from '../components/ui';
 import { suggestedMinutes } from '../lib/focus';
 import { currentMascot } from '../lib/mascots';
@@ -29,7 +28,7 @@ export default function FocusScreen() {
             <Text style={font.h1}>Odak Mod</Text>
             <Text style={[font.body, { color: colors.inkSoft, marginTop: 4 }]}>Hangi göreve odaklanalım? Sen çalışırken {buddy.name} {buddy.focusAction} 🌱</Text>
           </View>
-          {buddy.species === 'rabbit' ? <Bunny holding size={84} mood="idle" /> : <MascotArt species={buddy.species} size={84} />}
+          <Buddy size={84} mood="idle" />
         </View>
 
         {open.length === 0 ? (

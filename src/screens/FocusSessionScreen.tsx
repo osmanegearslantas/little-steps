@@ -2,11 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bunny } from '../components/Bunny';
+import { Buddy } from '../components/Buddy';
 import { FocusScene, type ScenePhase } from '../components/FocusScene';
 import { Button, CheckIcon, CloseIcon, PauseIcon, PressableScale, ProgressBar, ProgressRing } from '../components/ui';
 import { Wheel } from '../components/Wheel';
-import { FoodIcon, MascotArt } from '../components/MascotArt';
+import { FoodIcon } from '../components/MascotArt';
 import { foodWord, mascotForPoints, type MascotInfo } from '../lib/mascots';
 import { FOCUS_MAX_MIN, formatClock, planStepTimes, suggestedMinutes } from '../lib/focus';
 import { useBottomInset } from '../lib/layout';
@@ -372,7 +372,7 @@ function Celebrate({
           )}
 
           <View style={styles.levelBox}>
-            {now.species === 'rabbit' ? <Bunny holding size={70} mood="happy" /> : <MascotArt species={now.species} size={66} />}
+            <Buddy mascot={now} size={70} mood="happy" />
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={font.h3}>{leveledUp ? `Yeni arkadaş: ${now.name} ${now.animal}! 🎊` : `${now.name} çok mutlu!`}</Text>
               <ProgressBar value={carrotsInLevel / CARROTS_PER_LEVEL} />

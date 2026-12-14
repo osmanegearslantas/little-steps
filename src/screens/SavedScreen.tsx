@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bunny } from '../components/Bunny';
+import { Buddy } from '../components/Buddy';
 import { BellIcon, Button } from '../components/ui';
 import { useBottomInset } from '../lib/layout';
 import { colors, font, radius, shadow } from '../theme';
@@ -104,7 +104,7 @@ export default function SavedScreen() {
           )}
 
           <View style={styles.bunnyRow}>
-            <Bunny size={64} mood="happy" />
+            <Buddy size={64} mood="happy" />
             <Text style={[font.body, { flex: 1 }]}>Harika! Hepsini küçük adımlara böldüm. Hazır olunca ilk adımla başla 🌱</Text>
           </View>
         </Animated.View>

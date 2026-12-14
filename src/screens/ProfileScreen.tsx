@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '../lib/layout';
-import { Bunny } from '../components/Bunny';
+import { Buddy } from '../components/Buddy';
 import { FoodIcon } from '../components/MascotArt';
 import { currentMascot, foodWord } from '../lib/mascots';
 import { Button, CloseIcon, PressableScale } from '../components/ui';
@@ -42,9 +42,9 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.hero}>
-          <Bunny size={120} mood={saved ? 'happy' : 'idle'} />
+          <Buddy size={120} mood={saved ? 'happy' : 'idle'} />
           <Text style={[font.h2, { marginTop: 4 }]}>{name || 'Dostum'}</Text>
-          <Text style={font.small}>Seviye {level} · Tavşan</Text>
+          <Text style={font.small}>Seviye {level} · {currentMascot(level).name} {currentMascot(level).animal}</Text>
         </View>
 
         <Text style={styles.label}>ADIN</Text>

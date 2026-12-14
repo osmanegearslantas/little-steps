@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '../lib/layout';
-import { Bunny } from '../components/Bunny';
+import { Buddy } from '../components/Buddy';
 import { PlanList, PlanThinking } from '../components/PlanPanel';
 import { Button, CheckIcon, CloseIcon, KeyboardIcon, MicIcon, PauseIcon, PencilIcon, PressableScale } from '../components/ui';
 import { organizeTasks, rememberPlan } from '../lib/ai';
@@ -119,7 +119,7 @@ export default function VoiceScreen() {
 
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 14, paddingTop: 12, paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
             <View style={styles.planHead}>
-              <Bunny size={74} mood={thinking ? 'thinking' : count ? 'happy' : 'sleepy'} />
+              <Buddy size={74} mood={thinking ? 'thinking' : count ? 'happy' : 'sleepy'} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.planTitle}>{thinking ? 'Bir saniye…' : count ? 'İşte adım adım planın' : 'Bunu anlayamıyorum'}</Text>
                 <Text style={styles.planSub}>
@@ -192,7 +192,7 @@ export default function VoiceScreen() {
           {/* Mascot + rings */}
           <View style={styles.stage}>
             <Rings active={listening} />
-            <Bunny size={150} mood={listening ? 'listening' : 'idle'} />
+            <Buddy size={150} mood={listening ? 'listening' : 'idle'} />
           </View>
 
           <Text style={styles.title}>

@@ -4,8 +4,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '../lib/layout';
-import { Bunny } from '../components/Bunny';
+import { Buddy } from '../components/Buddy';
 import { Button, CarrotIcon } from '../components/ui';
+import { currentMascot } from '../lib/mascots';
 import { useStore } from '../store';
 import { colors, font, radius, shadow } from '../theme';
 
@@ -18,7 +19,7 @@ const FEATURES = [
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { finishOnboarding } = useStore();
+  const { finishOnboarding, level } = useStore();
   const [step, setStep] = useState<0 | 1>(0);
   const [name, setName] = useState('');
   const fade = useRef(new Animated.Value(0)).current;
@@ -45,7 +46,7 @@ export default function WelcomeScreen() {
         >
           <View style={styles.hero}>
             <View style={styles.halo} />
-            <Bunny size={step === 0 ? 190 : 150} mood={step === 0 ? 'happy' : 'idle'} />
+            <Buddy size={step === 0 ? 190 : 150} mood={step === 0 ? 'happy' : 'idle'} />
           </View>
 
           <Animated.View style={{ opacity: fade, transform: [{ translateY: slideUp }], width: '100%' }}>
@@ -73,7 +74,7 @@ export default function WelcomeScreen() {
             ) : (
               <>
                 <View style={styles.bubble}>
-                  <Text style={styles.bubbleText}>Merhaba! Ben Pofuduk 🐰{'\n'}Sana nasıl seslenelim?</Text>
+                  <Text style={styles.bubbleText}>Merhaba! Ben {currentMascot(level).name} {currentMascot(level).species === 'rabbit' ? '🐰' : '👋'}{'\n'}Sana nasıl seslenelim?</Text>
                 </View>
 
                 <TextInput
