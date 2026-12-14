@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BOTTOM_BAR_SPACE, BottomBar } from '../components/BottomBar';
 import { Bunny } from '../components/Bunny';
 import { FoodIcon, MascotArt } from '../components/MascotArt';
-import { CloseIcon, PressableScale, ProgressBar } from '../components/ui';
+import { CloseIcon, PressableScale } from '../components/ui';
 import { useBottomInset } from '../lib/layout';
 import { MASCOTS, currentMascot, foodWord, type MascotInfo } from '../lib/mascots';
 import { CARROTS_PER_LEVEL, useStore } from '../store';
@@ -18,7 +18,6 @@ export default function MascotsScreen() {
   const [open, setOpen] = useState<MascotInfo | null>(null);
 
   const buddy = currentMascot(level);
-  const next = MASCOTS.find((m) => m.level > level);
   const left = CARROTS_PER_LEVEL - carrotsInLevel;
   const unlocked = MASCOTS.filter((m) => m.level <= level).length;
 
@@ -37,31 +36,6 @@ export default function MascotsScreen() {
         <Text style={[font.body, { color: colors.inkSoft, marginTop: 6 }]}>
           Şu an {buddy.name} için {foodWord(buddy)} topluyorsun. 20 olunca yeni arkadaş katılır ve sayaç sıfırlanır; sonra onun sevdiği yiyeceği toplarsın. Arkadaşların asla gitmez.
         </Text>
-
-        {/* Sıradaki arkadaş */}
-        {next ? (
-          <View style={styles.nextCard}>
-            <View style={[styles.nextArt, { backgroundColor: next.tint }]}>
-              <View style={{ opacity: 0.35 }}>
-                <MascotArt species={next.species} size={58} />
-              </View>
-              <Text style={styles.lockOnArt}>🔒</Text>
-            </View>
-            <View style={{ flex: 1, gap: 6 }}>
-              <Text style={font.tiny}>SIRADAKİ ARKADAŞ</Text>
-              <Text style={font.h3}>
-                {next.name} {next.animal}
-              </Text>
-              <ProgressBar value={carrotsInLevel / CARROTS_PER_LEVEL} height={8} />
-              <Text style={font.small}>{left} {foodWord(buddy)} kaldı · görev bitirdikçe dolar</Text>
-            </View>
-          </View>
-        ) : (
-          <View style={styles.nextCard}>
-            <Text style={{ fontSize: 30 }}>🏆</Text>
-            <Text style={[font.h3, { flex: 1 }]}>Tüm arkadaşları topladın! Harikasın.</Text>
-          </View>
-        )}
 
         <Text style={[font.tiny, { marginTop: 24, marginBottom: 10 }]}>
           KOLEKSİYON · {unlocked}/{MASCOTS.length}
@@ -165,9 +139,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center' },
   carrotPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.carrotSoft, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill },
   carrotPillText: { fontSize: 15, fontWeight: '800', color: colors.carrotDeep },
-  nextCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, marginTop: 18, ...shadow, shadowOpacity: 0.07 },
-  nextArt: { width: 72, height: 72, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  lockOnArt: { position: 'absolute', fontSize: 22 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   cell: { width: '47.5%', flexGrow: 1 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 10, borderWidth: 2, borderColor: 'transparent', ...shadow, shadowOpacity: 0.06 },
