@@ -17,6 +17,10 @@ export interface Task {
   /** HH:mm or null */
   reminderTime: string | null;
   reminder: boolean;
+  /** Hatırlatma zamanı (ISO), yoksa null */
+  reminderAt?: string | null;
+  /** Hatırlatma gösterildi mi */
+  reminderFired?: boolean;
   steps: Step[];
   done: boolean;
   createdAt: number;
@@ -29,6 +33,8 @@ export interface DraftTask {
   priority: Priority;
   dueDate: string | null;
   reminderTime: string | null;
+  /** Hatırlatma zamanı (ISO). Gün/saat söylendiyse otomatik dolar, kullanıcı değiştirebilir. */
+  reminderAt?: string | null;
   steps: { title: string; minutes: number }[];
 }
 

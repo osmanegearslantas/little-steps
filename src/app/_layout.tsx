@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
+import { ReminderCenter } from '../components/ReminderCenter';
 import { loadDictation } from '../lib/claudeHost';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider } from '../store';
@@ -23,6 +24,7 @@ export default function RootLayout() {
           <Stack.Screen name="review" options={{ animation: 'fade' }} />
           <Stack.Screen name="profile" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         </Stack>
+        <ReminderCenter />
       </StoreProvider>
     </SafeAreaProvider>
   );

@@ -3,6 +3,7 @@ import type { DraftTask, OrganizeNotice, OrganizeResult, Priority } from '../typ
 import { isArtifact, loadSample } from './claudeHost';
 import { hasProfanity, isMostlyProfanity, looksLikeQuestion } from './contentFilter';
 import { organizeLocally, splitIntoClauses } from './localOrganizer';
+import { autoReminderAt } from './reminders';
 import { buildOrganizePrompt } from './prompt';
 
 /**
@@ -75,11 +76,18 @@ export function normalizeTasks(raw: unknown): DraftTask[] {
         priority: (['low', 'medium', 'high'] as Priority[]).includes(t.priority) ? t.priority : 'medium',
         dueDate: isDate(t.dueDate) ? t.dueDate : null,
         reminderTime: isTime(t.reminderTime) ? t.reminderTime : null,
+        // Gün/saat söylendiyse hatırlatmayı otomatik kur
+        reminderAt: autoReminderAt(isDate(t.dueDate) ? t.dueDate : null, isTime(t.reminderTime) ? t.reminderTime : null),
         steps: steps.length ? steps : [{ title, minutes: 10 }],
       };
     })
     .filter((t): t is DraftTask => t !== null)
     .slice(0, 12);
+}
+
+/** Kullanıcının plan ekranında yaptığı değişiklikleri (hatırlatmalar) düzenleme ekranına taşı */
+export function rememberPlan(transcript: string, result: OrganizeResult) {
+  lastRun = { text: transcript.trim(), promise: Promise.resolve(result) };
 }
 
 export function organizeTasks(transcript: string): Promise<OrganizeResult> {

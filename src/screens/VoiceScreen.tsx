@@ -7,7 +7,7 @@ import { useBottomInset } from '../lib/layout';
 import { Bunny } from '../components/Bunny';
 import { PlanList, PlanThinking } from '../components/PlanPanel';
 import { Button, CheckIcon, CloseIcon, KeyboardIcon, MicIcon, PauseIcon, PencilIcon, PressableScale } from '../components/ui';
-import { organizeTasks } from '../lib/ai';
+import { organizeTasks, rememberPlan } from '../lib/ai';
 import { maskProfanity } from '../lib/contentFilter';
 import { useSpeech } from '../lib/useSpeech';
 import { useStore } from '../store';
@@ -140,14 +140,22 @@ export default function VoiceScreen() {
               </Text>
             </View>
 
-            {thinking ? <PlanThinking /> : plan && <PlanList plan={plan} />}
+            {thinking ? <PlanThinking /> : plan && (
+              <PlanList
+                plan={plan}
+                onReminderChange={(i, at) => setPlan((p) => (p ? { ...p, tasks: p.tasks.map((t, j) => (j === i ? { ...t, reminderAt: at } : t)) } : p))}
+              />
+            )}
           </ScrollView>
 
           {!thinking && (
             <View style={styles.planActions}>
               {count ? (
                 <>
-                  <Button title="Düzenle" variant="secondary" icon={<PencilIcon size={16} color={colors.ink} />} onPress={() => router.replace('/review')} style={{ flex: 1, minHeight: 56 }} />
+                  <Button title="Düzenle" variant="secondary" icon={<PencilIcon size={16} color={colors.ink} />} onPress={() => {
+                      if (plan) rememberPlan(speech.getText(), plan);
+                      router.replace('/review');
+                    }} style={{ flex: 1, minHeight: 56 }} />
                   <Button title="Kaydet" icon={<CheckIcon size={18} />} onPress={savePlan} style={{ flex: 1.4, minHeight: 56 }} />
                 </>
               ) : (

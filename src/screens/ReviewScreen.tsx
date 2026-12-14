@@ -4,15 +4,16 @@ import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, Platform, Scro
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '../lib/layout';
 import { Bunny } from '../components/Bunny';
-import { BellIcon, Button, Chip, ClockIcon, CloseIcon, MicIcon, PencilIcon, PlusIcon, PressableScale, SparkleIcon, TrashIcon } from '../components/ui';
+import { ReminderChip, ReminderPicker } from '../components/ReminderPicker';
+import { Button, Chip, ClockIcon, CloseIcon, MicIcon, PencilIcon, PlusIcon, PressableScale, SparkleIcon, TrashIcon } from '../components/ui';
 import { organizeTasks } from '../lib/ai';
 import { maskProfanity } from '../lib/contentFilter';
 import { formatMinutes, friendlyDue } from '../lib/dates';
 import { uid, useStore } from '../store';
-import { colors, font, priorityColor, priorityLabel, radius, shadow } from '../theme';
-import type { DraftTask, Priority } from '../types';
+import { colors, font, radius, shadow } from '../theme';
+import type { DraftTask } from '../types';
 
-type EditableTask = Omit<DraftTask, 'steps'> & { key: string; reminder: boolean; steps: { key: string; title: string; minutes: number }[] };
+type EditableTask = Omit<DraftTask, 'steps'> & { key: string; steps: { key: string; title: string; minutes: number }[] };
 
 const THINKING_LINES = ['Söylediklerini dinliyorum…', 'Görevleri ayıklıyorum…', 'Küçük adımlara bölüyorum…', 'Neredeyse hazır…'];
 
@@ -39,7 +40,6 @@ export default function ReviewScreen() {
         res.tasks.map((t) => ({
           ...t,
           key: uid(),
-          reminder: !!t.reminderTime,
           steps: t.steps.map((s) => ({ ...s, key: uid() })),
         })),
       );
@@ -61,7 +61,7 @@ export default function ReviewScreen() {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setTasks((ts) => [
       ...ts!,
-      { key, title: '', emoji: '✨', priority: 'medium', dueDate: null, reminderTime: null, reminder: false, steps: [{ key: uid(), title: '', minutes: 5 }] },
+      { key, title: '', emoji: '✨', priority: 'medium', dueDate: null, reminderTime: null, reminderAt: null, steps: [{ key: uid(), title: '', minutes: 5 }] },
     ]);
     setEditing(key);
   };
@@ -76,7 +76,8 @@ export default function ReviewScreen() {
         emoji: t.emoji,
         priority: t.priority,
         dueDate: t.dueDate,
-        reminderTime: t.reminder ? t.reminderTime ?? '09:00' : null,
+        reminderTime: t.reminderTime,
+        reminderAt: t.reminderAt ?? null,
         steps: t.steps.length ? t.steps.map((s) => ({ title: s.title.trim(), minutes: s.minutes })) : [{ title: t.title, minutes: 10 }],
       })),
     );
@@ -174,10 +175,7 @@ function ReviewCard({
 
   const total = task.steps.reduce((a, s) => a + (Number(s.minutes) || 0), 0);
   const due = friendlyDue(task.dueDate);
-  const cyclePriority = () => {
-    const order: Priority[] = ['low', 'medium', 'high'];
-    onChange({ priority: order[(order.indexOf(task.priority) + 1) % 3] });
-  };
+  const [picking, setPicking] = useState(false);
   const setStep = (key: string, patch: Partial<{ title: string; minutes: number }>) =>
     onChange({ steps: task.steps.map((s) => (s.key === key ? { ...s, ...patch } : s)) });
 
@@ -204,20 +202,13 @@ function ReviewCard({
       </View>
 
       <View style={styles.chips}>
-        <PressableScale onPress={cyclePriority} haptic>
-          <Chip label={priorityLabel[task.priority]} icon={<View style={[styles.dot, { backgroundColor: priorityColor[task.priority] }]} />} />
-        </PressableScale>
         {due && <Chip label={due} bg={colors.skySoft} color="#2F7FB0" />}
         <Chip label={`~${formatMinutes(total)}`} icon={<ClockIcon size={12} />} />
-        <PressableScale onPress={() => onChange({ reminder: !task.reminder, reminderTime: task.reminderTime ?? '09:00' })}>
-          <Chip
-            label={task.reminder ? `Hatırlat ${task.reminderTime ?? '09:00'}` : 'Hatırlatma yok'}
-            icon={<BellIcon size={12} color={task.reminder ? colors.carrotDeep : colors.inkFaint} />}
-            bg={task.reminder ? colors.carrotSoft : colors.bgDeep}
-            color={task.reminder ? colors.carrotDeep : colors.inkFaint}
-          />
-        </PressableScale>
       </View>
+      <View style={{ marginTop: 10 }}>
+        <ReminderChip value={task.reminderAt} onPress={() => setPicking(true)} />
+      </View>
+      <ReminderPicker visible={picking} value={task.reminderAt} taskTitle={task.title} onClose={() => setPicking(false)} onSave={(reminderAt) => onChange({ reminderAt })} />
 
       <View style={styles.steps}>
         {task.steps.map((s, i) => (
@@ -317,7 +308,6 @@ const styles = StyleSheet.create({
   titleInput: { flex: 1, minWidth: 0, ...font.h3, borderBottomWidth: 2, borderColor: colors.carrotSoft, paddingVertical: 6 },
   roundBtn: { minWidth: 38, height: 38, paddingHorizontal: 10, borderRadius: 19, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
   steps: { marginTop: 12, gap: 2 },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7 },
   stepNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.carrotSoft, alignItems: 'center', justifyContent: 'center' },

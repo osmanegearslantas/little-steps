@@ -23,6 +23,9 @@ interface Store extends Persisted {
   addTasks: (drafts: DraftTask[]) => void;
   toggleStep: (taskId: string, stepId: string) => { completedTask: boolean };
   deleteTask: (taskId: string) => void;
+  /** Hatırlatmayı kur/değiştir (iso) ya da kaldır (null) */
+  setReminder: (taskId: string, at: string | null) => void;
+  markReminderFired: (taskId: string) => void;
   level: number;
   carrotsInLevel: number;
   /** Bumped when a carrot is earned so screens can celebrate */
@@ -81,7 +84,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       priority: d.priority,
       dueDate: d.dueDate,
       reminderTime: d.reminderTime,
-      reminder: !!d.reminderTime,
+      reminder: !!d.reminderAt,
+      reminderAt: d.reminderAt ?? null,
+      reminderFired: false,
       steps: d.steps.map((s) => ({ id: uid(), title: s.title, minutes: s.minutes, done: false })),
       done: false,
       createdAt: now + i,
@@ -111,6 +116,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setData((d) => ({ ...d, tasks: d.tasks.filter((t) => t.id !== taskId) }));
   }, []);
 
+  const setReminder = useCallback((taskId: string, at: string | null) => {
+    setData((d) => ({
+      ...d,
+      tasks: d.tasks.map((t) => (t.id === taskId ? { ...t, reminderAt: at, reminder: !!at, reminderFired: false } : t)),
+    }));
+  }, []);
+
+  const markReminderFired = useCallback((taskId: string) => {
+    setData((d) => ({ ...d, tasks: d.tasks.map((t) => (t.id === taskId ? { ...t, reminderFired: true } : t)) }));
+  }, []);
+
   const value = useMemo<Store>(
     () => ({
       ...data,
@@ -123,11 +139,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       addTasks,
       toggleStep,
       deleteTask,
+      setReminder,
+      markReminderFired,
       level: Math.floor(data.carrots / CARROTS_PER_LEVEL) + 1,
       carrotsInLevel: data.carrots % CARROTS_PER_LEVEL,
       lastReward,
     }),
-    [data, ready, transcript, finishOnboarding, setName, resetAll, addTasks, toggleStep, deleteTask, lastReward],
+    [data, ready, transcript, finishOnboarding, setName, resetAll, addTasks, toggleStep, deleteTask, setReminder, markReminderFired, lastReward],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { formatMinutes, friendlyDue } from '../lib/dates';
-import { colors, priorityColor, priorityLabel, radius } from '../theme';
+import { colors, radius } from '../theme';
 import type { OrganizeResult } from '../types';
-import { BellIcon, ClockIcon, SparkleIcon } from './ui';
+import { ReminderChip, ReminderPicker } from './ReminderPicker';
+import { ClockIcon, SparkleIcon } from './ui';
 
 const THINKING_LINES = ['Söylediklerini okuyorum…', 'Görevleri ayıklıyorum…', 'Nasıl yapılacağını düşünüyorum…', 'Küçük adımlara bölüyorum…'];
 
@@ -44,7 +45,8 @@ export function PlanThinking() {
 }
 
 /** Yapay zekanın çıkardığı görevler ve "nasıl yapılır" adımları, madde madde */
-export function PlanList({ plan }: { plan: OrganizeResult }) {
+export function PlanList({ plan, onReminderChange }: { plan: OrganizeResult; onReminderChange?: (index: number, at: string | null) => void }) {
+  const [picking, setPicking] = useState<number | null>(null);
   const appear = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(appear, { toValue: 1, duration: 380, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
@@ -84,15 +86,8 @@ export function PlanList({ plan }: { plan: OrganizeResult }) {
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.taskTitle}>{t.title}</Text>
                 <View style={styles.metaRow}>
-                  <View style={[styles.dot, { backgroundColor: priorityColor[t.priority] }]} />
-                  <Text style={styles.meta}>{priorityLabel[t.priority]}</Text>
-                  {due && <Text style={styles.meta}>· {due}</Text>}
-                  {t.reminderTime && (
-                    <View style={styles.metaIcon}>
-                      <BellIcon size={12} color={colors.inkFaint} />
-                      <Text style={styles.meta}>{t.reminderTime}</Text>
-                    </View>
-                  )}
+                  {due && <Text style={styles.meta}>{due}</Text>}
+                  {due && <Text style={styles.meta}>·</Text>}
                   <View style={styles.metaIcon}>
                     <ClockIcon size={12} color={colors.inkFaint} />
                     <Text style={styles.meta}>~{formatMinutes(total)}</Text>
@@ -100,6 +95,8 @@ export function PlanList({ plan }: { plan: OrganizeResult }) {
                 </View>
               </View>
             </View>
+
+            <ReminderChip value={t.reminderAt} onPress={() => setPicking(ti)} />
 
             <Text style={styles.howTo}>Nasıl yapılır?</Text>
             <View style={{ gap: 8 }}>
@@ -116,6 +113,15 @@ export function PlanList({ plan }: { plan: OrganizeResult }) {
           </View>
         );
       })}
+      {picking !== null && plan.tasks[picking] && (
+        <ReminderPicker
+          visible
+          value={plan.tasks[picking].reminderAt}
+          taskTitle={plan.tasks[picking].title}
+          onClose={() => setPicking(null)}
+          onSave={(at) => onReminderChange?.(picking, at)}
+        />
+      )}
     </Animated.View>
   );
 }
@@ -138,7 +144,6 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 3 },
   metaIcon: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   meta: { fontSize: 12, fontWeight: '700', color: colors.inkSoft },
-  dot: { width: 8, height: 8, borderRadius: 4 },
   howTo: { fontSize: 12, fontWeight: '800', color: colors.lilac, letterSpacing: 0.4, textTransform: 'uppercase', marginTop: 2 },
   step: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   num: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.carrotSoft, alignItems: 'center', justifyContent: 'center', marginTop: 1 },

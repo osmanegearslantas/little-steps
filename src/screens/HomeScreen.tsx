@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, LayoutAnimation, Platform, ScrollView, StyleSheet, Text, UIManager, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '../lib/layout';
+import { formatReminder } from '../lib/reminders';
+import { ReminderChip, ReminderPicker } from '../components/ReminderPicker';
 import { Bunny, BunnyMood } from '../components/Bunny';
 import { BellIcon, CarrotIcon, CheckIcon, Chip, ClockIcon, MicIcon, PressableScale, ProgressBar, TrashIcon, UserIcon } from '../components/ui';
 import { formatMinutes, friendlyDue, greeting, longToday } from '../lib/dates';
@@ -147,7 +149,8 @@ function EmptyState() {
 }
 
 function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: boolean; onToggle: () => void }) {
-  const { toggleStep, deleteTask } = useStore();
+  const { toggleStep, deleteTask, setReminder } = useStore();
+  const [picking, setPicking] = useState(false);
   const doneCount = task.steps.filter((s) => s.done).length;
   const total = task.steps.length;
   const minutesLeft = task.steps.filter((s) => !s.done).reduce((a, s) => a + s.minutes, 0);
@@ -178,7 +181,12 @@ function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: boolean;
             {due && (
               <Text style={[font.small, due === 'Gecikti' && { color: colors.danger }, due === 'Bugün' && { color: colors.carrotDeep }]}>· {due}</Text>
             )}
-            {task.reminder && <BellIcon size={14} />}
+            {task.reminderAt && !task.done && (
+              <View style={styles.metaItem}>
+                <BellIcon size={13} color={task.reminderFired ? colors.inkFaint : colors.carrotDeep} />
+                <Text style={[font.small, { color: task.reminderFired ? colors.inkFaint : colors.carrotDeep }]}>{formatReminder(task.reminderAt)}</Text>
+              </View>
+            )}
           </View>
         </View>
       </PressableScale>
@@ -206,6 +214,18 @@ function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: boolean;
               <Text style={font.small}>{s.minutes} dk</Text>
             </PressableScale>
           ))}
+          {!task.done && (
+            <View style={{ marginTop: 6 }}>
+              <ReminderChip value={task.reminderFired ? null : task.reminderAt} onPress={() => setPicking(true)} />
+            </View>
+          )}
+          <ReminderPicker
+            visible={picking}
+            value={task.reminderFired ? null : task.reminderAt}
+            taskTitle={task.title}
+            onClose={() => setPicking(false)}
+            onSave={(at) => setReminder(task.id, at)}
+          />
           <PressableScale onPress={() => deleteTask(task.id)} style={styles.deleteRow}>
             <TrashIcon size={16} />
             <Text style={font.small}>Görevi sil</Text>
