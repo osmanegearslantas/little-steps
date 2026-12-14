@@ -126,26 +126,29 @@ async function runOrganize(transcript: string): Promise<OrganizeResult> {
   // 2) Telefon: kendi sunucumuz üzerinden Claude
   const endpoint = organizeEndpoint();
   if (endpoint) {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 45000);
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: transcript,
-          now: now.toISOString(),
-          localDate: now.toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        }),
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const raw = await res.json();
-      if (Array.isArray((raw as { tasks?: unknown })?.tasks)) return finalize(raw, transcript, 'ai');
-    } catch (e) {
-      console.warn('[organize] sunucuya ulaşılamadı, yerel düzenleyiciye geçiliyor', e);
+    const body = JSON.stringify({
+      text: transcript,
+      now: now.toISOString(),
+      localDate: now.toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    });
+    // Sunucu ilk açılışta ya da anlık bir hatada cevap veremeyebilir: bir kez daha dene
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 30000);
+        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: controller.signal });
+        clearTimeout(timer);
+        if (res.status >= 400 && res.status < 500 && res.status !== 429) throw Object.assign(new Error(`HTTP ${res.status}`), { final: true });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const raw = await res.json();
+        if (Array.isArray((raw as { tasks?: unknown })?.tasks)) return finalize(raw, transcript, 'ai');
+        throw new Error('Beklenmeyen cevap');
+      } catch (e) {
+        console.warn(`[organize] deneme ${attempt} başarısız`, e);
+        if ((e as { final?: boolean }).final) break;
+        if (attempt === 1) await minDelay(800);
+      }
     }
   }
 
