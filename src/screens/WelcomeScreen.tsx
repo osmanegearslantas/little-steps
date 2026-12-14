@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '../lib/layout';
 import { Bunny } from '../components/Bunny';
 import { Button, CarrotIcon } from '../components/ui';
 import { useStore } from '../store';
@@ -16,6 +17,7 @@ const FEATURES = [
 
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset();
   const { finishOnboarding } = useStore();
   const [step, setStep] = useState<0 | 1>(0);
   const [name, setName] = useState('');
@@ -38,7 +40,7 @@ export default function WelcomeScreen() {
       <FloatingCarrots />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView
-          contentContainerStyle={[styles.container, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
+          contentContainerStyle={[styles.container, { paddingTop: insets.top + 24, paddingBottom: bottomInset + 24 }]}
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.hero}>

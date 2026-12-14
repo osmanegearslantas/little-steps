@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '../lib/layout';
 import { Bunny } from '../components/Bunny';
 import { PlanList, PlanThinking } from '../components/PlanPanel';
 import { Button, CheckIcon, CloseIcon, KeyboardIcon, MicIcon, PauseIcon, PencilIcon, PressableScale } from '../components/ui';
@@ -16,6 +17,7 @@ const TIPS = ['“Yarın faturayı ödemem lazım”', '“Cuma annemi arayacağ
 
 export default function VoiceScreen() {
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset();
   const { setTranscript, addTasks } = useStore();
   const speech = useSpeech();
   const [typing, setTyping] = useState(false);
@@ -102,7 +104,7 @@ export default function VoiceScreen() {
     const count = plan?.tasks.length ?? 0;
     return (
       <LinearGradient colors={[colors.night, '#4A3A6B']} style={{ flex: 1 }}>
-        <View style={[styles.wrap, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
+        <View style={[styles.wrap, { paddingTop: insets.top + 12, paddingBottom: bottomInset + 16 }]}>
           <View style={styles.topBar}>
             <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel="Kapat">
               <CloseIcon color="#fff" />
@@ -164,7 +166,7 @@ export default function VoiceScreen() {
   return (
     <LinearGradient colors={[colors.night, '#4A3A6B']} style={{ flex: 1 }}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <View style={[styles.wrap, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 20 }]}>
+        <View style={[styles.wrap, { paddingTop: insets.top + 12, paddingBottom: bottomInset + 20 }]}>
           {/* Top bar */}
           <View style={styles.topBar}>
             <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel="Kapat">

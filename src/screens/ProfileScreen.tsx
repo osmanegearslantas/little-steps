@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '../lib/layout';
 import { Bunny } from '../components/Bunny';
 import { Button, CarrotIcon, CloseIcon, PressableScale } from '../components/ui';
 import { CARROTS_PER_LEVEL, useStore } from '../store';
@@ -9,6 +10,7 @@ import { colors, font, radius, shadow } from '../theme';
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset();
   const { name, setName, carrots, level, tasks, resetAll } = useStore();
   const [draft, setDraft] = useState(name);
   const [saved, setSaved] = useState(false);
@@ -33,7 +35,7 @@ export default function ProfileScreen() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12, paddingBottom: bottomInset + 24 }]}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.topBar}>

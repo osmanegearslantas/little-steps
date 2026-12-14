@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, LayoutAnimation, Platform, ScrollView, StyleSheet, Text, UIManager, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '../lib/layout';
 import { Bunny, BunnyMood } from '../components/Bunny';
 import { BellIcon, CarrotIcon, CheckIcon, Chip, ClockIcon, MicIcon, PressableScale, ProgressBar, TrashIcon, UserIcon } from '../components/ui';
 import { formatMinutes, friendlyDue, greeting, longToday } from '../lib/dates';
@@ -15,6 +16,7 @@ if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset();
   const { name, tasks, carrotsInLevel, level, lastReward } = useStore();
   const [mood, setMood] = useState<BunnyMood>('idle');
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export default function HomeScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 140 }]}>
+      <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: bottomInset + 140 }]}>
         {/* Header */}
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
@@ -116,7 +118,7 @@ export default function HomeScreen() {
       <RewardToast trigger={lastReward} />
 
       {/* Floating mic */}
-      <View style={[styles.fabWrap, { paddingBottom: insets.bottom + 18 }]} pointerEvents="box-none">
+      <View style={[styles.fabWrap, { paddingBottom: bottomInset + 18 }]} pointerEvents="box-none">
         <LinearGradient colors={['rgba(255,248,239,0)', colors.bg]} style={StyleSheet.absoluteFill} pointerEvents="none" />
         <MicFab
           onPress={() => {

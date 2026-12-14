@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '../lib/layout';
 import { Bunny } from '../components/Bunny';
 import { BellIcon, Button, Chip, ClockIcon, CloseIcon, MicIcon, PencilIcon, PlusIcon, PressableScale, SparkleIcon, TrashIcon } from '../components/ui';
 import { organizeTasks } from '../lib/ai';
@@ -16,6 +17,7 @@ const THINKING_LINES = ['Söylediklerini dinliyorum…', 'Görevleri ayıklıyor
 
 export default function ReviewScreen() {
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset();
   const { transcript, addTasks } = useStore();
   const [tasks, setTasks] = useState<EditableTask[] | null>(null);
   const [source, setSource] = useState<'ai' | 'local'>('ai');
@@ -84,7 +86,7 @@ export default function ReviewScreen() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 130 }]} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12, paddingBottom: bottomInset + 130 }]} keyboardShouldPersistTaps="handled">
         <View style={styles.topBar}>
           <PressableScale onPress={() => router.dismissTo('/home')} style={styles.iconBtn} accessibilityLabel="Vazgeç">
             <CloseIcon />
@@ -139,7 +141,7 @@ export default function ReviewScreen() {
         </PressableScale>
       </ScrollView>
 
-      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 16 }]}>
+      <View style={[styles.bottomBar, { paddingBottom: bottomInset + 16 }]}>
         <PressableScale onPress={() => router.replace('/voice')} style={styles.againBtn} accessibilityLabel="Tekrar söyle">
           <MicIcon size={22} color={colors.ink} />
         </PressableScale>
