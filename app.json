@@ -1,25 +1,43 @@
 {
   "expo": {
-    "name": "little-steps",
+    "name": "Little Steps",
     "slug": "little-steps",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.littlesteps.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFF8EF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.littlesteps.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Little Steps, g\u00f6revlerini sesli s\u00f6yleyebilmen i\u00e7in mikrofonu kullan\u0131r.",
+          "speechRecognitionPermission": "Little Steps, s\u00f6ylediklerini yaz\u0131ya \u00e7evirmek i\u00e7in konu\u015fma tan\u0131may\u0131 kullan\u0131r.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ]
+    ],
+    "scheme": "littlesteps"
   }
 }

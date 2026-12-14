@@ -1,0 +1,23 @@
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StoreProvider } from '../store';
+import { colors } from '../theme';
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <StoreProvider>
+        <StatusBar style="dark" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'fade' }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="welcome" />
+          <Stack.Screen name="home" />
+          <Stack.Screen name="voice" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="review" options={{ animation: 'fade' }} />
+        </Stack>
+      </StoreProvider>
+    </SafeAreaProvider>
+  );
+}

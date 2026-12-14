@@ -1,0 +1,59 @@
+# 🐰 Little Steps
+
+DEHB (ADHD) yaşayan kişiler için sesle çalışan bir planlama uygulaması. Aklındakileri söylersin, yapay zeka görevlere ayırıp her birini küçük adımlara böler. Görev bitirdikçe maskotun Pofuduk havuç toplar.
+
+## Akış 1 – Hazır ekranlar
+
+| # | Ekran | Dosya |
+|---|-------|-------|
+| 1 | **Karşılama**: tanıtım ve isim sorma | `src/screens/WelcomeScreen.tsx` |
+| 2 | **Ana ekran**: maskot kartı, havuç ilerlemesi, görevler, mikrofon butonu | `src/screens/HomeScreen.tsx` |
+| 3 | **Sesli kayıt**: canlı yazıya çevirme, duraklat, yazarak ekle, bitti | `src/screens/VoiceScreen.tsx` |
+| 4 | **Plan önizleme**: yapay zekanın düzenlediği görevler, düzenle/sil/ekle, kaydet | `src/screens/ReviewScreen.tsx` |
+
+Ekran görüntüleri: `docs/screens/`
+
+## Mimari
+
+```
+Telefon ──(cihazın ses tanıması: tr-TR)──► metin
+        ──POST /organize──► server/ (Node) ──► Claude API ──► JSON görevler + adımlar
+```
+
+- **Ses → metin:** `expo-speech-recognition` (iOS'ta Apple Speech, Android'de Google, web'de Web Speech API). Ücretsiz, canlı yazı. Kod: `src/lib/useSpeech.ts`.
+- **Yapay zeka:** `server/index.ts`. Claude'dan sabit bir JSON şemasıyla (structured outputs) görev listesi ister. API anahtarı **yalnızca sunucuda** durur.
+- **Yedek düzenleyici:** Sunucu yoksa ya da ulaşılamazsa `src/lib/localOrganizer.ts` basit kurallarla çalışır ve uygulama yine çalışır. Bu durumda önizleme ekranında "Çevrimdışı düzenleme" etiketi görünür.
+- **Veri:** AsyncStorage (cihazda). Durum yönetimi: `src/store.tsx`.
+- **Navigasyon:** Expo Router (`src/app/`).
+
+## Çalıştırma
+
+```bash
+npm install
+npx expo start
+```
+
+> ⚠️ Ses tanıma native kod içerdiği için **Expo Go'da çalışmaz**. Expo Go'da uygulama açılır ama "yazarak ekle" moduna düşer. Sesle denemek için bir kerelik bir development build gerekir:
+>
+> ```bash
+> npx expo run:ios       # Mac + Xcode
+> npx expo run:android   # Android Studio / USB ile bağlı telefon
+> # ya da bulutta: npx eas-cli@latest build --profile development
+> ```
+>
+> Web'de (Chrome) ses tanıma doğrudan çalışır: `npx expo start --web`
+
+### Yapay zeka sunucusu
+
+```bash
+cd server
+npm install
+ANTHROPIC_API_KEY=sk-ant-... npm start     # http://localhost:8787
+```
+
+Sonra kök dizinde bir `.env` dosyası oluştur: `EXPO_PUBLIC_API_URL=http://<bilgisayarının-IP'si>:8787`
+
+## Oyunlaştırma kuralları (şimdilik)
+
+- Bir görevin tüm adımları bitince **+1 havuç** kazanılır.
+- **20 havuç = yeni seviye** (yeni hayvan ve yiyecek, maskot koleksiyonu sonraki akışta gelecek).

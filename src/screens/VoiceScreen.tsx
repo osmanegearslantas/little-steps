@@ -1,0 +1,232 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Bunny } from '../components/Bunny';
+import { CheckIcon, CloseIcon, KeyboardIcon, MicIcon, PauseIcon, PressableScale } from '../components/ui';
+import { useSpeech } from '../lib/useSpeech';
+import { useStore } from '../store';
+import { colors, font, radius } from '../theme';
+
+const TIPS = ['“Yarın faturayı ödemem lazım”', '“Cuma annemi arayacağım”', '“Bir ara odamı toplamalıyım”'];
+
+export default function VoiceScreen() {
+  const insets = useSafeAreaInsets();
+  const { setTranscript } = useStore();
+  const speech = useSpeech('tr-TR');
+  const [typing, setTyping] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  const listening = speech.status === 'listening';
+  const blocked = speech.status === 'unavailable' || speech.status === 'denied';
+
+  // Ekran açılır açılmaz dinlemeye başla
+  useEffect(() => {
+    speech.start().then((ok) => {
+      if (!ok) setTyping(true);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!listening) return;
+    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [listening]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollToEnd({ animated: true });
+  }, [speech.fullText]);
+
+  const toggleMic = () => {
+    if (listening) speech.pause();
+    else {
+      setTyping(false);
+      speech.start().then((ok) => !ok && setTyping(true));
+    }
+  };
+
+  const toggleTyping = () => {
+    if (listening) speech.pause();
+    setTyping((t) => !t);
+  };
+
+  const finish = () => {
+    const text = speech.fullText.trim();
+    if (!text) return;
+    if (listening) speech.pause();
+    setTranscript(text);
+    router.replace('/review');
+  };
+
+  const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const ss = String(seconds % 60).padStart(2, '0');
+  const hasText = speech.fullText.trim().length > 0;
+
+  return (
+    <LinearGradient colors={[colors.night, '#4A3A6B']} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <View style={[styles.wrap, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 20 }]}>
+          {/* Top bar */}
+          <View style={styles.topBar}>
+            <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel="Kapat">
+              <CloseIcon color="#fff" />
+            </PressableScale>
+            <View style={styles.timer}>
+              <View style={[styles.recDot, { backgroundColor: listening ? '#FF6B7A' : 'rgba(255,255,255,0.35)' }]} />
+              <Text style={styles.timerText}>{listening ? `${mm}:${ss}` : typing ? 'Yazma modu' : 'Duraklatıldı'}</Text>
+            </View>
+            <View style={{ width: 44 }} />
+          </View>
+
+          {/* Mascot + rings */}
+          <View style={styles.stage}>
+            <Rings active={listening} />
+            <Bunny size={150} mood={listening ? 'listening' : 'idle'} />
+          </View>
+
+          <Text style={styles.title}>{listening ? 'Seni dinliyorum…' : typing ? 'Yazarak anlat' : 'Aklındakileri boşalt'}</Text>
+          <Text style={styles.subtitle}>
+            {blocked
+              ? speech.status === 'denied'
+                ? 'Mikrofon izni verilmedi. İstersen yazarak devam edebilirsin.'
+                : 'Bu cihazda ses tanıma kullanılamıyor. Yazarak devam edebilirsin.'
+              : 'Sırası, düzeni önemli değil. Hepsini söyle, gerisini ben hallederim.'}
+          </Text>
+
+          {/* Transcript */}
+          <View style={styles.transcriptCard}>
+            {typing ? (
+              <TextInput
+                value={speech.fullText}
+                onChangeText={speech.setText}
+                placeholder="Örn: Yarın faturayı ödemem lazım, cuma annemi arayacağım…"
+                placeholderTextColor="rgba(255,255,255,0.4)"
+                multiline
+                autoFocus
+                style={styles.input}
+              />
+            ) : (
+              <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 18 }}>
+                {hasText ? (
+                  <Text style={styles.transcript}>
+                    {speech.committed}
+                    {speech.interim ? <Text style={styles.interim}>{speech.committed ? ' ' : ''}{speech.interim}</Text> : null}
+                  </Text>
+                ) : (
+                  <View style={{ gap: 8 }}>
+                    <Text style={styles.tipsHead}>Şöyle şeyler söyleyebilirsin:</Text>
+                    {TIPS.map((t) => (
+                      <Text key={t} style={styles.tip}>
+                        {t}
+                      </Text>
+                    ))}
+                  </View>
+                )}
+              </ScrollView>
+            )}
+          </View>
+          {speech.error ? <Text style={styles.error}>Bir sorun oldu: {speech.error}</Text> : null}
+
+          {/* Controls */}
+          <View style={styles.controls}>
+            <View style={styles.sideCtl}>
+              <PressableScale onPress={toggleTyping} style={[styles.smallBtn, typing && { backgroundColor: 'rgba(255,255,255,0.3)' }]} accessibilityLabel="Yazarak ekle">
+                <KeyboardIcon color="#fff" />
+              </PressableScale>
+              <Text style={styles.ctlLabel}>Yaz</Text>
+            </View>
+
+            <View style={{ alignItems: 'center' }}>
+              <PressableScale
+                onPress={toggleMic}
+                disabled={blocked}
+                style={[styles.micBtn, listening && { backgroundColor: '#FF6B7A' }]}
+                accessibilityLabel={listening ? 'Duraklat' : 'Konuşmaya başla'}
+              >
+                {listening ? <PauseIcon size={30} /> : <MicIcon size={34} />}
+              </PressableScale>
+            </View>
+
+            <View style={styles.sideCtl}>
+              <PressableScale onPress={finish} disabled={!hasText} style={[styles.smallBtn, styles.doneBtn]} accessibilityLabel="Bitti">
+                <CheckIcon size={24} />
+              </PressableScale>
+              <Text style={styles.ctlLabel}>Bitti</Text>
+            </View>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </LinearGradient>
+  );
+}
+
+/** Dinlerken maskotun arkasında yayılan halkalar */
+function Rings({ active }: { active: boolean }) {
+  const rings = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
+  useEffect(() => {
+    if (!active) {
+      rings.forEach((r) => r.setValue(0));
+      return;
+    }
+    const loops = rings.map((r, i) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(i * 600),
+          Animated.timing(r, { toValue: 1, duration: 1800, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(r, { toValue: 0, duration: 0, useNativeDriver: true }),
+        ]),
+      ),
+    );
+    loops.forEach((l) => l.start());
+    return () => loops.forEach((l) => l.stop());
+  }, [active, rings]);
+
+  return (
+    <>
+      <View style={styles.glow} />
+      {rings.map((r, i) => (
+        <Animated.View
+          key={i}
+          pointerEvents="none"
+          style={[
+            styles.ring,
+            {
+              opacity: r.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 0.5, 0] }),
+              transform: [{ scale: r.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.7] }) }],
+            },
+          ]}
+        />
+      ))}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { flex: 1, paddingHorizontal: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
+  timer: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill },
+  recDot: { width: 10, height: 10, borderRadius: 5 },
+  timerText: { color: '#fff', fontWeight: '800', fontSize: 14, fontVariant: ['tabular-nums'] },
+  stage: { alignItems: 'center', justifyContent: 'center', height: 200, marginTop: 8 },
+  glow: { position: 'absolute', width: 190, height: 190, borderRadius: 95, backgroundColor: 'rgba(156,140,242,0.35)' },
+  ring: { position: 'absolute', width: 190, height: 190, borderRadius: 95, borderWidth: 3, borderColor: '#C9BEFF' },
+  title: { ...font.h2, color: '#fff', textAlign: 'center', marginTop: 4 },
+  subtitle: { ...font.body, color: 'rgba(255,255,255,0.7)', textAlign: 'center', marginTop: 6, marginBottom: 16, paddingHorizontal: 12 },
+  transcriptCard: { flex: 1, backgroundColor: 'rgba(255,255,255,0.09)', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
+  transcript: { color: '#fff', fontSize: 20, lineHeight: 30, fontWeight: '600' },
+  interim: { color: 'rgba(255,255,255,0.5)' },
+  tipsHead: { color: 'rgba(255,255,255,0.55)', fontWeight: '700', fontSize: 13, marginBottom: 4 },
+  tip: { color: 'rgba(255,255,255,0.8)', fontSize: 17, fontWeight: '600', fontStyle: 'italic' },
+  input: { flex: 1, color: '#fff', fontSize: 19, lineHeight: 28, fontWeight: '600', padding: 18, textAlignVertical: 'top' },
+  error: { color: '#FFB3BD', textAlign: 'center', marginTop: 8, fontWeight: '600' },
+  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 20, paddingHorizontal: 12 },
+  sideCtl: { alignItems: 'center', gap: 6, width: 64 },
+  ctlLabel: { color: 'rgba(255,255,255,0.75)', fontWeight: '700', fontSize: 12 },
+  smallBtn: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
+  doneBtn: { backgroundColor: colors.leaf },
+  micBtn: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.carrot, alignItems: 'center', justifyContent: 'center' },
+});

@@ -1,0 +1,125 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { DraftTask, Task } from './types';
+
+export const CARROTS_PER_LEVEL = 20;
+const STORAGE_KEY = 'little-steps/v1';
+
+interface Persisted {
+  name: string;
+  onboarded: boolean;
+  carrots: number; // total carrots ever earned
+  tasks: Task[];
+}
+
+interface Store extends Persisted {
+  ready: boolean;
+  /** Transcript handed from the Voice screen to the Review screen */
+  transcript: string;
+  setTranscript: (t: string) => void;
+  finishOnboarding: (name: string) => void;
+  addTasks: (drafts: DraftTask[]) => void;
+  toggleStep: (taskId: string, stepId: string) => { completedTask: boolean };
+  deleteTask: (taskId: string) => void;
+  level: number;
+  carrotsInLevel: number;
+  /** Bumped when a carrot is earned so screens can celebrate */
+  lastReward: number;
+}
+
+const Ctx = createContext<Store | null>(null);
+
+export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [data, setData] = useState<Persisted>({ name: '', onboarded: false, carrots: 0, tasks: [] });
+  const [transcript, setTranscript] = useState('');
+  const [lastReward, setLastReward] = useState(0);
+  const dataRef = useRef(data);
+  dataRef.current = data;
+
+  useEffect(() => {
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then((raw) => {
+        if (raw) {
+          const parsed = JSON.parse(raw) as Persisted;
+          setData(parsed);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setReady(true));
+  }, []);
+
+  useEffect(() => {
+    if (ready) AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch(() => {});
+  }, [data, ready]);
+
+  const finishOnboarding = useCallback((name: string) => {
+    setData((d) => ({ ...d, name: name.trim(), onboarded: true }));
+  }, []);
+
+  const addTasks = useCallback((drafts: DraftTask[]) => {
+    const now = Date.now();
+    const tasks: Task[] = drafts.map((d, i) => ({
+      id: uid(),
+      title: d.title,
+      emoji: d.emoji,
+      priority: d.priority,
+      dueDate: d.dueDate,
+      reminderTime: d.reminderTime,
+      reminder: !!d.reminderTime,
+      steps: d.steps.map((s) => ({ id: uid(), title: s.title, minutes: s.minutes, done: false })),
+      done: false,
+      createdAt: now + i,
+    }));
+    setData((d) => ({ ...d, tasks: [...tasks, ...d.tasks] }));
+  }, []);
+
+  const toggleStep = useCallback((taskId: string, stepId: string) => {
+    let completedTask = false;
+    const d = dataRef.current;
+    const tasks = d.tasks.map((t) => {
+      if (t.id !== taskId) return t;
+      const steps = t.steps.map((s) => (s.id === stepId ? { ...s, done: !s.done } : s));
+      const allDone = steps.length > 0 && steps.every((s) => s.done);
+      if (allDone && !t.done) completedTask = true;
+      return { ...t, steps, done: allDone };
+    });
+    // Bir görev ilk kez tamamlandığında 1 havuç kazanılır.
+    const next = { ...d, tasks, carrots: d.carrots + (completedTask ? 1 : 0) };
+    dataRef.current = next;
+    setData(next);
+    if (completedTask) setLastReward(Date.now());
+    return { completedTask };
+  }, []);
+
+  const deleteTask = useCallback((taskId: string) => {
+    setData((d) => ({ ...d, tasks: d.tasks.filter((t) => t.id !== taskId) }));
+  }, []);
+
+  const value = useMemo<Store>(
+    () => ({
+      ...data,
+      ready,
+      transcript,
+      setTranscript,
+      finishOnboarding,
+      addTasks,
+      toggleStep,
+      deleteTask,
+      level: Math.floor(data.carrots / CARROTS_PER_LEVEL) + 1,
+      carrotsInLevel: data.carrots % CARROTS_PER_LEVEL,
+      lastReward,
+    }),
+    [data, ready, transcript, finishOnboarding, addTasks, toggleStep, deleteTask, lastReward],
+  );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useStore() {
+  const s = useContext(Ctx);
+  if (!s) throw new Error('useStore must be used inside StoreProvider');
+  return s;
+}
