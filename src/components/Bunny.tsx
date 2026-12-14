@@ -16,9 +16,21 @@ const CHEEK = '#FFAEB9';
  * Kulaklar ayrı katmanlarda çizilir ki bağımsız olarak sallanabilsin.
  * Koordinat sistemi 200x220; `size` genişliği belirler.
  */
-export function Bunny({ size = 180, mood = 'idle', holding = false }: { size?: number; mood?: BunnyMood; holding?: boolean }) {
+export function Bunny({
+  size = 180,
+  mood = 'idle',
+  holding = false,
+  lively = false,
+}: {
+  size?: number;
+  mood?: BunnyMood;
+  holding?: boolean;
+  /** Daha belirgin hareket: daha yüksek zıplama + tabandan hafif sağa sola sallanma (ana sayfa, koleksiyon) */
+  lively?: boolean;
+}) {
   const s = size / 200;
   const bounce = useRef(new Animated.Value(0)).current;
+  const sway = useSway(lively);
   const earL = useRef(new Animated.Value(0)).current;
   const earR = useRef(new Animated.Value(0)).current;
   const tilt = useRef(new Animated.Value(0)).current;
@@ -95,9 +107,9 @@ export function Bunny({ size = 180, mood = 'idle', holding = false }: { size?: n
     return () => clearTimeout(t);
   }, [mood]);
 
-  const jump = mood === 'happy' ? -18 : mood === 'listening' ? -3 : -5;
+  const jump = mood === 'happy' ? -18 : mood === 'listening' ? -3 : lively ? -13 : -5;
   const translateY = bounce.interpolate({ inputRange: [0, 1], outputRange: [0, jump * s] });
-  const scaleY = bounce.interpolate({ inputRange: [0, 1], outputRange: [1, mood === 'happy' ? 1.04 : 1.015] });
+  const scaleY = bounce.interpolate({ inputRange: [0, 1], outputRange: [1, mood === 'happy' ? 1.04 : lively ? 1.035 : 1.015] });
   const rotate = tilt.interpolate({ inputRange: [-1, 1], outputRange: ['-7deg', '7deg'] });
   const earBase = mood === 'listening' ? 4 : mood === 'sleepy' ? 28 : 10;
   const earLRot = earL.interpolate({ inputRange: [-1, 1], outputRange: [`${-earBase - 12}deg`, `${-earBase + 12}deg`] });
@@ -106,7 +118,7 @@ export function Bunny({ size = 180, mood = 'idle', holding = false }: { size?: n
   const shadowScale = bounce.interpolate({ inputRange: [0, 1], outputRange: [1, mood === 'happy' ? 0.75 : 0.93] });
 
   return (
-    <View style={{ width: size, height: 230 * s }}>
+    <Animated.View style={{ width: size, height: 230 * s, transformOrigin: '50% 95%', transform: [{ rotate: sway }] }}>
       <Animated.View
         style={[styles.shadow, { left: 45 * s, top: 212 * s, width: 110 * s, height: 14 * s, borderRadius: 999, transform: [{ scaleX: shadowScale }] }]}
       />
@@ -137,8 +149,29 @@ export function Bunny({ size = 180, mood = 'idle', holding = false }: { size?: n
           <Ellipse cx={120} cy={170} rx={11} ry={8} fill={FUR} stroke={OUTLINE} strokeWidth={3} />
         </Svg>
       </Animated.View>
-    </View>
+    </Animated.View>
   );
+}
+
+/** Tabandan sağa sola yumuşak sallanma (lively). Kapalıyken 0. */
+export function useSway(on: boolean, amp = 4, duration = 1700) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!on) {
+      v.setValue(0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(v, { toValue: 1, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(v, { toValue: -1, duration: duration * 2, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(v, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [on, v, duration]);
+  return v.interpolate({ inputRange: [-1, 1], outputRange: [`${-amp}deg`, `${amp}deg`] });
 }
 
 function Ear({ x, rot, s }: { x: number; rot: Animated.AnimatedInterpolation<string>; s: number }) {
