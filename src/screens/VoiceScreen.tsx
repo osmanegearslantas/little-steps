@@ -21,14 +21,21 @@ export default function VoiceScreen() {
 
   const listening = speech.status === 'listening';
   const blocked = speech.status === 'unavailable' || speech.status === 'denied';
+  const waitingForTap = speech.needsTapToStart && !listening && !blocked && !speech.fullText && !typing;
 
-  // Ekran açılır açılmaz dinlemeye başla
+  // Telefonda ekran açılır açılmaz dinlemeye başla (claude.ai'de tarayıcı bir dokunuş ister)
   useEffect(() => {
+    if (speech.needsTapToStart) return;
     speech.start().then((ok) => {
       if (!ok) setTyping(true);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Ses kullanılamıyorsa yazma moduna geç
+  useEffect(() => {
+    if (blocked) setTyping(true);
+  }, [blocked]);
 
   useEffect(() => {
     if (!listening) return;
@@ -53,10 +60,10 @@ export default function VoiceScreen() {
     setTyping((t) => !t);
   };
 
-  const finish = () => {
-    const text = speech.fullText.trim();
+  const finish = async () => {
+    if (listening) await speech.pause();
+    const text = speech.getText();
     if (!text) return;
-    if (listening) speech.pause();
     setTranscript(text);
     router.replace('/review');
   };
@@ -76,7 +83,7 @@ export default function VoiceScreen() {
             </PressableScale>
             <View style={styles.timer}>
               <View style={[styles.recDot, { backgroundColor: listening ? '#FF6B7A' : 'rgba(255,255,255,0.35)' }]} />
-              <Text style={styles.timerText}>{listening ? `${mm}:${ss}` : typing ? 'Yazma modu' : 'Duraklatıldı'}</Text>
+              <Text style={styles.timerText}>{listening ? `${mm}:${ss}` : typing ? 'Yazma modu' : waitingForTap || speech.status === 'loading' ? 'Hazır' : 'Duraklatıldı'}</Text>
             </View>
             <View style={{ width: 44 }} />
           </View>
@@ -87,7 +94,9 @@ export default function VoiceScreen() {
             <Bunny size={150} mood={listening ? 'listening' : 'idle'} />
           </View>
 
-          <Text style={styles.title}>{listening ? 'Seni dinliyorum…' : typing ? 'Yazarak anlat' : 'Aklındakileri boşalt'}</Text>
+          <Text style={styles.title}>
+            {listening ? 'Seni dinliyorum…' : typing ? 'Yazarak anlat' : waitingForTap ? 'Mikrofona dokun ve konuş' : 'Aklındakileri boşalt'}
+          </Text>
           <Text style={styles.subtitle}>
             {blocked
               ? speech.status === 'denied'
@@ -139,10 +148,11 @@ export default function VoiceScreen() {
               <Text style={styles.ctlLabel}>Yaz</Text>
             </View>
 
-            <View style={{ alignItems: 'center' }}>
+            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+              {waitingForTap && <TapHalo />}
               <PressableScale
                 onPress={toggleMic}
-                disabled={blocked}
+                disabled={blocked || speech.status === 'loading'}
                 style={[styles.micBtn, listening && { backgroundColor: '#FF6B7A' }]}
                 accessibilityLabel={listening ? 'Duraklat' : 'Konuşmaya başla'}
               >
@@ -160,6 +170,25 @@ export default function VoiceScreen() {
         </View>
       </KeyboardAvoidingView>
     </LinearGradient>
+  );
+}
+
+/** "Buraya dokun" diye nefes alan halka */
+function TapHalo() {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1400, easing: Easing.out(Easing.quad), useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [v]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.micBtn,
+        { position: 'absolute', opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.7] }) }] },
+      ]}
+    />
   );
 }
 

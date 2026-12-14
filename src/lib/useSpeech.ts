@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ExpoSpeechRecognitionErrorEvent, ExpoSpeechRecognitionResultEvent } from 'expo-speech-recognition';
+import { getDictation, isArtifact, loadDictation, setDictationListener } from './claudeHost';
 
 /**
- * Cihazın kendi ses tanıma motoru (iOS: Apple Speech, Android: Google, Web: Web Speech API).
- * Native modül Expo Go'da yoktur; o durumda uygulama çökmesin diye güvenli şekilde yüklenir
- * ve ekran "yazarak ekle" moduna düşer.
+ * Konuşmayı yazıya çevirme. İki motor:
+ *  - Telefon / tarayıcı: cihazın kendi ses tanıması (expo-speech-recognition)
+ *  - claude.ai prototipi: sayfanın "dictation" yeteneği (sandbox'ta mikrofon başka türlü açılamaz)
+ * Native modül Expo Go'da yoktur; o durumda uygulama çökmez, "yazarak ekle" moduna düşer.
  */
 type SpeechModule = typeof import('expo-speech-recognition').ExpoSpeechRecognitionModule;
 
@@ -16,30 +18,25 @@ try {
   Speech = null;
 }
 
-export type SpeechStatus = 'idle' | 'listening' | 'paused' | 'unavailable' | 'denied' | 'error';
+export type SpeechStatus = 'idle' | 'loading' | 'listening' | 'paused' | 'unavailable' | 'denied' | 'error';
 
 export function useSpeech(lang = 'tr-TR') {
-  const [status, setStatus] = useState<SpeechStatus>('idle');
+  const artifact = isArtifact();
+  const [status, setStatus] = useState<SpeechStatus>(artifact ? 'loading' : 'idle');
   const [committed, setCommitted] = useState('');
   const [interim, setInterim] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [dictationReady, setDictationReady] = useState(!!getDictation());
   const wantListening = useRef(false);
   const committedRef = useRef('');
   const interimRef = useRef('');
   /** Durdur'a basıldığında henüz kesinleşmemiş metin; motor son sonucu göndermezse bu eklenir. */
   const pendingRef = useRef<string | null>(null);
+
   const updateInterim = (t: string) => {
     interimRef.current = t;
     setInterim(t);
   };
-
-  const available = (() => {
-    try {
-      return !!Speech && Speech.isRecognitionAvailable();
-    } catch {
-      return false;
-    }
-  })();
 
   const commit = useCallback((text: string) => {
     const t = text.trim();
@@ -47,6 +44,50 @@ export function useSpeech(lang = 'tr-TR') {
     committedRef.current = committedRef.current ? `${committedRef.current} ${t}` : t;
     setCommitted(committedRef.current);
   }, []);
+
+  /* ---------- claude.ai dictation ---------- */
+  useEffect(() => {
+    if (!artifact) return;
+    let alive = true;
+    loadDictation().then((d) => {
+      if (!alive) return;
+      setDictationReady(!!d);
+      setStatus(d ? 'idle' : 'unavailable');
+    });
+    setDictationListener({
+      partial: (t) => updateInterim(t),
+      final: (t) => {
+        commit(t);
+        updateInterim('');
+      },
+      state: (state, reason) => {
+        if (state === 'listening') setStatus('listening');
+        else if (state === 'idle') {
+          if (interimRef.current) {
+            commit(interimRef.current);
+            updateInterim('');
+          }
+          setStatus(reason === 'not_granted' ? 'denied' : 'paused');
+        }
+      },
+    });
+    return () => {
+      alive = false;
+      setDictationListener(null);
+      getDictation()?.stop().catch(() => {});
+    };
+  }, [artifact, commit]);
+
+  /* ---------- native / browser speech recognition ---------- */
+  const available = artifact
+    ? dictationReady
+    : (() => {
+        try {
+          return !!Speech && Speech.isRecognitionAvailable();
+        } catch {
+          return false;
+        }
+      })();
 
   const begin = useCallback(() => {
     Speech?.start({
@@ -61,7 +102,7 @@ export function useSpeech(lang = 'tr-TR') {
   }, [lang]);
 
   useEffect(() => {
-    if (!Speech) return;
+    if (artifact || !Speech) return;
     const subs = [
       Speech.addListener('start', () => setStatus('listening')),
       Speech.addListener('result', (e: ExpoSpeechRecognitionResultEvent) => {
@@ -95,20 +136,38 @@ export function useSpeech(lang = 'tr-TR') {
         }
       }),
     ];
-    return () => subs.forEach((s) => s.remove());
-  }, [begin, commit]);
-
-  useEffect(
-    () => () => {
+    return () => {
+      subs.forEach((s) => s.remove());
       wantListening.current = false;
       try {
         Speech?.abort();
       } catch {}
-    },
-    [],
-  );
+    };
+  }, [artifact, begin, commit]);
 
+  /**
+   * Dinlemeyi başlatır. claude.ai'de mutlaka bir dokunuşun içinden çağrılmalı
+   * (tarayıcı izni için, öncesinde hiçbir şey beklenmeden).
+   */
   const start = useCallback(async () => {
+    if (artifact) {
+      const d = getDictation();
+      if (!d) {
+        setStatus('unavailable');
+        return false;
+      }
+      setError(null);
+      try {
+        await d.start();
+        return true;
+      } catch (e) {
+        const code = (e as { code?: string; message?: string })?.code ?? (e as Error)?.message;
+        if (code === 'not_granted') setStatus('denied');
+        else setStatus('paused');
+        return false;
+      }
+    }
+
     if (!Speech || !available) {
       setStatus('unavailable');
       return false;
@@ -123,17 +182,28 @@ export function useSpeech(lang = 'tr-TR') {
     setStatus('listening');
     begin();
     return true;
-  }, [available, begin]);
+  }, [artifact, available, begin]);
 
-  /** Dinlemeyi durdurur; son ara sonuç motorun kesin sonucuyla ya da 'end' olayında metne eklenir. */
-  const pause = useCallback(() => {
+  /** Dinlemeyi durdurur; son ara sonuç kesin sonuçla ya da dinleme bitince metne eklenir. */
+  const pause = useCallback(async () => {
+    if (artifact) {
+      try {
+        await getDictation()?.stop(); // son kelimeleri bekler
+      } catch {}
+      if (interimRef.current) {
+        commit(interimRef.current);
+        updateInterim('');
+      }
+      setStatus('paused');
+      return;
+    }
     wantListening.current = false;
     pendingRef.current = interimRef.current || null;
     try {
       Speech?.stop();
     } catch {}
     setStatus('paused');
-  }, [commit]);
+  }, [artifact, commit]);
 
   const setText = useCallback((t: string) => {
     committedRef.current = t;
@@ -142,6 +212,11 @@ export function useSpeech(lang = 'tr-TR') {
   }, []);
 
   const fullText = [committed, interim].filter(Boolean).join(' ');
+  /** En güncel metin (kapanış anında state henüz güncellenmemiş olabilir). */
+  const getText = useCallback(() => [committedRef.current, interimRef.current].filter(Boolean).join(' ').trim(), []);
 
-  return { status, available, committed, interim, fullText, error, start, pause, setText };
+  /** claude.ai'de dinleme kendiliğinden başlatılamaz; kullanıcının dokunması gerekir. */
+  const needsTapToStart = artifact;
+
+  return { status, available, committed, interim, fullText, getText, error, start, pause, setText, needsTapToStart };
 }
