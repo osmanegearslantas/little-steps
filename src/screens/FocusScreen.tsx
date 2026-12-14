@@ -27,9 +27,9 @@ export default function FocusScreen() {
         <View style={styles.hero}>
           <View style={{ flex: 1 }}>
             <Text style={font.h1}>Odak Mod</Text>
-            <Text style={[font.body, { color: colors.inkSoft, marginTop: 4 }]}>Hangi göreve odaklanalım? Sen çalışırken {buddy.name} filizini sular 🌱</Text>
+            <Text style={[font.body, { color: colors.inkSoft, marginTop: 4 }]}>Hangi göreve odaklanalım? Sen çalışırken {buddy.name} {buddy.focusAction} 🌱</Text>
           </View>
-          {buddy.species === 'rabbit' ? <Bunny size={84} mood="idle" /> : <MascotArt species={buddy.species} size={84} />}
+          {buddy.species === 'rabbit' ? <Bunny holding size={84} mood="idle" /> : <MascotArt species={buddy.species} size={84} />}
         </View>
 
         {open.length === 0 ? (

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
+import { foodShapes } from './MascotArt';
 
 export type BunnyMood = 'idle' | 'happy' | 'listening' | 'thinking' | 'sleepy';
 
@@ -15,7 +16,7 @@ const CHEEK = '#FFAEB9';
  * Kulaklar ayrı katmanlarda çizilir ki bağımsız olarak sallanabilsin.
  * Koordinat sistemi 200x220; `size` genişliği belirler.
  */
-export function Bunny({ size = 180, mood = 'idle' }: { size?: number; mood?: BunnyMood }) {
+export function Bunny({ size = 180, mood = 'idle', holding = false }: { size?: number; mood?: BunnyMood; holding?: boolean }) {
   const s = size / 200;
   const bounce = useRef(new Animated.Value(0)).current;
   const earL = useRef(new Animated.Value(0)).current;
@@ -129,6 +130,8 @@ export function Bunny({ size = 180, mood = 'idle' }: { size?: number; mood?: Bun
           {/* Nose + mouth */}
           <Ellipse cx={100} cy={130} rx={6} ry={4.5} fill="#FF8FA3" stroke={OUTLINE} strokeWidth={2} />
           <Mouth mood={mood} />
+          {/* Elindeki havuç (koleksiyon ve ana sayfa) */}
+          {holding && <G transform="translate(100 166) rotate(-28) scale(1.45) translate(-20 -22)">{foodShapes('carrot')}</G>}
           {/* Paws */}
           <Ellipse cx={80} cy={170} rx={11} ry={8} fill={FUR} stroke={OUTLINE} strokeWidth={3} />
           <Ellipse cx={120} cy={170} rx={11} ry={8} fill={FUR} stroke={OUTLINE} strokeWidth={3} />

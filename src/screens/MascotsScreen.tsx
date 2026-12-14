@@ -76,7 +76,7 @@ export default function MascotsScreen() {
               <PressableScale onPress={() => setOpen(m)} style={[styles.card, isCurrent && styles.cardCurrent]} accessibilityLabel={`${m.name} ${m.animal}`}>
                 <View style={[styles.art, { backgroundColor: isOpen ? m.tint : colors.bgDeep }]}>
                   <View style={{ opacity: isOpen ? 1 : 0.38 }}>
-                    {m.species === 'rabbit' && isOpen ? <Bunny size={92} mood={isCurrent ? 'happy' : 'idle'} /> : <MascotArt species={m.species} size={92} />}
+                    {m.species === 'rabbit' && isOpen ? <Bunny holding size={92} mood={isCurrent ? 'happy' : 'idle'} /> : <MascotArt species={m.species} size={92} />}
                   </View>
                 </View>
                 <Text style={styles.name} numberOfLines={1}>
@@ -129,7 +129,7 @@ function MascotSheet({ mascot, level, buddy, left, onClose }: { mascot: MascotIn
         </View>
         <View style={[styles.sheetArt, { backgroundColor: isOpen ? mascot.tint : colors.bgDeep }]}>
           <View style={{ opacity: isOpen ? 1 : 0.38 }}>
-            {mascot.species === 'rabbit' ? <Bunny size={150} mood="happy" /> : <MascotArt species={mascot.species} size={150} />}
+            {mascot.species === 'rabbit' ? <Bunny holding size={150} mood="happy" /> : <MascotArt species={mascot.species} size={150} />}
           </View>
         </View>
         <Text style={[font.h2, { textAlign: 'center', marginTop: 14 }]}>

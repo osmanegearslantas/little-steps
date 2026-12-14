@@ -74,7 +74,7 @@ export default function HomeScreen() {
           {/* Arkadaşın etrafında yiyecek ilerleme halkası (her seviyede 20) */}
           <View style={styles.mascotWrap} accessibilityLabel={`${buddy.foodName} ilerlemesi: ${carrotsInLevel} / ${CARROTS_PER_LEVEL}`}>
             <ProgressRing value={carrotsInLevel / CARROTS_PER_LEVEL} size={128} stroke={9} color={colors.carrot} track="rgba(255,255,255,0.75)">
-              {buddy.species === 'rabbit' ? <Bunny size={92} mood={mood} /> : <MascotArt species={buddy.species} size={84} />}
+              {buddy.species === 'rabbit' ? <Bunny holding size={92} mood={mood} /> : <MascotArt species={buddy.species} size={84} />}
             </ProgressRing>
             <View style={styles.ringBadge}>
               <FoodIcon food={buddy.food} size={14} />

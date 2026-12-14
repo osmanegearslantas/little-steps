@@ -251,7 +251,7 @@ function face(species: Species, p: Palette) {
 }
 
 /** Yiyecek şekilleri: 40x40 kutuda */
-function foodShapes(food: Food) {
+export function foodShapes(food: Food) {
   switch (food) {
     case 'carrot':
       return (

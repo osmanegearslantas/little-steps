@@ -22,14 +22,14 @@ const HARVEST_MS = 2200; // havuca dönüşme animasyonu
  * Odak Mod oturumu:
  *  setup → süre seç (önerilen süre + sürgülü seçici)
  *  ready → zamanlayıcı hazır bekler, "Başlat"a basınca sayar
- *  running / paused → gerçek zamanlı sayaç, yuvarlak süre halkası, filiz sulayan arkadaş
- *  harvest → filiz havuca dönüşür
+ *  running / paused → gerçek zamanlı sayaç, yuvarlak süre halkası, arkadaş kendi yiyeceğini büyütür
+ *  harvest → yiyecek hazır
  *  celebrate → "Görev tamamlandı + yiyecek kazandın" ekranı
  */
 export default function FocusSessionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { tasks, completeTask, carrots, carrotsInLevel, level } = useStore();
-  // Bu oturumda filizi sulayan ve ödülü alan arkadaş (oturum başındaki)
+  // Bu oturumda yiyeceği büyüten ve ödülü alan arkadaş (oturum başındaki)
   const [buddy] = useState(() => mascotForPoints(carrots));
   const task = tasks.find((t) => t.id === id);
   const insets = useSafeAreaInsets();
@@ -205,8 +205,8 @@ export default function FocusSessionScreen() {
                 : phase === 'paused'
                 ? 'Mola verdin. Hazır olunca kaldığın yerden devam et.'
                 : phase === 'harvest'
-                  ? 'Filizin büyüdü ve meyvesini verdi!'
-                  : `${Math.round(totalMs / 60000)} dakikalık odak · ${buddy.name} filizini suluyor`}
+                  ? buddy.harvestText
+                  : `${Math.round(totalMs / 60000)} dakikalık odak · ${buddy.name} ${buddy.focusAction}`}
             </Text>
 
             {phase === 'ready' && (
@@ -372,7 +372,7 @@ function Celebrate({
           )}
 
           <View style={styles.levelBox}>
-            {now.species === 'rabbit' ? <Bunny size={70} mood="happy" /> : <MascotArt species={now.species} size={66} />}
+            {now.species === 'rabbit' ? <Bunny holding size={70} mood="happy" /> : <MascotArt species={now.species} size={66} />}
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={font.h3}>{leveledUp ? `Yeni arkadaş: ${now.name} ${now.animal}! 🎊` : `${now.name} çok mutlu!`}</Text>
               <ProgressBar value={carrotsInLevel / CARROTS_PER_LEVEL} />
