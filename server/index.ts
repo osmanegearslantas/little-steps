@@ -1,5 +1,5 @@
 /**
- * Little Steps — görev düzenleme sunucusu
+ * Little Steps ADHD — görev düzenleme sunucusu
  *
  * POST /organize  { text, now?, localDate?, timezone? }
  *   → { tasks: DraftTask[] }
@@ -54,5 +54,5 @@ createServer(async (req, res) => {
     send(res, 500, { error: err instanceof Error ? err.message : 'Bilinmeyen hata' });
   }
 }).listen(PORT, () => {
-  console.log(`Little Steps sunucusu http://localhost:${PORT} adresinde (model: ${MODEL})`);
+  console.log(`Little Steps ADHD sunucusu http://localhost:${PORT} adresinde (model: ${MODEL})`);
 });

@@ -1,4 +1,4 @@
-/* Little Steps servis çalışanı: sunucudan gelen hatırlatmaları bildirim olarak gösterir. */
+/* Little Steps ADHD servis çalışanı: sunucudan gelen hatırlatmaları bildirim olarak gösterir. */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
@@ -7,10 +7,10 @@ self.addEventListener('push', (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch (e) {
-    data = { title: 'Little Steps', body: event.data ? event.data.text() : '' };
+    data = { title: 'Little Steps ADHD', body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'Little Steps', {
+    self.registration.showNotification(data.title || 'Little Steps ADHD', {
       body: data.body || '',
       tag: data.tag,
       icon: '/icons/icon-192.png',

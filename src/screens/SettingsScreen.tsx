@@ -75,7 +75,7 @@ export default function SettingsScreen() {
         <Text style={styles.label}>HAKKINDA</Text>
         <View style={styles.row}>
           <Text style={{ fontSize: 18 }}>🐰</Text>
-          <Text style={[font.h3, { flex: 1 }]}>Little Steps</Text>
+          <Text style={[font.h3, { flex: 1 }]}>Little Steps ADHD</Text>
           <Text style={font.small}>Sürüm 1.0</Text>
         </View>
       </ScrollView>

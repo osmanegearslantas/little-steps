@@ -1,4 +1,4 @@
-# 🐰 Little Steps
+# 🐰 Little Steps ADHD
 
 DEHB (ADHD) yaşayan kişiler için sesle çalışan bir planlama uygulaması. Aklındakileri söylersin, yapay zeka görevlere ayırıp her birini küçük adımlara böler. Görev bitirdikçe maskotun Pofuduk havuç toplar.
 

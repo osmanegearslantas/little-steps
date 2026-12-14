@@ -52,7 +52,9 @@ export default function WelcomeScreen() {
           <Animated.View style={{ opacity: fade, transform: [{ translateY: slideUp }], width: '100%' }}>
             {step === 0 ? (
               <>
-                <Text style={styles.brand}>Little Steps</Text>
+                <Text style={styles.brand}>
+                  Little Steps <Text style={{ color: colors.carrotDeep }}>ADHD</Text>
+                </Text>
                 <Text style={styles.tagline}>Büyük işler, küçük adımlarla.</Text>
 
                 <View style={styles.features}>

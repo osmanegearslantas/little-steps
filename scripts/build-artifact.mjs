@@ -16,8 +16,8 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Little Steps</title>
-<meta name="claude:search" content="Little Steps, DEHB (ADHD) yaşayanlar için sesle çalışan bir planlama uygulamasının tıklanabilir prototipi. Kullanıcı aklındakileri sesli söyler, yapay zeka görevlere ayırıp küçük adımlara böler, kullanıcı planı düzenleyip kaydeder ve adımları tamamladıkça tavşan maskot havuç kazanır. Krem ve havuç turuncusu renklerde, telefon ekranı görünümünde bir yapılacaklar ve ajanda uygulaması.">
+<title>Little Steps ADHD</title>
+<meta name="claude:search" content="Little Steps ADHD, DEHB (ADHD) yaşayanlar için sesle çalışan bir planlama uygulamasının tıklanabilir prototipi. Kullanıcı aklındakileri sesli söyler, yapay zeka görevlere ayırıp küçük adımlara böler, kullanıcı planı düzenleyip kaydeder ve adımları tamamladıkça tavşan maskot havuç kazanır. Krem ve havuç turuncusu renklerde, telefon ekranı görünümünde bir yapılacaklar ve ajanda uygulaması.">
 <style>
   :root { color-scheme: light; }
   html, body { height: 100%; margin: 0; }
@@ -32,7 +32,7 @@ const html = `<!DOCTYPE html>
 </style>
 </head>
 <body>
-<div id="root"><div id="boot"><b>Little Steps</b><span>Yükleniyor…</span></div></div>
+<div id="root"><div id="boot"><b>Little Steps ADHD</b><span>Yükleniyor…</span></div></div>
 <script>
 {
   const src = new URL('app.js', location.href).href;

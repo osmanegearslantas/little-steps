@@ -76,7 +76,7 @@ export function PushSetupSheet({ visible, onClose }: { visible: boolean; onClose
             <Text style={styles.boxTitle}>iPhone’da 3 adım:</Text>
             <Step n={1} text={'Safari’nin altındaki Paylaş düğmesine bas (yukarı oklu kare).'} />
             <Step n={2} text={'Listeden “Ana Ekrana Ekle”yi seç, sonra “Ekle”ye bas.'} />
-            <Step n={3} text={'Ana ekrandaki Little Steps simgesinden aç ve buraya gelip “Bildirimleri aç”a bas.'} />
+            <Step n={3} text={'Ana ekrandaki Little Steps ADHD simgesinden aç ve buraya gelip “Bildirimleri aç”a bas.'} />
             <Text style={styles.note}>
               Not: Ana ekrandaki uygulama, Safari’de eklediğin görevleri göremez. Görevlerini orada yeniden söylemen gerekir.
             </Text>
@@ -135,7 +135,7 @@ export function PushSetupSheet({ visible, onClose }: { visible: boolean; onClose
 
         {status === 'denied' && (
           <View style={styles.box}>
-            <Text style={styles.boxText}>Bildirim izni kapalı. Açmak için: iPhone Ayarlar → Bildirimler → Little Steps → Bildirimlere İzin Ver.</Text>
+            <Text style={styles.boxText}>Bildirim izni kapalı. Açmak için: iPhone Ayarlar → Bildirimler → Little Steps ADHD → Bildirimlere İzin Ver.</Text>
           </View>
         )}
 

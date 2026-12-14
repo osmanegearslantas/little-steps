@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 
 export const MODEL = process.env.CLAUDE_MODEL ?? 'claude-opus-5-5';
 
-const SYSTEM_PROMPT = `Sen "Little Steps" uygulamasının görev düzenleyicisisin. Kullanıcıların çoğu DEHB (ADHD) yaşıyor.
+const SYSTEM_PROMPT = `Sen "Little Steps ADHD" uygulamasının görev düzenleyicisisin. Kullanıcıların çoğu DEHB (ADHD) yaşıyor.
 Kullanıcı aklındakileri sesli olarak, dağınık bir şekilde söyledi; metin konuşmadan yazıya çevrildi ve yazım hataları içerebilir.
 
 Görevin:

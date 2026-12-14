@@ -27,7 +27,7 @@ export const reminderBody = (t: Task) => `Sıradaki küçük adım: ${firstOpenS
 export const upcoming = (tasks: Task[], now = Date.now()) =>
   tasks.filter((t) => !t.done && t.reminderAt && !t.reminderFired && new Date(t.reminderAt).getTime() > now);
 
-/** Telefonda bildirim izni (iOS'ta "Little Steps bildirim göndermek istiyor" penceresi) */
+/** Telefonda bildirim izni (iOS'ta "Little Steps ADHD bildirim göndermek istiyor" penceresi) */
 async function ensureNativePermission() {
   const s = await Notifications.getPermissionsAsync();
   if (s.granted) return true;

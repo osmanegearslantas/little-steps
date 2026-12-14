@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Little Steps",
+    "name": "Little Steps ADHD",
     "slug": "little-steps",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -38,8 +38,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Little Steps, görevlerini sesli söyleyebilmen için mikrofonu kullanır.",
-          "speechRecognitionPermission": "Little Steps, söylediklerini yazıya çevirmek için konuşma tanımayı kullanır.",
+          "microphonePermission": "Little Steps ADHD, görevlerini sesli söyleyebilmen için mikrofonu kullanır.",
+          "speechRecognitionPermission": "Little Steps ADHD, söylediklerini yazıya çevirmek için konuşma tanımayı kullanır.",
           "androidSpeechServicePackages": [
             "com.google.android.googlequicksearchbox"
           ]

@@ -6,7 +6,7 @@ export function buildOrganizePrompt(text: string, now: Date) {
   const localDate = now.toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   const p = (n: number) => String(n).padStart(2, '0');
   const iso = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
-  return `Sen "Little Steps" uygulamasının görev düzenleyicisisin. Kullanıcıların çoğu DEHB (ADHD) yaşıyor.
+  return `Sen "Little Steps ADHD" uygulamasının görev düzenleyicisisin. Kullanıcıların çoğu DEHB (ADHD) yaşıyor.
 Kullanıcı aklındakileri sesli olarak, dağınık bir şekilde söyledi; metin konuşmadan yazıya çevrildi ve yazım hataları içerebilir.
 
 Kurallar:

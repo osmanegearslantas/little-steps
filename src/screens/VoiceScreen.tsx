@@ -286,8 +286,8 @@ function PermissionHelp({ canAskAgain }: { canAskAgain: boolean }) {
           {canAskAgain
             ? 'Mikrofona tekrar dokunduğunda izin penceresi yeniden açılır.'
             : Platform.OS === 'ios'
-              ? 'iPhone’da: Ayarlar → Little Steps → Mikrofon ve Konuşma Tanıma’yı aç.'
-              : 'Ayarlar → Uygulamalar → Little Steps → İzinler → Mikrofon’u aç.'}
+              ? 'iPhone’da: Ayarlar → Little Steps ADHD → Mikrofon ve Konuşma Tanıma’yı aç.'
+              : 'Ayarlar → Uygulamalar → Little Steps ADHD → İzinler → Mikrofon’u aç.'}
         </Text>
         {!canAskAgain && (
           <PressableScale onPress={() => Linking.openSettings()} style={styles.helpBtn}>

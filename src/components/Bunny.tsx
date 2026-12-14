@@ -12,7 +12,7 @@ const INNER_EAR = '#FFC4CB';
 const CHEEK = '#FFAEB9';
 
 /**
- * Little Steps maskotu: Pofuduk tavşan.
+ * Little Steps ADHD maskotu: Pofuduk tavşan.
  * Kulaklar ayrı katmanlarda çizilir ki bağımsız olarak sallanabilsin.
  * Koordinat sistemi 200x220; `size` genişliği belirler.
  */

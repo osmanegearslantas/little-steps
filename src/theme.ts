@@ -1,4 +1,4 @@
-// Little Steps — design tokens
+// Little Steps ADHD — design tokens
 // Sıcak, sakin, düşük uyaran: krem zemin, havuç turuncusu vurgu, adaçayı yeşili başarı.
 export const colors = {
   bg: '#FFF8EF',

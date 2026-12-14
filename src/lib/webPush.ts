@@ -143,7 +143,7 @@ export async function sendTestPush(tasks: Task[]) {
   pendingTest = {
     id: 'test-' + Date.now(),
     at: new Date(Date.now() + 30_000).toISOString(),
-    title: '🐰 Little Steps',
+    title: '🐰 Little Steps ADHD',
     body: 'Bildirimler çalışıyor! Hatırlatmaların böyle gelecek.',
   };
   const reminders = withPendingTest(reminderPayload(tasks));
