@@ -1,9 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { detectLang, dictFor, isLang, setCurrentLang, type Dict, type Lang } from './i18n';
 import type { DraftTask, Task } from './types';
 
 export const CARROTS_PER_LEVEL = 20;
 const STORAGE_KEY = 'little-steps/v1';
+/** Dil ayrı saklanır: "her şeyi sıfırla" dili değiştirmez */
+const LANG_KEY = 'little-steps/lang';
 
 interface Persisted {
   name: string;
@@ -14,6 +17,11 @@ interface Persisted {
 
 interface Store extends Persisted {
   ready: boolean;
+  /** Uygulama dili */
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  /** Seçili dilin sözlüğü (useT ile de alınabilir) */
+  t: Dict;
   /** Transcript handed from the Voice screen to the Review screen */
   transcript: string;
   setTranscript: (t: string) => void;
@@ -41,13 +49,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [data, setData] = useState<Persisted>({ name: '', onboarded: false, carrots: 0, tasks: [] });
   const [transcript, setTranscript] = useState('');
+  const [lang, setLangState] = useState<Lang>(() => {
+    const l = detectLang();
+    setCurrentLang(l);
+    return l;
+  });
   const [lastReward, setLastReward] = useState(0);
   const dataRef = useRef(data);
   dataRef.current = data;
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
+    Promise.all([AsyncStorage.getItem(STORAGE_KEY), AsyncStorage.getItem(LANG_KEY).catch(() => null)])
+      .then(([raw, storedLang]) => {
+        if (isLang(storedLang)) {
+          setCurrentLang(storedLang);
+          setLangState(storedLang);
+        }
         if (raw) {
           const parsed = JSON.parse(raw) as Persisted;
           setData(parsed);
@@ -60,6 +77,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (ready) AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch(() => {});
   }, [data, ready]);
+
+  const setLang = useCallback((l: Lang) => {
+    setCurrentLang(l);
+    setLangState(l);
+    AsyncStorage.setItem(LANG_KEY, l).catch(() => {});
+  }, []);
 
   const finishOnboarding = useCallback((name: string) => {
     setData((d) => ({ ...d, name: name.trim(), onboarded: true }));
@@ -148,6 +171,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     () => ({
       ...data,
       ready,
+      lang,
+      setLang,
+      t: dictFor(lang),
       transcript,
       setTranscript,
       finishOnboarding,
@@ -163,7 +189,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       carrotsInLevel: data.carrots % CARROTS_PER_LEVEL,
       lastReward,
     }),
-    [data, ready, transcript, finishOnboarding, setName, resetAll, addTasks, toggleStep, deleteTask, completeTask, setReminder, markReminderFired, lastReward],
+    [data, ready, lang, setLang, transcript, finishOnboarding, setName, resetAll, addTasks, toggleStep, deleteTask, completeTask, setReminder, markReminderFired, lastReward],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -173,4 +199,9 @@ export function useStore() {
   const s = useContext(Ctx);
   if (!s) throw new Error('useStore must be used inside StoreProvider');
   return s;
+}
+
+/** Seçili dilin sözlüğü: const t = useT(); t.home.addTask */
+export function useT() {
+  return useStore().t;
 }

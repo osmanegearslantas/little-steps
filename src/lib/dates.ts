@@ -1,5 +1,9 @@
-const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+import { dict, locale } from '../i18n';
+
+/** Seçili dilde tarih parçaları (Intl): gün adı, "14 Aralık" gibi gün+ay */
+export const weekdayName = (d: Date, style: 'long' | 'short' = 'long') => new Intl.DateTimeFormat(locale(), { weekday: style }).format(d);
+export const dayMonth = (d: Date, withYear = false, month: 'long' | 'short' = 'long') =>
+  new Intl.DateTimeFormat(locale(), { day: 'numeric', month, ...(withYear ? { year: 'numeric' } : {}) }).format(d);
 
 export const toISODate = (d: Date) => {
   const p = (n: number) => String(n).padStart(2, '0');
@@ -12,34 +16,38 @@ export const fromISODate = (s: string) => {
 };
 
 export function longToday(d = new Date()) {
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}, ${DAYS[d.getDay()]}`;
+  const s = new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+  return s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1);
 }
 
 export function greeting(d = new Date()) {
   const h = d.getHours();
-  if (h < 6) return 'İyi geceler';
-  if (h < 12) return 'Günaydın';
-  if (h < 18) return 'Tünaydın';
-  return 'İyi akşamlar';
+  const t = dict().dates;
+  if (h < 6) return t.night;
+  if (h < 12) return t.morning;
+  if (h < 18) return t.afternoon;
+  return t.evening;
 }
 
-/** "Bugün", "Yarın", "Cuma", "18 Aralık" */
-export function friendlyDue(iso: string | null): string | null {
+/** "Bugün", "Yarın", "Cuma", "18 Aralık". kind: renk için (gecikti / bugün) */
+export function friendlyDue(iso: string | null): { label: string; kind: 'overdue' | 'today' | 'later' } | null {
   if (!iso) return null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const d = fromISODate(iso);
   const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
-  if (diff < 0) return 'Gecikti';
-  if (diff === 0) return 'Bugün';
-  if (diff === 1) return 'Yarın';
-  if (diff < 7) return DAYS[d.getDay()];
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  const t = dict().dates;
+  if (diff < 0) return { label: t.overdue, kind: 'overdue' };
+  if (diff === 0) return { label: t.today, kind: 'today' };
+  if (diff === 1) return { label: t.tomorrow, kind: 'later' };
+  if (diff < 7) return { label: weekdayName(d), kind: 'later' };
+  return { label: dayMonth(d), kind: 'later' };
 }
 
 export function formatMinutes(min: number) {
-  if (min < 60) return `${min} dk`;
+  const t = dict();
+  if (min < 60) return t.common.min(min);
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return m ? `${h} sa ${m} dk` : `${h} sa`;
+  return m ? t.dates.hoursMin(h, m) : t.dates.hours(h);
 }

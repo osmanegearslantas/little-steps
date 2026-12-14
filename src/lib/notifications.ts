@@ -1,3 +1,4 @@
+import { dict } from '../i18n';
 /**
  * Hatırlatmaları bildirime çevirir.
  *
@@ -21,7 +22,7 @@ if (IS_NATIVE) {
 
 export const firstOpenStep = (t: Task) => t.steps.find((s) => !s.done)?.title ?? t.title;
 
-export const reminderBody = (t: Task) => `Sıradaki küçük adım: ${firstOpenStep(t)}`;
+export const reminderBody = (t: Task) => dict().reminders.nextStep(firstOpenStep(t));
 
 /** Zamanı gelmemiş, tamamlanmamış hatırlatmalar */
 export const upcoming = (tasks: Task[], now = Date.now()) =>

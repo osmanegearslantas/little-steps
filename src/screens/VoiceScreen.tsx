@@ -11,16 +11,15 @@ import { organizeTasks, rememberPlan } from '../lib/ai';
 import { maskProfanity } from '../lib/contentFilter';
 import { useSpeech } from '../lib/useSpeech';
 import { openSavedScreen } from './SavedScreen';
-import { useStore } from '../store';
+import { useStore, useT } from '../store';
 import { colors, font, radius } from '../theme';
 import type { OrganizeResult } from '../types';
 
-const TIPS = ['“Yarın faturayı ödemem lazım”', '“Cuma annemi arayacağım”', '“Bir ara odamı toplamalıyım”'];
 
 export default function VoiceScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { setTranscript, addTasks } = useStore();
+  const { setTranscript, addTasks, t } = useStore();
   const speech = useSpeech();
   const [typing, setTyping] = useState(false);
   // input: konuşma/yazma · thinking: yapay zeka düşünüyor · plan: adımlar hazır
@@ -108,11 +107,11 @@ export default function VoiceScreen() {
       <LinearGradient colors={[colors.night, '#4A3A6B']} style={{ flex: 1 }}>
         <View style={[styles.wrap, { paddingTop: insets.top + 12, paddingBottom: bottomInset + 16 }]}>
           <View style={styles.topBar}>
-            <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel="Kapat">
+            <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel={t.common.close}>
               <CloseIcon color="#fff" />
             </PressableScale>
             <View style={styles.timer}>
-              <Text style={styles.timerText}>{thinking ? 'Düşünüyorum' : count ? `${count} görev` : 'Plan'}</Text>
+              <Text style={styles.timerText}>{thinking ? t.voice.thinkingTimer : count ? t.common.tasks(count) : t.voice.plan}</Text>
             </View>
             <View style={{ width: 44 }} />
           </View>
@@ -121,19 +120,19 @@ export default function VoiceScreen() {
             <View style={styles.planHead}>
               <Buddy size={74} mood={thinking ? 'thinking' : count ? 'happy' : 'sleepy'} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.planTitle}>{thinking ? 'Bir saniye…' : count ? 'İşte adım adım planın' : 'Bunu anlayamıyorum'}</Text>
+                <Text style={styles.planTitle}>{thinking ? t.voice.planThinkingTitle : count ? t.voice.planTitle : t.voice.planEmptyTitle}</Text>
                 <Text style={styles.planSub}>
-                  {thinking ? 'Söylediklerini anlamaya çalışıyorum.' : count ? 'İlk adım hep en kolayı. Oradan başla!' : 'Sadece yapılacak işleri planlayabilirim.'}
+                  {thinking ? t.voice.planThinkingSub : count ? t.voice.planSub : t.voice.planEmptySub}
                 </Text>
               </View>
             </View>
 
             <View style={styles.saidCard}>
               <View style={styles.saidHead}>
-                <Text style={styles.saidLabel}>Söylediklerin</Text>
-                <PressableScale onPress={editText} style={styles.saidEdit} accessibilityLabel="Metni değiştir">
+                <Text style={styles.saidLabel}>{t.voice.youSaid}</Text>
+                <PressableScale onPress={editText} style={styles.saidEdit} accessibilityLabel={t.voice.changeA11y}>
                   <PencilIcon size={14} color="#fff" />
-                  <Text style={styles.saidEditText}>Değiştir</Text>
+                  <Text style={styles.saidEditText}>{t.voice.change}</Text>
                 </PressableScale>
               </View>
               <Text style={styles.saidText} numberOfLines={5}>
@@ -153,14 +152,14 @@ export default function VoiceScreen() {
             <View style={styles.planActions}>
               {count ? (
                 <>
-                  <Button title="Düzenle" variant="secondary" icon={<PencilIcon size={16} color={colors.ink} />} onPress={() => {
+                  <Button title={t.common.edit} variant="secondary" icon={<PencilIcon size={16} color={colors.ink} />} onPress={() => {
                       if (plan) rememberPlan(speech.getText(), plan);
                       router.replace('/review');
                     }} style={{ flex: 1, minHeight: 56 }} />
-                  <Button title="Kaydet" icon={<CheckIcon size={18} />} onPress={savePlan} style={{ flex: 1.4, minHeight: 56 }} />
+                  <Button title={t.common.save} icon={<CheckIcon size={18} />} onPress={savePlan} style={{ flex: 1.4, minHeight: 56 }} />
                 </>
               ) : (
-                <Button title="Tekrar anlat" onPress={editText} style={{ flex: 1, minHeight: 56 }} />
+                <Button title={t.voice.tellAgain} onPress={editText} style={{ flex: 1, minHeight: 56 }} />
               )}
             </View>
           )}
@@ -179,7 +178,7 @@ export default function VoiceScreen() {
         <View style={[styles.wrap, { paddingTop: insets.top + 12, paddingBottom: bottomInset + 20 }]}>
           {/* Top bar */}
           <View style={styles.topBar}>
-            <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel="Kapat">
+            <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel={t.common.close}>
               <CloseIcon color="#fff" />
             </PressableScale>
             <View style={styles.timer}>
@@ -196,16 +195,16 @@ export default function VoiceScreen() {
           </View>
 
           <Text style={styles.title}>
-            {listening ? 'Seni dinliyorum…' : typing ? 'Yazarak anlat' : waitingForTap ? 'Mikrofona dokun ve konuş' : 'Aklındakileri boşalt'}
+            {listening ? t.voice.listening : typing ? t.voice.typeIt : waitingForTap ? t.voice.tapMic : t.voice.brainDump}
           </Text>
           <Text style={styles.subtitle}>
             {denied
-              ? 'Mikrofon izni verilmedi. İzni açınca konuşarak devam edebilirsin; şimdilik yazabilirsin.'
+              ? t.voice.denied
               : blocked
                 ? Platform.OS === 'web'
-                  ? 'Bu tarayıcıda ses tanıma yok. iPhone’da Safari ile, bilgisayarda Chrome ile aç ya da yazarak devam et.'
-                  : 'Bu cihazda ses tanıma kullanılamıyor. Yazarak devam edebilirsin.'
-                : 'Sırası, düzeni önemli değil. Hepsini söyle, gerisini ben hallederim.'}
+                  ? t.voice.noSpeechWeb
+                  : t.voice.noSpeechDevice
+                : t.voice.hint}
           </Text>
           {denied && <PermissionHelp canAskAgain={speech.canAskAgain} />}
 
@@ -215,7 +214,7 @@ export default function VoiceScreen() {
               <TextInput
                 value={speech.fullText}
                 onChangeText={speech.setText}
-                placeholder="Örn: Yarın faturayı ödemem lazım, cuma annemi arayacağım…"
+                placeholder={t.voice.placeholder}
                 placeholderTextColor="rgba(255,255,255,0.4)"
                 multiline
                 autoFocus
@@ -230,10 +229,10 @@ export default function VoiceScreen() {
                   </Text>
                 ) : (
                   <View style={{ gap: 8 }}>
-                    <Text style={styles.tipsHead}>Şöyle şeyler söyleyebilirsin:</Text>
-                    {TIPS.map((t) => (
-                      <Text key={t} style={styles.tip}>
-                        {t}
+                    <Text style={styles.tipsHead}>{t.voice.tipsHead}</Text>
+                    {t.voice.tips.map((tip) => (
+                      <Text key={tip} style={styles.tip}>
+                        {tip}
                       </Text>
                     ))}
                   </View>
@@ -246,10 +245,10 @@ export default function VoiceScreen() {
           {/* Controls */}
           <View style={styles.controls}>
             <View style={styles.sideCtl}>
-              <PressableScale onPress={toggleTyping} style={[styles.smallBtn, typing && { backgroundColor: 'rgba(255,255,255,0.3)' }]} accessibilityLabel="Yazarak ekle">
+              <PressableScale onPress={toggleTyping} style={[styles.smallBtn, typing && { backgroundColor: 'rgba(255,255,255,0.3)' }]} accessibilityLabel={t.voice.typeA11y}>
                 <KeyboardIcon color="#fff" />
               </PressableScale>
-              <Text style={styles.ctlLabel}>Yaz</Text>
+              <Text style={styles.ctlLabel}>{t.voice.type}</Text>
             </View>
 
             <View style={{ alignItems: 'center', justifyContent: 'center' }}>
@@ -258,17 +257,17 @@ export default function VoiceScreen() {
                 onPress={toggleMic}
                 disabled={speech.status === 'unavailable' || speech.status === 'loading'}
                 style={[styles.micBtn, listening && { backgroundColor: '#FF6B7A' }]}
-                accessibilityLabel={listening ? 'Duraklat' : 'Konuşmaya başla'}
+                accessibilityLabel={listening ? t.voice.pauseA11y : t.voice.startA11y}
               >
                 {listening ? <PauseIcon size={30} /> : <MicIcon size={34} />}
               </PressableScale>
             </View>
 
             <View style={styles.sideCtl}>
-              <PressableScale onPress={finish} disabled={!hasText} style={[styles.smallBtn, styles.doneBtn]} accessibilityLabel="Adımlara ayır">
+              <PressableScale onPress={finish} disabled={!hasText} style={[styles.smallBtn, styles.doneBtn]} accessibilityLabel={t.voice.split}>
                 <CheckIcon size={24} />
               </PressableScale>
-              <Text style={styles.ctlLabel}>Adımlara ayır</Text>
+              <Text style={styles.ctlLabel}>{t.voice.split}</Text>
             </View>
           </View>
         </View>
@@ -279,19 +278,20 @@ export default function VoiceScreen() {
 
 /** Mikrofon izni reddedildiğinde: nasıl açılacağını göster */
 function PermissionHelp({ canAskAgain }: { canAskAgain: boolean }) {
+  const t = useT();
   if (Platform.OS === 'ios' || Platform.OS === 'android') {
     return (
       <View style={styles.help}>
         <Text style={styles.helpText}>
           {canAskAgain
-            ? 'Mikrofona tekrar dokunduğunda izin penceresi yeniden açılır.'
+            ? t.voice.askAgain
             : Platform.OS === 'ios'
-              ? 'iPhone’da: Ayarlar → Little Steps ADHD → Mikrofon ve Konuşma Tanıma’yı aç.'
-              : 'Ayarlar → Uygulamalar → Little Steps ADHD → İzinler → Mikrofon’u aç.'}
+              ? t.voice.iosSettings
+              : t.voice.androidSettings}
         </Text>
         {!canAskAgain && (
           <PressableScale onPress={() => Linking.openSettings()} style={styles.helpBtn}>
-            <Text style={styles.helpBtnText}>Ayarları aç</Text>
+            <Text style={styles.helpBtnText}>{t.voice.openSettings}</Text>
           </PressableScale>
         )}
       </View>
@@ -300,7 +300,7 @@ function PermissionHelp({ canAskAgain }: { canAskAgain: boolean }) {
   return (
     <View style={styles.help}>
       <Text style={styles.helpText}>
-        iPhone Safari’de: adres çubuğundaki “aA” → Web Sitesi Ayarları → Mikrofon → İzin Ver. Sonra mikrofona tekrar dokun.
+        {t.voice.safariHelp}
       </Text>
     </View>
   );

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useT } from '../store';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useBottomInset } from '../lib/layout';
 import { askWebNotificationPermission } from '../lib/notifications';
@@ -30,8 +31,9 @@ export function ReminderPicker({
   onSave: (at: string | null) => void;
 }) {
   const bottom = useBottomInset();
-  const days = useMemo(() => dayWheel(DAY_COUNT), [visible]);
-  const presets = useMemo(() => quickPresets(), [visible]);
+  const t = useT();
+  const days = useMemo(() => dayWheel(DAY_COUNT), [visible, t]);
+  const presets = useMemo(() => quickPresets(), [visible, t]);
 
   const initial = () => {
     const base = value ? new Date(value) : roundUp(new Date(Date.now() + 60 * 60000), 5);
@@ -60,18 +62,18 @@ export function ReminderPicker({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Kapat" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t.common.close} />
       <View style={[styles.sheet, { paddingBottom: bottom + 16 }]}>
         <View style={styles.handle} />
         <View style={styles.head}>
           <BellIcon size={20} color={colors.carrotDeep} />
-          <Text style={font.h2}>Ne zaman hatırlatayım?</Text>
+          <Text style={font.h2}>{t.reminders.when}</Text>
         </View>
         <Text style={[font.small, { marginBottom: 14 }]} numberOfLines={1}>
           {taskTitle}
         </Text>
 
-        <Text style={styles.label}>Hızlı seç</Text>
+        <Text style={styles.label}>{t.reminders.quick}</Text>
         <View style={styles.wrap}>
           {presets.map((p) => (
             <PressableScale
@@ -89,21 +91,21 @@ export function ReminderPicker({
           ))}
         </View>
 
-        <Text style={styles.label}>Ya da kaydırarak seç</Text>
+        <Text style={styles.label}>{t.reminders.orScroll}</Text>
         <View style={styles.wheels}>
-          <Wheel label="Gün" items={days.map((d) => d.label)} index={day} onChange={setDay} flex={2.4} compact />
-          <Wheel label="Saat" items={HOURS} index={hour} onChange={setHour} />
+          <Wheel label={t.reminders.day} items={days.map((d) => d.label)} index={day} onChange={setDay} flex={2.4} compact />
+          <Wheel label={t.reminders.hour} items={HOURS} index={hour} onChange={setHour} />
           <Text style={styles.colon}>:</Text>
-          <Wheel label="Dakika" items={MINUTES} index={minute} onChange={setMinute} />
+          <Wheel label={t.reminders.minute} items={MINUTES} index={minute} onChange={setMinute} />
         </View>
         <Text style={[styles.summary, past && { color: colors.danger }]}>
-          {past ? 'Bu saat geçti, ileri bir zaman seç' : `🔔 ${formatReminder(at.toISOString())}`}
+          {past ? t.reminders.past : `🔔 ${formatReminder(at.toISOString())}`}
         </Text>
 
         <View style={styles.actions}>
           {value ? (
             <Button
-              title="Kaldır"
+              title={t.reminders.remove}
               variant="secondary"
               onPress={() => {
                 onSave(null);
@@ -112,10 +114,10 @@ export function ReminderPicker({
               style={{ flex: 1, minHeight: 54 }}
             />
           ) : (
-            <Button title="Vazgeç" variant="secondary" onPress={onClose} style={{ flex: 1, minHeight: 54 }} />
+            <Button title={t.common.cancel} variant="secondary" onPress={onClose} style={{ flex: 1, minHeight: 54 }} />
           )}
           <Button
-            title="Hatırlat"
+            title={t.reminders.remind}
             icon={<BellIcon size={16} color="#fff" />}
             disabled={past}
             onPress={() => {
@@ -150,10 +152,11 @@ const styles = StyleSheet.create({
 /** Görev kartındaki hatırlatma düğmesi: "🔔 Yarın 10:00" ya da "Hatırlatma ekle" */
 export function ReminderChip({ value, onPress, dark }: { value: string | null | undefined; onPress: () => void; dark?: boolean }) {
   const set = !!value;
+  const t = useT();
   return (
-    <PressableScale onPress={onPress} style={[chip.box, set ? chip.on : dark ? chip.offDark : chip.off]} accessibilityLabel={set ? 'Hatırlatmayı değiştir' : 'Hatırlatma ekle'}>
+    <PressableScale onPress={onPress} style={[chip.box, set ? chip.on : dark ? chip.offDark : chip.off]} accessibilityLabel={set ? t.reminders.change : t.reminders.add}>
       <BellIcon size={14} color={set ? colors.carrotDeep : colors.inkSoft} />
-      <Text style={[chip.text, { color: set ? colors.carrotDeep : colors.inkSoft }]}>{set ? formatReminder(value!) : 'Hatırlatma ekle'}</Text>
+      <Text style={[chip.text, { color: set ? colors.carrotDeep : colors.inkSoft }]}>{set ? formatReminder(value!) : t.reminders.add}</Text>
     </PressableScale>
   );
 }

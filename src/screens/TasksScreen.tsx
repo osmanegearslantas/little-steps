@@ -15,7 +15,7 @@ type Filter = 'open' | 'done';
 export default function TasksScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { tasks } = useStore();
+  const { tasks, t } = useStore();
   const [filter, setFilter] = useState<Filter>('open');
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -36,26 +36,24 @@ export default function TasksScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: bottomInset + BOTTOM_BAR_SPACE + 20 }]}>
-        <Text style={font.h1}>Görevlerim</Text>
+        <Text style={font.h1}>{t.tasks.title}</Text>
         <Text style={[font.small, { marginTop: 4 }]}>
-          {open.length} yapılacak · {done.length} tamamlandı
+          {t.tasks.summary(open.length, done.length)}
         </Text>
 
         <View style={styles.segment}>
-          <Segment label="Yapılacaklar" count={open.length} on={filter === 'open'} onPress={() => setFilter('open')} />
-          <Segment label="Tamamlananlar" count={done.length} on={filter === 'done'} onPress={() => setFilter('done')} />
+          <Segment label={t.tasks.todo} count={open.length} on={filter === 'open'} onPress={() => setFilter('open')} />
+          <Segment label={t.tasks.done} count={done.length} on={filter === 'done'} onPress={() => setFilter('done')} />
         </View>
 
         {list.length === 0 ? (
           <View style={styles.empty}>
             <Text style={{ fontSize: 38 }}>{filter === 'open' ? (done.length ? '🎉' : '🌱') : '🏆'}</Text>
             <Text style={[font.h3, { textAlign: 'center' }]}>
-              {filter === 'open' ? (done.length ? 'Yapılacak görev kalmadı!' : 'Henüz görev yok') : 'Henüz biten görev yok'}
+              {filter === 'open' ? (done.length ? t.tasks.noneLeft : t.tasks.noneYet) : t.tasks.noneDone}
             </Text>
             <Text style={[font.small, { textAlign: 'center', lineHeight: 19 }]}>
-              {filter === 'open'
-                ? 'Ana sayfadaki “Görev ekle”ye bas ve aklındakileri söyle.'
-                : 'Bir görevin tüm adımlarını bitirince burada görünür ve arkadaşın 1 yiyecek kazanır.'}
+              {filter === 'open' ? t.tasks.addHint : t.tasks.doneHint}
             </Text>
           </View>
         ) : (

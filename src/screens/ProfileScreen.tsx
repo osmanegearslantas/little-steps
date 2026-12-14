@@ -13,7 +13,7 @@ import { colors, font, radius, shadow } from '../theme';
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { name, setName, carrots, level, tasks } = useStore();
+  const { name, setName, carrots, level, tasks, t } = useStore();
   const [draft, setDraft] = useState(name);
   const [saved, setSaved] = useState(false);
 
@@ -34,41 +34,41 @@ export default function ProfileScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.topBar}>
-          <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel="Kapat">
+          <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel={t.common.close}>
             <CloseIcon />
           </PressableScale>
-          <Text style={font.h3}>Profil</Text>
+          <Text style={font.h3}>{t.profile.title}</Text>
           <View style={{ width: 44 }} />
         </View>
 
         <View style={styles.hero}>
           <Buddy size={120} mood={saved ? 'happy' : 'idle'} />
-          <Text style={[font.h2, { marginTop: 4 }]}>{name || 'Dostum'}</Text>
-          <Text style={font.small}>Seviye {level} · {currentMascot(level).name} {currentMascot(level).animal}</Text>
+          <Text style={[font.h2, { marginTop: 4 }]}>{name || t.common.defaultName}</Text>
+          <Text style={font.small}>{t.profile.level(level, currentMascot(level).name, currentMascot(level).animal)}</Text>
         </View>
 
-        <Text style={styles.label}>ADIN</Text>
+        <Text style={styles.label}>{t.profile.nameLabel}</Text>
         <TextInput
           value={draft}
           onChangeText={(t) => {
             setDraft(t);
             setSaved(false);
           }}
-          placeholder="Sana nasıl seslenelim?"
+          placeholder={t.profile.namePlaceholder}
           placeholderTextColor={colors.inkFaint}
           style={styles.input}
           maxLength={24}
           returnKeyType="done"
           onSubmitEditing={save}
-          accessibilityLabel="Adın"
+          accessibilityLabel={t.profile.nameA11y}
         />
-        <Button title={saved ? 'Kaydedildi ✓' : 'Kaydet'} onPress={save} disabled={!changed || !draft.trim() || saved} style={{ marginTop: 12 }} />
+        <Button title={saved ? t.common.saved : t.common.save} onPress={save} disabled={!changed || !draft.trim() || saved} style={{ marginTop: 12 }} />
 
-        <Text style={[styles.label, { marginTop: 28 }]}>İSTATİSTİKLER</Text>
+        <Text style={[styles.label, { marginTop: 28 }]}>{t.profile.stats}</Text>
         <View style={styles.stats}>
-          <Stat icon={<FoodIcon food={currentMascot(level).food} size={22} />} value={String(carrots)} label="Toplanan yiyecek" />
-          <Stat icon={<Text style={{ fontSize: 20 }}>✅</Text>} value={String(completed)} label="Biten görev" />
-          <Stat icon={<Text style={{ fontSize: 20 }}>🎯</Text>} value={String(CARROTS_PER_LEVEL - (carrots % CARROTS_PER_LEVEL))} label={`Sonraki seviyeye (${foodWord(currentMascot(level))})`} />
+          <Stat icon={<FoodIcon food={currentMascot(level).food} size={22} />} value={String(carrots)} label={t.profile.collected} />
+          <Stat icon={<Text style={{ fontSize: 20 }}>✅</Text>} value={String(completed)} label={t.profile.completed} />
+          <Stat icon={<Text style={{ fontSize: 20 }}>🎯</Text>} value={String(CARROTS_PER_LEVEL - (carrots % CARROTS_PER_LEVEL))} label={t.profile.toNext(foodWord(currentMascot(level)))} />
         </View>
 
       </ScrollView>

@@ -1,3 +1,4 @@
+import { dict } from '../i18n';
 /**
  * Web bildirimleri (Ana Ekrana eklenmiş web uygulaması için).
  *
@@ -77,7 +78,7 @@ function reminderPayload(tasks: Task[]) {
       id: t.id,
       at: t.reminderAt!,
       title: `${t.emoji} ${t.title}`,
-      body: `Sıradaki küçük adım: ${t.steps.find((s) => !s.done)?.title ?? t.title}`,
+      body: dict().reminders.nextStep(t.steps.find((s) => !s.done)?.title ?? t.title),
     }));
 }
 
@@ -144,7 +145,7 @@ export async function sendTestPush(tasks: Task[]) {
     id: 'test-' + Date.now(),
     at: new Date(Date.now() + 30_000).toISOString(),
     title: '🐰 Little Steps ADHD',
-    body: 'Bildirimler çalışıyor! Hatırlatmaların böyle gelecek.',
+    body: dict().reminders.testBody,
   };
   const reminders = withPendingTest(reminderPayload(tasks));
   const res = await fetch(`${API}?a=sync`, {

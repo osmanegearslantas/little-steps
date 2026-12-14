@@ -1,3 +1,4 @@
+import { dict } from '../i18n';
 import type { Task } from '../types';
 
 export const FOCUS_MAX_MIN = 180;
@@ -50,8 +51,9 @@ export function planStepTimes(weights: number[], totalMinutes: number): string[]
 }
 
 function formatStepTime(sec: number) {
-  if (sec < 60) return `${Math.max(sec, 5)} sn`;
+  const t = dict().dates;
+  if (sec < 60) return t.sec(Math.max(sec, 5));
   const m = Math.floor(sec / 60);
   const s = sec % 60;
-  return s ? `${m} dk ${s} sn` : `${m} dk`;
+  return s ? t.minSec(m, s) : dict().common.min(m);
 }

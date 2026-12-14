@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IS_NATIVE_PLATFORM, reminderBody, showWebNotification, syncReminders } from '../lib/notifications';
 import { formatReminder } from '../lib/reminders';
 import { pushStatus, syncPush } from '../lib/webPush';
-import { useStore } from '../store';
+import { useStore, useT } from '../store';
 import { colors, radius, shadow } from '../theme';
 import type { Task } from '../types';
 import { BellIcon, PressableScale } from './ui';
@@ -52,6 +52,7 @@ export function ReminderCenter() {
 }
 
 function ReminderBanner({ task, onClose }: { task: Task; onClose: () => void }) {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const y = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -71,7 +72,7 @@ function ReminderBanner({ task, onClose }: { task: Task; onClose: () => void }) 
           <BellIcon size={20} color="#fff" />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.kicker}>Hatırlatma · {formatReminder(task.reminderAt!)}</Text>
+          <Text style={styles.kicker}>{t.reminders.kicker(formatReminder(task.reminderAt!))}</Text>
           <Text style={styles.title} numberOfLines={1}>
             {task.emoji} {task.title}
           </Text>
@@ -86,10 +87,10 @@ function ReminderBanner({ task, onClose }: { task: Task; onClose: () => void }) 
               }}
               style={styles.go}
             >
-              <Text style={styles.goText}>Hadi başlayalım</Text>
+              <Text style={styles.goText}>{t.common.letsGo}</Text>
             </PressableScale>
             <PressableScale onPress={onClose} style={styles.later}>
-              <Text style={styles.laterText}>Kapat</Text>
+              <Text style={styles.laterText}>{t.common.close}</Text>
             </PressableScale>
           </View>
         </View>

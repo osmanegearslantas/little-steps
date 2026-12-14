@@ -6,6 +6,7 @@
  */
 import type { DraftTask, Priority } from '../types';
 import { toISODate } from './dates';
+import { dict, getLang } from '../i18n';
 
 type Template = { match: RegExp; emoji: string; steps: [string, number][] };
 
@@ -159,7 +160,10 @@ export function organizeLocally(transcript: string, now = new Date()): DraftTask
     .map((clause) => {
       const title = cleanTitle(clause);
       if (!title) return null;
-      const tpl = TEMPLATES.find((t) => t.match.test(clause)) ?? DEFAULT;
+      const tpl =
+        getLang() === 'tr'
+          ? TEMPLATES.find((t) => t.match.test(clause)) ?? DEFAULT
+          : { emoji: '✨', steps: dict().plan.offlineSteps };
       const dueDate = detectDue(clause, now);
       return {
         title,

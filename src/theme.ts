@@ -29,12 +29,6 @@ export const priorityColor = {
   low: colors.leaf,
 } as const;
 
-export const priorityLabel = {
-  high: 'Öncelikli',
-  medium: 'Normal',
-  low: 'Rahat',
-} as const;
-
 export const radius = { sm: 10, md: 16, lg: 24, xl: 32, pill: 999 };
 export const space = (n: number) => n * 4;
 

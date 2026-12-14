@@ -1,8 +1,5 @@
-import { fromISODate, toISODate } from './dates';
-
-const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-const SHORT_DAYS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
-const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+import { dict } from '../i18n';
+import { dayMonth, fromISODate, toISODate, weekdayName } from './dates';
 
 /** Sadece gün söylendiyse hatırlatma saati */
 export const DEFAULT_REMINDER_TIME = '09:00';
@@ -59,14 +56,9 @@ export function formatReminder(iso: string, now = new Date()) {
   const day = new Date(d);
   day.setHours(0, 0, 0, 0);
   const diff = Math.round((day.getTime() - today.getTime()) / 86400000);
+  const t = dict().dates;
   const label =
-    diff === 0
-      ? 'Bugün'
-      : diff === 1
-        ? 'Yarın'
-        : diff > 1 && diff < 7
-          ? DAYS[d.getDay()]
-          : `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : ''}`;
+    diff === 0 ? t.today : diff === 1 ? t.tomorrow : diff > 1 && diff < 7 ? weekdayName(d) : dayMonth(d, d.getFullYear() !== now.getFullYear());
   return `${label} ${hhmm(d)}`;
 }
 
@@ -76,7 +68,8 @@ export function nextDays(count = 7, now = new Date()) {
     const d = new Date(now);
     d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() + i);
-    return { iso: toISODate(d), label: i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : DAYS[d.getDay()], sub: `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}` };
+    const t = dict().dates;
+    return { iso: toISODate(d), label: i === 0 ? t.today : i === 1 ? t.tomorrow : weekdayName(d), sub: dayMonth(d, false, 'short') };
   });
 }
 
@@ -87,8 +80,9 @@ export function dayWheel(count = 730, now = new Date()) {
     const d = new Date(now);
     d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() + i);
-    const date = `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}${d.getFullYear() !== year ? ' ' + d.getFullYear() : ''}`;
-    const label = i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : `${SHORT_DAYS[d.getDay()]} ${date}`;
+    const t = dict().dates;
+    const date = dayMonth(d, d.getFullYear() !== year, 'short');
+    const label = i === 0 ? t.today : i === 1 ? t.tomorrow : `${weekdayName(d, 'short')} ${date}`;
     return { iso: toISODate(d), label };
   });
 }
@@ -96,14 +90,15 @@ export function dayWheel(count = 730, now = new Date()) {
 /** Hızlı seçenekler */
 export function quickPresets(now = new Date()) {
   const list: { label: string; at: Date }[] = [];
-  list.push({ label: '1 saat sonra', at: roundUp(new Date(now.getTime() + 60 * 60000)) });
+  const t = dict().dates;
+  list.push({ label: t.in1h, at: roundUp(new Date(now.getTime() + 60 * 60000)) });
   const evening = combine(toISODate(now), '19:00');
-  if (evening.getTime() - now.getTime() > 30 * 60000) list.push({ label: 'Bu akşam', at: evening });
+  if (evening.getTime() - now.getTime() > 30 * 60000) list.push({ label: t.tonight, at: evening });
   const tomorrow = new Date(now);
   tomorrow.setDate(now.getDate() + 1);
-  list.push({ label: 'Yarın sabah', at: combine(toISODate(tomorrow), '09:00') });
+  list.push({ label: t.tomorrowMorning, at: combine(toISODate(tomorrow), '09:00') });
   const sat = new Date(now);
   sat.setDate(now.getDate() + ((6 - now.getDay() + 7) % 7 || 7));
-  list.push({ label: 'Hafta sonu', at: combine(toISODate(sat), '10:00') });
+  list.push({ label: t.weekend, at: combine(toISODate(sat), '10:00') });
   return list;
 }

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Buddy } from '../components/Buddy';
@@ -10,12 +10,11 @@ import { FoodIcon } from '../components/MascotArt';
 import { foodWord, mascotForPoints, type MascotInfo } from '../lib/mascots';
 import { FOCUS_MAX_MIN, formatClock, planStepTimes, suggestedMinutes } from '../lib/focus';
 import { useBottomInset } from '../lib/layout';
-import { CARROTS_PER_LEVEL, useStore } from '../store';
+import { CARROTS_PER_LEVEL, useStore, useT } from '../store';
 import { colors, font, radius, shadow } from '../theme';
 
 type Phase = 'setup' | 'ready' | 'running' | 'paused' | 'harvest' | 'celebrate';
 
-const MINUTE_ITEMS = Array.from({ length: FOCUS_MAX_MIN }, (_, i) => `${i + 1} dk`);
 const HARVEST_MS = 2200; // havuca dönüşme animasyonu
 
 /**
@@ -28,7 +27,8 @@ const HARVEST_MS = 2200; // havuca dönüşme animasyonu
  */
 export default function FocusSessionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { tasks, completeTask, carrots, carrotsInLevel, level } = useStore();
+  const { tasks, completeTask, carrots, carrotsInLevel, level, t } = useStore();
+  const minuteItems = useMemo(() => Array.from({ length: FOCUS_MAX_MIN }, (_, i) => t.common.min(i + 1)), [t]);
   // Bu oturumda yiyeceği büyüten ve ödülü alan arkadaş (oturum başındaki)
   const [buddy] = useState(() => mascotForPoints(carrots));
   const task = tasks.find((t) => t.id === id);
@@ -102,8 +102,8 @@ export default function FocusSessionScreen() {
   if (!task) {
     return (
       <View style={[styles.center, { flex: 1, padding: 24 }]}>
-        <Text style={font.h3}>Bu görev bulunamadı</Text>
-        <Button title="Geri dön" onPress={() => router.back()} style={{ marginTop: 16, minWidth: 180 }} />
+        <Text style={font.h3}>{t.focus.notFound}</Text>
+        <Button title={t.common.goBack} onPress={() => router.back()} style={{ marginTop: 16, minWidth: 180 }} />
       </View>
     );
   }
@@ -145,11 +145,11 @@ export default function FocusSessionScreen() {
               }
             }}
             style={styles.iconBtn}
-            accessibilityLabel="Kapat"
+            accessibilityLabel={t.common.close}
           >
             <CloseIcon />
           </PressableScale>
-          <Text style={font.h3}>Odak Mod</Text>
+          <Text style={font.h3}>{t.focus.title}</Text>
           <View style={{ width: 44 }} />
         </View>
 
@@ -168,22 +168,22 @@ export default function FocusSessionScreen() {
             </View>
 
             <View style={styles.suggestBox}>
-              <Text style={styles.suggestLabel}>⏱ Önerilen süre</Text>
-              <Text style={styles.suggestValue}>{suggested} dk</Text>
-              <Text style={[font.small, { textAlign: 'center' }]}>Adımlarının toplam süresine göre</Text>
+              <Text style={styles.suggestLabel}>{t.focus.suggestedLabel}</Text>
+              <Text style={styles.suggestValue}>{t.common.min(suggested)}</Text>
+              <Text style={[font.small, { textAlign: 'center' }]}>{t.focus.suggestedHint}</Text>
             </View>
 
-            <Text style={[font.tiny, { textAlign: 'center', marginTop: 18, marginBottom: 6 }]}>KAÇ DAKİKA ODAKLANACAKSIN? (KAYDIR)</Text>
+            <Text style={[font.tiny, { textAlign: 'center', marginTop: 18, marginBottom: 6 }]}>{t.focus.howLong}</Text>
             <View style={styles.wheelBox}>
-              <Wheel label="Süre" items={MINUTE_ITEMS} index={minutes - 1} onChange={(i) => setMinutes(i + 1)} />
+              <Wheel label={t.focus.duration} items={minuteItems} index={minutes - 1} onChange={(i) => setMinutes(i + 1)} />
             </View>
             {minutes !== suggested && (
               <PressableScale onPress={() => setMinutes(suggested)} style={styles.resetLink}>
-                <Text style={[font.small, { color: colors.carrotDeep }]}>Önerilen süreye dön ({suggested} dk)</Text>
+                <Text style={[font.small, { color: colors.carrotDeep }]}>{t.focus.resetSuggested(suggested)}</Text>
               </PressableScale>
             )}
 
-            <Button title={`${minutes} dakikayı seç`} onPress={confirmDuration} style={{ marginTop: 18, minHeight: 58 }} />
+            <Button title={t.focus.pickMinutes(minutes)} onPress={confirmDuration} style={{ marginTop: 18, minHeight: 58 }} />
           </>
         ) : (
           <>
@@ -196,35 +196,35 @@ export default function FocusSessionScreen() {
               </ProgressRing>
             </View>
 
-            <Text style={[styles.clock, phase === 'harvest' && { fontSize: 32 }]} accessibilityLabel="Kalan süre">
+            <Text style={[styles.clock, phase === 'harvest' && { fontSize: 32 }]} accessibilityLabel={t.focus.timeLeft}>
               {phase === 'harvest' ? `${buddy.foodName} hazır! 🎉` : formatClock(leftMs)}
             </Text>
             <Text style={[font.small, { textAlign: 'center' }]}>
               {phase === 'ready'
-                ? 'Hazır olduğunda “Başlat”a bas, sayaç o zaman başlar.'
+                ? t.focus.readyHint
                 : phase === 'paused'
-                ? 'Mola verdin. Hazır olunca kaldığın yerden devam et.'
+                ? t.focus.pausedHint
                 : phase === 'harvest'
                   ? buddy.harvestText
-                  : `${Math.round(totalMs / 60000)} dakikalık odak · ${buddy.name} ${buddy.focusAction}`}
+                  : t.focus.runningHint(Math.round(totalMs / 60000), buddy.name, buddy.focusAction)}
             </Text>
 
             {phase === 'ready' && (
               <View style={styles.actions}>
-                <Button title="Süre değiştir" variant="secondary" onPress={() => setPhase('setup')} style={{ flex: 1, minHeight: 56, paddingHorizontal: 10 }} />
-                <Button title="Başlat" icon={<PlayIcon />} onPress={start} style={{ flex: 1, minHeight: 56 }} />
+                <Button title={t.focus.changeDuration} variant="secondary" onPress={() => setPhase('setup')} style={{ flex: 1, minHeight: 56, paddingHorizontal: 10 }} />
+                <Button title={t.focus.start} icon={<PlayIcon />} onPress={start} style={{ flex: 1, minHeight: 56 }} />
               </View>
             )}
 
             {phase !== 'harvest' && phase !== 'ready' && !confirmExit && (
               <View style={styles.actions}>
                 {phase === 'running' ? (
-                  <Button title="Duraklat" variant="secondary" icon={<PauseIcon size={18} color={colors.ink} />} onPress={pause} style={{ flex: 1, minHeight: 56 }} />
+                  <Button title={t.focus.pause} variant="secondary" icon={<PauseIcon size={18} color={colors.ink} />} onPress={pause} style={{ flex: 1, minHeight: 56 }} />
                 ) : (
-                  <Button title="Devam et" icon={<PlayIcon />} onPress={resume} style={{ flex: 1, minHeight: 56 }} />
+                  <Button title={t.common.continue} icon={<PlayIcon />} onPress={resume} style={{ flex: 1, minHeight: 56 }} />
                 )}
                 <Button
-                  title="Görev bitti"
+                  title={t.focus.taskDone}
                   icon={<CheckIcon size={18} />}
                   onPress={finish}
                   style={{ flex: 1, minHeight: 56, backgroundColor: colors.leaf, shadowColor: colors.leaf }}
@@ -234,13 +234,13 @@ export default function FocusSessionScreen() {
 
             {phase !== 'harvest' && task.steps.length > 0 && (
               <View style={styles.stepsBox}>
-                <Text style={styles.stepsTitle}>📝 Görevin adımları</Text>
-                <Text style={[font.small, { marginTop: -6 }]}>Seçtiğin {Math.round(totalMs / 60000)} dakikaya göre planlandı</Text>
+                <Text style={styles.stepsTitle}>{t.focus.stepsTitle}</Text>
+                <Text style={[font.small, { marginTop: -6 }]}>{t.focus.plannedFor(Math.round(totalMs / 60000))}</Text>
                 {task.steps.map((st, i) => (
                   <View key={st.id} style={styles.stepLine}>
                     <Text style={styles.stepNum}>{i + 1}.</Text>
                     <Text style={[styles.stepText, st.done && { color: colors.inkFaint }]}>{st.title}</Text>
-                    <Text style={[font.small, st.done && { color: colors.leaf }]}>{st.done ? 'bitti' : stepPlan[st.id]}</Text>
+                    <Text style={[font.small, st.done && { color: colors.leaf }]}>{st.done ? t.focus.stepDone : stepPlan[st.id]}</Text>
                   </View>
                 ))}
               </View>
@@ -248,10 +248,10 @@ export default function FocusSessionScreen() {
 
             {confirmExit && (
               <View style={styles.confirm}>
-                <Text style={[font.body, { textAlign: 'center' }]}>Odak modundan çıkılsın mı? Görev tamamlanmış sayılmaz.</Text>
+                <Text style={[font.body, { textAlign: 'center' }]}>{t.focus.exitConfirm}</Text>
                 <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-                  <Button title="Devam et" onPress={resume} style={{ flex: 1 }} />
-                  <Button title="Çık" variant="secondary" onPress={exit} style={{ flex: 1 }} />
+                  <Button title={t.common.continue} onPress={resume} style={{ flex: 1 }} />
+                  <Button title={t.focus.exit} variant="secondary" onPress={exit} style={{ flex: 1 }} />
                 </View>
               </View>
             )}
@@ -320,6 +320,7 @@ function Celebrate({
   }, [pop, wiggle, fade, confetti]);
 
   const pieces = ['🎊', '✨', '🎉', '🌱', '⭐', '💛', '✨'];
+  const t = useT();
   const leveledUp = earned && carrotsInLevel === 0;
 
   return (
@@ -357,7 +358,7 @@ function Celebrate({
         </Animated.View>
 
         <Animated.View style={{ opacity: fade, alignItems: 'center', width: '100%' }}>
-          <Text style={styles.bigTitle}>Görev tamamlandı! 🎉</Text>
+          <Text style={styles.bigTitle}>{t.focus.completed}</Text>
           <Text style={[font.body, { textAlign: 'center', color: colors.inkSoft, marginTop: 6 }]}>
             {emoji} {title}
           </Text>
@@ -365,28 +366,28 @@ function Celebrate({
           {earned ? (
             <View style={styles.reward}>
               <FoodIcon food={giver.food} size={26} />
-              <Text style={styles.rewardText}>+1 {foodWord(giver)} kazandın!</Text>
+              <Text style={styles.rewardText}>{t.focus.earned(giver.foodOne)}</Text>
             </View>
           ) : (
-            <Text style={[font.small, { marginTop: 16 }]}>Bu görevin ödülünü daha önce kazanmıştın.</Text>
+            <Text style={[font.small, { marginTop: 16 }]}>{t.focus.alreadyEarned}</Text>
           )}
 
           <View style={styles.levelBox}>
             <Buddy mascot={now} size={70} mood="happy" />
             <View style={{ flex: 1, gap: 6 }}>
-              <Text style={font.h3}>{leveledUp ? `Yeni arkadaş: ${now.name} ${now.animal}! 🎊` : `${now.name} çok mutlu!`}</Text>
+              <Text style={font.h3}>{leveledUp ? t.focus.newFriend(now.name, now.animal) : t.focus.happy(now.name)}</Text>
               <ProgressBar value={carrotsInLevel / CARROTS_PER_LEVEL} />
               <Text style={font.small}>
                 {leveledUp
-                  ? `${giver.name} 20 ${foodWord(giver)} topladı! Seviye ${level}: şimdi ${foodWord(now)} toplama zamanı.`
-                  : `${carrotsInLevel} / ${CARROTS_PER_LEVEL} ${foodWord(now)} · Yeni arkadaşa ${CARROTS_PER_LEVEL - carrotsInLevel} ${foodWord(now)} kaldı`}
+                  ? t.focus.leveledUp(giver.name, foodWord(giver), level, foodWord(now))
+                  : t.focus.progress(carrotsInLevel, CARROTS_PER_LEVEL, foodWord(now), CARROTS_PER_LEVEL - carrotsInLevel)}
               </Text>
             </View>
           </View>
         </Animated.View>
 
         <View style={{ flex: 1 }} />
-        <Button title="Ana sayfaya dön" onPress={() => {
+        <Button title={t.common.backHome} onPress={() => {
             // Odak sayfalarını kapat, ana sayfaya geç
             if (router.canDismiss()) router.dismissAll();
             router.replace('/home');

@@ -3,9 +3,11 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BOTTOM_BAR_SPACE, BottomBar } from '../components/BottomBar';
-import { PushSetupSheet, pushStatusText, usePushStatus } from '../components/PushSetup';
+import { PushSetupSheet, usePushStatus } from '../components/PushSetup';
 import { BellIcon, Button, PressableScale, UserIcon } from '../components/ui';
 import { useBottomInset } from '../lib/layout';
+import { LanguageSheet } from '../components/LanguagePicker';
+import { langInfo } from '../i18n';
 import { useStore } from '../store';
 import { colors, font, radius, shadow } from '../theme';
 
@@ -13,7 +15,8 @@ import { colors, font, radius, shadow } from '../theme';
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { name, resetAll } = useStore();
+  const { name, resetAll, lang, t } = useStore();
+  const [langSheet, setLangSheet] = useState(false);
   const push = usePushStatus();
   const [pushSheet, setPushSheet] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -27,26 +30,36 @@ export default function SettingsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: bottomInset + BOTTOM_BAR_SPACE + 20 }]}>
-        <Text style={font.h1}>Ayarlar</Text>
+        <Text style={font.h1}>{t.settings.title}</Text>
 
-        <Text style={styles.label}>HESAP</Text>
+        <Text style={styles.label}>{t.settings.account}</Text>
         <PressableScale onPress={() => router.push('/profile')} style={styles.row}>
           <UserIcon size={18} color={colors.carrotDeep} />
-          <Text style={[font.h3, { flex: 1 }]}>Profil</Text>
-          <Text style={font.small}>{name || 'Adını ekle'} ›</Text>
+          <Text style={[font.h3, { flex: 1 }]}>{t.settings.profile}</Text>
+          <Text style={font.small}>{name || t.settings.addName} ›</Text>
         </PressableScale>
 
-        <Text style={styles.label}>BİLDİRİMLER</Text>
+        <Text style={styles.label}>{t.settings.language}</Text>
+        <PressableScale onPress={() => setLangSheet(true)} style={styles.row} accessibilityLabel={t.settings.languageRow}>
+          <Text style={{ fontSize: 18 }}>🌐</Text>
+          <Text style={[font.h3, { flex: 1 }]}>{t.settings.languageRow}</Text>
+          <Text style={font.small}>
+            {langInfo(lang).flag} {langInfo(lang).name} ›
+          </Text>
+        </PressableScale>
+        <LanguageSheet visible={langSheet} onClose={() => setLangSheet(false)} />
+
+        <Text style={styles.label}>{t.settings.notifications}</Text>
         {push.status === 'unsupported' ? (
           <View style={styles.row}>
             <BellIcon size={18} color={colors.inkSoft} />
-            <Text style={[font.body, { flex: 1 }]}>Bu tarayıcıda telefon bildirimleri desteklenmiyor. Hatırlatmalar uygulama açıkken ekranda görünür.</Text>
+            <Text style={[font.body, { flex: 1 }]}>{t.settings.pushUnsupported}</Text>
           </View>
         ) : (
           <PressableScale onPress={() => setPushSheet(true)} style={styles.row}>
             <BellIcon size={18} color={colors.carrotDeep} />
-            <Text style={[font.h3, { flex: 1 }]}>Telefon bildirimleri</Text>
-            <Text style={[font.small, push.status === 'enabled' && { color: colors.leaf }]}>{pushStatusText(push.status)} ›</Text>
+            <Text style={[font.h3, { flex: 1 }]}>{t.settings.phoneNotifications}</Text>
+            <Text style={[font.small, push.status === 'enabled' && { color: colors.leaf }]}>{t.push.status[push.status]} ›</Text>
           </PressableScale>
         )}
         <PushSetupSheet
@@ -57,26 +70,26 @@ export default function SettingsScreen() {
           }}
         />
 
-        <Text style={styles.label}>VERİLER</Text>
+        <Text style={styles.label}>{t.settings.data}</Text>
         {!confirmReset ? (
-          <Button title="Her şeyi sıfırla" variant="secondary" onPress={() => setConfirmReset(true)} />
+          <Button title={t.settings.resetAll} variant="secondary" onPress={() => setConfirmReset(true)} />
         ) : (
           <View style={styles.confirm}>
             <Text style={[font.body, { textAlign: 'center' }]}>
-              Tüm görevlerin, topladığın yiyecekler ve adın silinecek. Bu işlem geri alınamaz. Emin misin?
+              {t.settings.resetConfirm}
             </Text>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-              <Button title="Vazgeç" variant="secondary" onPress={() => setConfirmReset(false)} style={{ flex: 1 }} />
-              <Button title="Evet, sil" variant="dark" onPress={reset} style={{ flex: 1 }} />
+              <Button title={t.common.cancel} variant="secondary" onPress={() => setConfirmReset(false)} style={{ flex: 1 }} />
+              <Button title={t.settings.resetYes} variant="dark" onPress={reset} style={{ flex: 1 }} />
             </View>
           </View>
         )}
 
-        <Text style={styles.label}>HAKKINDA</Text>
+        <Text style={styles.label}>{t.settings.about}</Text>
         <View style={styles.row}>
           <Text style={{ fontSize: 18 }}>🐰</Text>
           <Text style={[font.h3, { flex: 1 }]}>Little Steps ADHD</Text>
-          <Text style={font.small}>Sürüm 1.0</Text>
+          <Text style={font.small}>{t.settings.version}</Text>
         </View>
       </ScrollView>
       <BottomBar active="settings" />

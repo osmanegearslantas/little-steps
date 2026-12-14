@@ -5,6 +5,7 @@ import { hasProfanity, isMostlyProfanity, looksLikeQuestion } from './contentFil
 import { organizeLocally, splitIntoClauses } from './localOrganizer';
 import { autoReminderAt } from './reminders';
 import { buildOrganizePrompt } from './prompt';
+import { getLang, langInfo, locale } from '../i18n';
 
 /**
  * Sunucu adresi .env dosyasından gelir:  EXPO_PUBLIC_API_URL=https://senin-sunucun.com
@@ -87,14 +88,16 @@ export function normalizeTasks(raw: unknown): DraftTask[] {
 
 /** Kullanıcının plan ekranında yaptığı değişiklikleri (hatırlatmalar) düzenleme ekranına taşı */
 export function rememberPlan(transcript: string, result: OrganizeResult) {
-  lastRun = { text: transcript.trim(), promise: Promise.resolve(result) };
+  lastRun = { text: `${getLang()}|${transcript.trim()}`, promise: Promise.resolve(result) };
 }
 
 export function organizeTasks(transcript: string): Promise<OrganizeResult> {
   const text = transcript.trim();
-  if (lastRun?.text === text) return lastRun.promise;
+  // Aynı metin ama farklı dil: yeniden sor
+  const key = `${getLang()}|${text}`;
+  if (lastRun?.text === key) return lastRun.promise;
   const promise = runOrganize(text);
-  lastRun = { text, promise };
+  lastRun = { text: key, promise };
   // Başarısız olursa bir sonraki denemede tekrar sorulsun
   promise.then((r) => {
     if (r.source === 'local' && lastRun?.promise === promise) lastRun = null;
@@ -116,7 +119,7 @@ async function runOrganize(transcript: string): Promise<OrganizeResult> {
   const sample = await loadSample();
   if (sample) {
     try {
-      const raw = await sample.json(buildOrganizePrompt(transcript, now), { modelTier: 'default' });
+      const raw = await sample.json(buildOrganizePrompt(transcript, now, langInfo().english, locale()), { modelTier: 'default' });
       if (Array.isArray((raw as { tasks?: unknown })?.tasks)) return finalize(raw, transcript, 'ai');
     } catch (e) {
       console.warn('[organize] Claude cevap vermedi, yerel düzenleyiciye geçiliyor', e);
@@ -129,7 +132,8 @@ async function runOrganize(transcript: string): Promise<OrganizeResult> {
     const body = JSON.stringify({
       text: transcript,
       now: now.toISOString(),
-      localDate: now.toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+      localDate: now.toLocaleDateString(locale(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+      language: langInfo().english,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
     // Sunucu ilk açılışta ya da anlık bir hatada cevap veremeyebilir: bir kez daha dene

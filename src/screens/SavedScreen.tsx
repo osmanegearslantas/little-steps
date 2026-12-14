@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useT } from '../store';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -13,6 +14,7 @@ type SavedItem = { e: string; t: string; s: number; r: boolean };
 /** Kaydetme sonrası onay: tik animasyonu + kaydedilen görevler + "Ana sayfaya dön" */
 export default function SavedScreen() {
   const { items: raw } = useLocalSearchParams<{ items?: string }>();
+  const t = useT();
   const items = useMemo<SavedItem[]>(() => {
     try {
       return JSON.parse(raw ?? '[]') as SavedItem[];
@@ -63,7 +65,7 @@ export default function SavedScreen() {
               },
             ]}
           />
-          <Animated.View style={[styles.checkCircle, { transform: [{ scale: pop }] }]} accessibilityLabel="Kaydedildi">
+          <Animated.View style={[styles.checkCircle, { transform: [{ scale: pop }] }]} accessibilityLabel={t.saved.a11y}>
             <Svg width={64} height={64} viewBox="0 0 64 64">
               <AnimatedPath
                 d="M15 33 L27 45 L50 20"
@@ -80,10 +82,10 @@ export default function SavedScreen() {
         </View>
 
         <Animated.View style={{ opacity: fade, alignItems: 'center', width: '100%' }}>
-          <Text style={styles.title}>Görevlerin başarıyla kaydedildi!</Text>
+          <Text style={styles.title}>{t.saved.title}</Text>
           <Text style={[font.body, { color: colors.inkSoft, textAlign: 'center', marginTop: 6 }]}>
-            {items.length} görev · {steps} küçük adım
-            {reminders > 0 ? ` · ${reminders} hatırlatma` : ''}
+            {t.saved.summary(items.length, steps)}
+            {reminders > 0 ? t.saved.reminders(reminders) : ''}
           </Text>
 
           {items.length > 0 && (
@@ -105,13 +107,13 @@ export default function SavedScreen() {
 
           <View style={styles.bunnyRow}>
             <Buddy size={64} mood="happy" />
-            <Text style={[font.body, { flex: 1 }]}>Harika! Hepsini küçük adımlara böldüm. Hazır olunca ilk adımla başla 🌱</Text>
+            <Text style={[font.body, { flex: 1 }]}>{t.saved.message}</Text>
           </View>
         </Animated.View>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: bottom + 16 }]}>
-        <Button title="Ana sayfaya dön" onPress={goHome} style={{ width: '100%', minHeight: 58 }} />
+        <Button title={t.common.backHome} onPress={goHome} style={{ width: '100%', minHeight: 58 }} />
       </View>
     </View>
   );

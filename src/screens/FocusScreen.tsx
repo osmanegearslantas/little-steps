@@ -16,7 +16,7 @@ import { colors, font, radius, shadow } from '../theme';
 export default function FocusScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { tasks, level } = useStore();
+  const { tasks, level, t } = useStore();
   const buddy = currentMascot(level);
   const open = useMemo(() => sortTasks(tasks).filter((t) => !t.done), [tasks]);
 
@@ -25,8 +25,8 @@ export default function FocusScreen() {
       <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: bottomInset + BOTTOM_BAR_SPACE + 20 }]}>
         <View style={styles.hero}>
           <View style={{ flex: 1 }}>
-            <Text style={font.h1}>Odak Mod</Text>
-            <Text style={[font.body, { color: colors.inkSoft, marginTop: 4 }]}>Hangi göreve odaklanalım? Sen çalışırken {buddy.name} {buddy.focusAction} 🌱</Text>
+            <Text style={font.h1}>{t.focus.title}</Text>
+            <Text style={[font.body, { color: colors.inkSoft, marginTop: 4 }]}>{t.focus.intro(buddy.name, buddy.focusAction)}</Text>
           </View>
           <Buddy size={84} mood="idle" />
         </View>
@@ -34,33 +34,33 @@ export default function FocusScreen() {
         {open.length === 0 ? (
           <View style={styles.empty}>
             <Text style={{ fontSize: 38 }}>🌱</Text>
-            <Text style={[font.h3, { textAlign: 'center' }]}>Odaklanacak görev yok</Text>
-            <Text style={[font.small, { textAlign: 'center', lineHeight: 19 }]}>Ana sayfadaki “Görev ekle” ile bir görev söyle, sonra buraya dön.</Text>
+            <Text style={[font.h3, { textAlign: 'center' }]}>{t.focus.emptyTitle}</Text>
+            <Text style={[font.small, { textAlign: 'center', lineHeight: 19 }]}>{t.focus.emptyText}</Text>
           </View>
         ) : (
           <View style={{ gap: 12 }}>
-            <Text style={font.tiny}>GÖREV SEÇ</Text>
-            {open.map((t) => {
-              const done = t.steps.filter((s) => s.done).length;
+            <Text style={font.tiny}>{t.focus.pickTask}</Text>
+            {open.map((task) => {
+              const done = task.steps.filter((s) => s.done).length;
               return (
                 <PressableScale
-                  key={t.id}
-                  onPress={() => router.push({ pathname: '/focus-session', params: { id: t.id } })}
+                  key={task.id}
+                  onPress={() => router.push({ pathname: '/focus-session', params: { id: task.id } })}
                   style={styles.card}
-                  accessibilityLabel={`Odaklan: ${t.title}`}
+                  accessibilityLabel={t.focus.focusOn(task.title)}
                 >
                   <View style={styles.emoji}>
-                    <Text style={{ fontSize: 22 }}>{t.emoji}</Text>
+                    <Text style={{ fontSize: 22 }}>{task.emoji}</Text>
                   </View>
                   <View style={{ flex: 1, gap: 4 }}>
                     <Text style={font.h3} numberOfLines={2}>
-                      {t.title}
+                      {task.title}
                     </Text>
                     <View style={styles.meta}>
                       <ClockIcon />
-                      <Text style={font.small}>Önerilen {suggestedMinutes(t)} dk</Text>
+                      <Text style={font.small}>{t.focus.suggested(suggestedMinutes(task))}</Text>
                       <Text style={font.small}>
-                        · {done}/{t.steps.length} adım
+                        · {t.common.steps(done, task.steps.length)}
                       </Text>
                     </View>
                   </View>

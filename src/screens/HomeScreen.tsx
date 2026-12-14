@@ -14,8 +14,9 @@ import { TaskCard } from '../components/TaskCard';
 import { Chip, PlusIcon, PressableScale, ProgressRing, UserIcon } from '../components/ui';
 import { startListeningNow } from '../lib/useSpeech';
 import { greeting, longToday } from '../lib/dates';
+import { locale } from '../i18n';
 import { sortTasks } from '../lib/sortTasks';
-import { CARROTS_PER_LEVEL, useStore } from '../store';
+import { CARROTS_PER_LEVEL, useStore, useT } from '../store';
 import { colors, font, radius, shadow } from '../theme';
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
@@ -23,7 +24,7 @@ if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { name, tasks, carrots, carrotsInLevel, level, lastReward } = useStore();
+  const { name, tasks, carrots, carrotsInLevel, level, lastReward, t } = useStore();
   const [mood, setMood] = useState<BunnyMood>('idle');
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -65,15 +66,15 @@ export default function HomeScreen() {
             <FoodIcon food={buddy.food} size={20} />
             <Text style={styles.carrotPillText}>{carrotsInLevel}</Text>
           </View>
-          <PressableScale onPress={() => router.push('/profile')} style={styles.profileBtn} accessibilityLabel="Profil">
-            {name ? <Text style={styles.profileInitial}>{name.trim().charAt(0).toLocaleUpperCase('tr')}</Text> : <UserIcon size={20} color={colors.carrotDeep} />}
+          <PressableScale onPress={() => router.push('/profile')} style={styles.profileBtn} accessibilityLabel={t.home.profile}>
+            {name ? <Text style={styles.profileInitial}>{name.trim().charAt(0).toLocaleUpperCase(locale())}</Text> : <UserIcon size={20} color={colors.carrotDeep} />}
           </PressableScale>
         </View>
 
         {/* Mascot card */}
         <LinearGradient colors={['#FFD9BC', '#FFEBDB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.mascotCard}>
           {/* Arkadaşın etrafında yiyecek ilerleme halkası (her seviyede 20) */}
-          <View style={styles.mascotWrap} accessibilityLabel={`${buddy.foodName} ilerlemesi: ${carrotsInLevel} / ${CARROTS_PER_LEVEL}`}>
+          <View style={styles.mascotWrap} accessibilityLabel={t.home.progressA11y(buddy.foodName, carrotsInLevel, CARROTS_PER_LEVEL)}>
             <ProgressRing value={carrotsInLevel / CARROTS_PER_LEVEL} size={128} stroke={9} color={colors.carrot} track="rgba(255,255,255,0.75)">
               <Buddy size={92} mood={mood} lively />
             </ProgressRing>
@@ -85,10 +86,10 @@ export default function HomeScreen() {
             </View>
           </View>
           <View style={{ flex: 1, gap: 6 }}>
-            <Text style={font.tiny}>SEVİYE {level} · {buddy.animal.toLocaleUpperCase('tr')}</Text>
+            <Text style={font.tiny}>{t.home.level(level, buddy.animal.toLocaleUpperCase(locale()))}</Text>
             <Text style={styles.mascotName}>{buddy.name}</Text>
             <Text style={styles.mascotHint}>
-              {open.length === 0 ? `${buddy.name} acıktı! Bir görev ekleyelim mi?` : `Yeni arkadaşa ${remaining} ${foodWord(buddy)} kaldı`}
+              {open.length === 0 ? t.home.hungry(buddy.name) : t.home.toNextFriend(remaining, foodWord(buddy))}
             </Text>
           </View>
         </LinearGradient>
@@ -107,8 +108,8 @@ export default function HomeScreen() {
         )}
 
         <View style={styles.sectionHead}>
-          <Text style={font.h2}>Küçük adımların</Text>
-          {open.length > 0 && <Chip label={`${open.length} görev`} bg={colors.carrotSoft} color={colors.carrotDeep} />}
+          <Text style={font.h2}>{t.home.yourSteps}</Text>
+          {open.length > 0 && <Chip label={t.common.tasks(open.length)} bg={colors.carrotSoft} color={colors.carrotDeep} />}
         </View>
 
         {open.length === 0 && <EmptyState allDone={doneCount > 0} />}
@@ -149,12 +150,12 @@ export default function HomeScreen() {
               router.push('/voice');
             }}
             style={styles.addBtn}
-            accessibilityLabel="Görev ekle"
+            accessibilityLabel={t.home.addTask}
           >
             <View style={styles.addPlus}>
               <PlusIcon size={20} color={colors.carrot} />
             </View>
-            <Text style={styles.addText}>Görev ekle</Text>
+            <Text style={styles.addText}>{t.home.addTask}</Text>
           </PressableScale>
         }
       />
@@ -163,20 +164,20 @@ export default function HomeScreen() {
 }
 
 function EmptyState({ allDone }: { allDone: boolean }) {
+  const t = useT();
   return (
     <View style={styles.empty}>
       <Text style={{ fontSize: 40 }}>{allDone ? '🎉' : '🌱'}</Text>
-      <Text style={[font.h3, { textAlign: 'center' }]}>{allDone ? 'Bekleyen görevin kalmadı!' : 'Burası henüz boş'}</Text>
+      <Text style={[font.h3, { textAlign: 'center' }]}>{allDone ? t.home.emptyDoneTitle : t.home.emptyTitle}</Text>
       <Text style={[font.small, { textAlign: 'center', lineHeight: 19 }]}>
-        {allDone
-          ? 'Harika iş çıkardın. Bitenleri “Görevlerim”de görebilirsin.\nYeni bir şey için aşağıdaki “Görev ekle”ye bas.'
-          : 'Aşağıdaki “Görev ekle”ye bas ve aklındaki her şeyi söyle.\nDüzenlemeyi ve küçük adımlara bölmeyi ben yaparım.'}
+        {allDone ? t.home.emptyDoneText : t.home.emptyText}
       </Text>
     </View>
   );
 }
 
 function RewardToast({ trigger, giver }: { trigger: number; giver: MascotInfo }) {
+  const t = useT();
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (!trigger) return;
@@ -197,7 +198,7 @@ function RewardToast({ trigger, giver }: { trigger: number; giver: MascotInfo })
     >
       <FoodIcon food={giver.food} size={26} />
       <Text style={styles.toastText}>
-        +1 {foodWord(giver)}! {giver.name} çok mutlu
+        {t.home.reward(giver.foodOne, giver.name)}
       </Text>
     </Animated.View>
   );

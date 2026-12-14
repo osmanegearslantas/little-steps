@@ -5,21 +5,18 @@ import { Animated, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '../lib/layout';
 import { Buddy } from '../components/Buddy';
+import { LanguageButton, LanguageSheet } from '../components/LanguagePicker';
 import { Button, CarrotIcon } from '../components/ui';
 import { currentMascot } from '../lib/mascots';
 import { useStore } from '../store';
 import { colors, font, radius, shadow } from '../theme';
 
-const FEATURES = [
-  { icon: '🎙️', title: 'Aklındakini söyle', text: 'Dağınık olabilir, sorun değil.' },
-  { icon: '🪄', title: 'Küçük adımlara bölelim', text: 'Her görev minik, yapılabilir parçalara ayrılır.' },
-  { icon: '🥕', title: 'Yiyecek topla', text: 'Her biten görev maskotunu besler, 20 olunca yeni arkadaş gelir.' },
-];
 
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { finishOnboarding, level } = useStore();
+  const { finishOnboarding, level, t } = useStore();
+  const [langSheet, setLangSheet] = useState(false);
   const [step, setStep] = useState<0 | 1>(0);
   const [name, setName] = useState('');
   const fade = useRef(new Animated.Value(0)).current;
@@ -32,7 +29,7 @@ export default function WelcomeScreen() {
   const slideUp = fade.interpolate({ inputRange: [0, 1], outputRange: [24, 0] });
 
   const done = () => {
-    finishOnboarding(name || 'Dostum');
+    finishOnboarding(name || t.common.defaultName);
     router.replace('/home');
   };
 
@@ -44,6 +41,11 @@ export default function WelcomeScreen() {
           contentContainerStyle={[styles.container, { paddingTop: insets.top + 24, paddingBottom: bottomInset + 24 }]}
           keyboardShouldPersistTaps="handled"
         >
+          {/* Dil seçimi: ilk açılışta da değiştirilebilsin */}
+          <View style={styles.langRow}>
+            <LanguageButton onPress={() => setLangSheet(true)} />
+          </View>
+          <LanguageSheet visible={langSheet} onClose={() => setLangSheet(false)} />
           <View style={styles.hero}>
             <View style={styles.halo} />
             <Buddy size={step === 0 ? 190 : 150} mood={step === 0 ? 'happy' : 'idle'} />
@@ -55,10 +57,10 @@ export default function WelcomeScreen() {
                 <Text style={styles.brand}>
                   Little Steps <Text style={{ color: colors.carrotDeep }}>ADHD</Text>
                 </Text>
-                <Text style={styles.tagline}>Büyük işler, küçük adımlarla.</Text>
+                <Text style={styles.tagline}>{t.welcome.tagline}</Text>
 
                 <View style={styles.features}>
-                  {FEATURES.map((f) => (
+                  {t.welcome.features.map((f) => (
                     <View key={f.title} style={styles.feature}>
                       <View style={styles.featureIcon}>
                         <Text style={{ fontSize: 22 }}>{f.icon}</Text>
@@ -71,18 +73,22 @@ export default function WelcomeScreen() {
                   ))}
                 </View>
 
-                <Button title="Hadi başlayalım" onPress={() => setStep(1)} />
+                <Button title={t.common.letsGo} onPress={() => setStep(1)} />
               </>
             ) : (
               <>
                 <View style={styles.bubble}>
-                  <Text style={styles.bubbleText}>Merhaba! Ben {currentMascot(level).name} {currentMascot(level).species === 'rabbit' ? '🐰' : '👋'}{'\n'}Sana nasıl seslenelim?</Text>
+                  <Text style={styles.bubbleText}>
+                    {t.welcome.hello(currentMascot(level).name)} {currentMascot(level).species === 'rabbit' ? '🐰' : '👋'}
+                    {'\n'}
+                    {t.welcome.askName}
+                  </Text>
                 </View>
 
                 <TextInput
                   value={name}
                   onChangeText={setName}
-                  placeholder="Adın"
+                  placeholder={t.welcome.namePlaceholder}
                   placeholderTextColor={colors.inkFaint}
                   style={styles.input}
                   autoFocus
@@ -91,8 +97,8 @@ export default function WelcomeScreen() {
                   maxLength={24}
                 />
 
-                <Button title={name.trim() ? `Tanıştığımıza sevindim, ${name.trim()}!` : 'Devam et'} onPress={done} />
-                <Button title="Geri" variant="ghost" onPress={() => setStep(0)} style={{ marginTop: 4 }} />
+                <Button title={name.trim() ? t.welcome.niceToMeet(name.trim()) : t.common.continue} onPress={done} />
+                <Button title={t.common.back} variant="ghost" onPress={() => setStep(0)} style={{ marginTop: 4 }} />
               </>
             )}
           </Animated.View>
@@ -156,6 +162,7 @@ const styles = StyleSheet.create({
   container: { flexGrow: 1, alignItems: 'center', paddingHorizontal: 24, maxWidth: 520, width: '100%', alignSelf: 'center' },
   hero: { alignItems: 'center', justifyContent: 'center', marginTop: 8, marginBottom: 12 },
   halo: { position: 'absolute', width: 220, height: 220, borderRadius: 110, backgroundColor: '#FFFFFF', opacity: 0.7 },
+  langRow: { width: '100%', alignItems: 'flex-end', marginTop: -12, marginBottom: -8 },
   brand: { ...font.h1, fontSize: 38, textAlign: 'center' },
   tagline: { ...font.body, fontSize: 17, color: colors.inkSoft, textAlign: 'center', marginTop: 6, marginBottom: 24 },
   features: { gap: 12, marginBottom: 28 },

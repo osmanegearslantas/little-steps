@@ -6,15 +6,16 @@ import { Buddy } from '../components/Buddy';
 import { FoodIcon, MascotArt } from '../components/MascotArt';
 import { CloseIcon, PressableScale } from '../components/ui';
 import { useBottomInset } from '../lib/layout';
-import { MASCOTS, currentMascot, foodWord, type MascotInfo } from '../lib/mascots';
-import { CARROTS_PER_LEVEL, useStore } from '../store';
+import { allMascots, currentMascot, foodWord, type MascotInfo } from '../lib/mascots';
+import { CARROTS_PER_LEVEL, useStore, useT } from '../store';
 import { colors, font, radius, shadow } from '../theme';
 
 /** Maskotlarım: şu anki arkadaşın yiyeceğinden 20 toplayınca yeni arkadaş gelir */
 export default function MascotsScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { carrotsInLevel, level } = useStore();
+  const { carrotsInLevel, level, t } = useStore();
+  const MASCOTS = allMascots();
   const [open, setOpen] = useState<MascotInfo | null>(null);
 
   const buddy = currentMascot(level);
@@ -25,7 +26,7 @@ export default function MascotsScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: bottomInset + BOTTOM_BAR_SPACE + 20 }]}>
         <View style={styles.header}>
-          <Text style={[font.h1, { flex: 1 }]}>Maskotlarım</Text>
+          <Text style={[font.h1, { flex: 1 }]}>{t.mascots.title}</Text>
           <View style={styles.carrotPill}>
             <FoodIcon food={buddy.food} size={18} />
             <Text style={styles.carrotPillText}>
@@ -34,11 +35,11 @@ export default function MascotsScreen() {
           </View>
         </View>
         <Text style={[font.body, { color: colors.inkSoft, marginTop: 6 }]}>
-          Şu an {buddy.name} için {foodWord(buddy)} topluyorsun. 20 olunca yeni arkadaş katılır ve sayaç sıfırlanır; sonra onun sevdiği yiyeceği toplarsın. Arkadaşların asla gitmez.
+          {t.mascots.intro(buddy.name, foodWord(buddy))}
         </Text>
 
         <Text style={[font.tiny, { marginTop: 24, marginBottom: 10 }]}>
-          KOLEKSİYON · {unlocked}/{MASCOTS.length}
+          {t.mascots.collection(unlocked, MASCOTS.length)}
         </Text>
 
         <View style={styles.grid}>
@@ -59,21 +60,21 @@ export default function MascotsScreen() {
                 </Text>
                 <View style={styles.foodRow}>
                   <FoodIcon food={m.food} size={16} />
-                  <Text style={font.small}>
-                    Seviye {m.level} · {m.foodName}
+                  <Text style={font.small} numberOfLines={1}>
+                    {t.mascots.levelFood(m.level, m.foodName)}
                   </Text>
                 </View>
                 {isCurrent ? (
                   <View style={[styles.badge, { backgroundColor: colors.carrotSoft }]}>
-                    <Text style={[styles.badgeText, { color: colors.carrotDeep }]}>✦ Şu anki arkadaşın</Text>
+                    <Text style={[styles.badgeText, { color: colors.carrotDeep }]}>{t.mascots.current}</Text>
                   </View>
                 ) : isOpen ? (
                   <View style={[styles.badge, { backgroundColor: colors.leafSoft }]}>
-                    <Text style={[styles.badgeText, { color: '#3E8F4C' }]}>✓ Açıldı</Text>
+                    <Text style={[styles.badgeText, { color: '#3E8F4C' }]}>{t.mascots.unlocked}</Text>
                   </View>
                 ) : (
                   <View style={[styles.badge, { backgroundColor: colors.bgDeep }]}>
-                    <Text style={styles.badgeText}>🔒 Seviye {m.level}</Text>
+                    <Text style={styles.badgeText}>{t.mascots.locked(m.level)}</Text>
                   </View>
                 )}
               </PressableScale>
@@ -91,14 +92,15 @@ export default function MascotsScreen() {
 
 function MascotSheet({ mascot, level, buddy, left, onClose }: { mascot: MascotInfo | null; level: number; buddy: MascotInfo; left: number; onClose: () => void }) {
   const bottom = useBottomInset();
+  const t = useT();
   if (!mascot) return null;
   const isOpen = mascot.level <= level;
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Kapat" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t.common.close} />
       <View style={[styles.sheet, { paddingBottom: bottom + 20 }]}>
         <View style={styles.closeWrap}>
-          <PressableScale onPress={onClose} style={styles.close} accessibilityLabel="Kapat">
+          <PressableScale onPress={onClose} style={styles.close} accessibilityLabel={t.common.close}>
             <CloseIcon size={18} />
           </PressableScale>
         </View>
@@ -112,14 +114,16 @@ function MascotSheet({ mascot, level, buddy, left, onClose }: { mascot: MascotIn
         </Text>
         <View style={[styles.foodRow, { justifyContent: 'center', marginTop: 6 }]}>
           <FoodIcon food={mascot.food} size={20} />
-          <Text style={font.body}>Sevdiği yiyecek: {mascot.foodName}</Text>
+          <Text style={font.body}>{t.mascots.favoriteFood(mascot.foodName)}</Text>
         </View>
         <Text style={[font.body, { textAlign: 'center', color: colors.inkSoft, marginTop: 12 }]}>{mascot.about}</Text>
         <View style={[styles.sheetStatus, { backgroundColor: isOpen ? colors.leafSoft : colors.carrotSoft }]}>
           <Text style={[font.h3, { color: isOpen ? '#3E8F4C' : colors.carrotDeep, textAlign: 'center' }]}>
-            {isOpen ? '✓ Bu arkadaş seninle!' : mascot.level === level + 1
-              ? `🔒 Seviye ${mascot.level}${levelSuffix(mascot.level)} açılır · ${buddy.name} için ${left} ${foodWord(buddy)} kaldı`
-              : `🔒 Seviye ${mascot.level}${levelSuffix(mascot.level)} açılır · önce önceki arkadaşları aç`}
+            {isOpen
+              ? t.mascots.withYou
+              : mascot.level === level + 1
+                ? t.mascots.unlocksNext(mascot.level, buddy.name, left, foodWord(buddy))
+                : t.mascots.unlocksLater(mascot.level)}
           </Text>
         </View>
       </View>
@@ -127,13 +131,6 @@ function MascotSheet({ mascot, level, buddy, left, onClose }: { mascot: MascotIn
   );
 }
 
-/** Türkçe bulunma eki: 1'de, 3'te, 6'da… */
-function levelSuffix(n: number) {
-  const last = n % 10;
-  const back = [0, 6, 9].includes(last); // sıfır, altı, dokuz → kalın ünlü
-  const hard = [3, 4, 5].includes(last); // üç, dört, beş → sert ünsüz
-  return `'${hard ? 't' : 'd'}${back ? 'a' : 'e'}`;
-}
 
 const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },

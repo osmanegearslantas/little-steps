@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import type { ExpoSpeechRecognitionErrorEvent, ExpoSpeechRecognitionResultEvent } from 'expo-speech-recognition';
+import { dict, locale } from '../i18n';
 import { getDictation, getDictationState, isArtifact, loadDictation, setDictationListener, startDictationNow } from './claudeHost';
 
 /**
@@ -23,7 +24,7 @@ try {
 }
 
 const IS_WEB = Platform.OS === 'web';
-const LANG = 'tr-TR';
+/** Ses tanıma dili: uygulama dilinden (ör. tr-TR, en-US) */
 
 export type SpeechStatus = 'idle' | 'loading' | 'listening' | 'paused' | 'unavailable' | 'denied' | 'error';
 
@@ -64,7 +65,7 @@ function emit(e: EngineEvent) {
 
 function beginEngine() {
   Speech?.start({
-    lang: LANG,
+    lang: locale(),
     interimResults: true,
     // iPhone Safari'de sürekli mod metni tekrarlayabiliyor: web'de kısa oturumlar açıp kendimiz yeniden başlatıyoruz.
     continuous: !IS_WEB,
@@ -216,7 +217,7 @@ export function useSpeech() {
         return;
       }
       setStatus('paused');
-      if (reason === 'dismissed') setError('Mikrofon izni penceresi kapandı, mikrofona tekrar dokun.');
+      if (reason === 'dismissed') setError(dict().voice.errDismissed);
       else if (reason && !['stopped', 'viewer_stopped', 'hidden'].includes(reason)) setError(`Dinleme durdu (${reason})`);
     },
     [flushInterim],
@@ -294,7 +295,7 @@ export function useSpeech() {
       const started = startDictationNow();
       if (!started) {
         setStatus(getDictation() ? 'idle' : 'loading');
-        setError('Ses hazırlanıyor, bir saniye sonra tekrar dokun.');
+        setError(dict().voice.errLoading);
         return false;
       }
       setStatus('listening');
@@ -306,7 +307,7 @@ export function useSpeech() {
         if (code === 'not_granted') setStatus('denied');
         else {
           setStatus('paused');
-          setError(code === 'dismissed' ? 'Mikrofon izni penceresi kapandı, tekrar dokun.' : `Ses başlatılamadı (${code})`);
+          setError(code === 'dismissed' ? dict().voice.errDismissed : dict().voice.errStart(code));
         }
         return false;
       }
@@ -325,7 +326,7 @@ export function useSpeech() {
         return true;
       } catch (e) {
         setStatus('paused');
-        setError(`Ses başlatılamadı (${(e as Error)?.message ?? 'bilinmeyen'})`);
+        setError(dict().voice.errStart((e as Error)?.message ?? dict().voice.errUnknown));
         return false;
       }
     }
@@ -343,7 +344,7 @@ export function useSpeech() {
       return true;
     } catch (e) {
       setStatus('paused');
-      setError(`Ses başlatılamadı (${(e as Error)?.message ?? 'bilinmeyen'})`);
+      setError(dict().voice.errStart((e as Error)?.message ?? dict().voice.errUnknown));
       return false;
     }
   }, [artifact, available]);

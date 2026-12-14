@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useT } from '../store';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { formatMinutes, friendlyDue } from '../lib/dates';
 import { colors, radius } from '../theme';
@@ -6,14 +7,15 @@ import type { OrganizeResult } from '../types';
 import { ReminderChip, ReminderPicker } from './ReminderPicker';
 import { ClockIcon, SparkleIcon } from './ui';
 
-const THINKING_LINES = ['Söylediklerini okuyorum…', 'Görevleri ayıklıyorum…', 'Nasıl yapılacağını düşünüyorum…', 'Küçük adımlara bölüyorum…'];
 
 /** Ses ekranında, yazı kutusunun altında: "düşünüyorum" animasyonu */
 export function PlanThinking() {
+  const tr_ = useT();
+  const lines = tr_.plan.thinking;
   const [i, setI] = useState(0);
   const pulse = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    const t = setInterval(() => setI((n) => Math.min(n + 1, THINKING_LINES.length - 1)), 1400);
+    const t = setInterval(() => setI((n) => Math.min(n + 1, lines.length - 1)), 1400);
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
@@ -31,7 +33,7 @@ export function PlanThinking() {
       <Animated.View style={{ opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }}>
         <SparkleIcon size={22} color="#C9BEFF" />
       </Animated.View>
-      <Text style={styles.thinkingText}>{THINKING_LINES[i]}</Text>
+      <Text style={styles.thinkingText}>{lines[i]}</Text>
       {[0, 1].map((k) => (
         <Animated.View key={k} style={[styles.skeleton, { opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0.7] }) }]}>
           <View style={[styles.skelLine, { width: '55%', height: 16 }]} />
@@ -46,6 +48,7 @@ export function PlanThinking() {
 
 /** Yapay zekanın çıkardığı görevler ve "nasıl yapılır" adımları, madde madde */
 export function PlanList({ plan, onReminderChange }: { plan: OrganizeResult; onReminderChange?: (index: number, at: string | null) => void }) {
+  const L = useT();
   const [picking, setPicking] = useState<number | null>(null);
   const appear = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -57,13 +60,11 @@ export function PlanList({ plan, onReminderChange }: { plan: OrganizeResult; onR
     return (
       <View style={styles.empty}>
         <Text style={styles.emptyEmoji}>{rude ? '🙈' : '🤔'}</Text>
-        <Text style={styles.emptyTitle}>Bunu anlayamıyorum</Text>
+        <Text style={styles.emptyTitle}>{L.plan.emptyTitle}</Text>
         <Text style={styles.emptyText}>
-          {rude
-            ? 'Küfürlü ya da argo sözleri plana çeviremem. Yapman gereken işleri anlatır mısın?'
-            : 'Burada yapılacak bir iş bulamadım. Ben sadece görevlerini planlayabilirim.'}
+          {rude ? L.plan.profanity : L.plan.offtopic}
         </Text>
-        <Text style={styles.emptyHint}>Örneğin: “Yarın faturayı ödemem lazım, cuma annemi arayacağım.”</Text>
+        <Text style={styles.emptyHint}>{L.plan.example}</Text>
       </View>
     );
   }
@@ -71,10 +72,10 @@ export function PlanList({ plan, onReminderChange }: { plan: OrganizeResult; onR
   return (
     <Animated.View style={{ gap: 12, opacity: appear, transform: [{ translateY: appear.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
       {plan.notice === 'partial' && (
-        <Text style={styles.localNote}>🙈 Küfürlü ya da görevle ilgisi olmayan kısımları atladım.</Text>
+        <Text style={styles.localNote}>{L.plan.partial}</Text>
       )}
       {plan.source === 'local' && (
-        <Text style={styles.localNote}>Yapay zekaya ulaşılamadı, basit düzenleme yaptım. İstersen düzenleyebilirsin.</Text>
+        <Text style={styles.localNote}>{L.plan.offline}</Text>
       )}
       {plan.tasks.map((t, ti) => {
         const due = friendlyDue(t.dueDate);
@@ -86,7 +87,7 @@ export function PlanList({ plan, onReminderChange }: { plan: OrganizeResult; onR
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.taskTitle}>{t.title}</Text>
                 <View style={styles.metaRow}>
-                  {due && <Text style={styles.meta}>{due}</Text>}
+                  {due && <Text style={styles.meta}>{due.label}</Text>}
                   {due && <Text style={styles.meta}>·</Text>}
                   <View style={styles.metaIcon}>
                     <ClockIcon size={12} color={colors.inkFaint} />
@@ -98,7 +99,7 @@ export function PlanList({ plan, onReminderChange }: { plan: OrganizeResult; onR
 
             <ReminderChip value={t.reminderAt} onPress={() => setPicking(ti)} />
 
-            <Text style={styles.howTo}>Nasıl yapılır?</Text>
+            <Text style={styles.howTo}>{L.plan.howTo}</Text>
             <View style={{ gap: 8 }}>
               {t.steps.map((s, si) => (
                 <View key={si} style={styles.step}>
@@ -106,7 +107,7 @@ export function PlanList({ plan, onReminderChange }: { plan: OrganizeResult; onR
                     <Text style={[styles.numText, si === 0 && { color: '#fff' }]}>{si + 1}</Text>
                   </View>
                   <Text style={styles.stepText}>{s.title}</Text>
-                  <Text style={styles.stepMin}>{s.minutes} dk</Text>
+                  <Text style={styles.stepMin}>{L.common.min(s.minutes)}</Text>
                 </View>
               ))}
             </View>

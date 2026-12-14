@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { formatMinutes, friendlyDue } from '../lib/dates';
 import { formatReminder } from '../lib/reminders';
-import { useStore } from '../store';
+import { useStore, useT } from '../store';
 import { colors, font, priorityColor, radius, shadow } from '../theme';
 import type { Task } from '../types';
 import { ReminderChip, ReminderPicker } from './ReminderPicker';
@@ -11,7 +11,7 @@ import { BellIcon, CheckIcon, ClockIcon, FocusIcon, PressableScale, ProgressBar,
 
 /** Görev kartı: dokununca adımlar açılır; ana sayfada ve Görevlerim'de kullanılır */
 export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: boolean; onToggle: () => void }) {
-  const { toggleStep, deleteTask, setReminder } = useStore();
+  const { toggleStep, deleteTask, setReminder, t } = useStore();
   const [picking, setPicking] = useState(false);
   const doneCount = task.steps.filter((s) => s.done).length;
   const total = task.steps.length;
@@ -33,7 +33,7 @@ export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: b
           <View style={styles.metaRow}>
             <View style={[styles.prioDot, { backgroundColor: priorityColor[task.priority] }]} />
             <Text style={font.small}>
-              {doneCount}/{total} adım
+              {t.common.steps(doneCount, total)}
             </Text>
             {!task.done && minutesLeft > 0 && (
               <View style={styles.metaItem}>
@@ -42,7 +42,7 @@ export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: b
               </View>
             )}
             {due && (
-              <Text style={[font.small, due === 'Gecikti' && { color: colors.danger }, due === 'Bugün' && { color: colors.carrotDeep }]}>· {due}</Text>
+              <Text style={[font.small, due.kind === 'overdue' && { color: colors.danger }, due.kind === 'today' && { color: colors.carrotDeep }]}>· {due.label}</Text>
             )}
             {task.reminderAt && !task.done && (
               <View style={styles.metaItem}>
@@ -64,7 +64,7 @@ export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: b
         <PressableScale onPress={() => toggleStep(task.id, next.id)} style={styles.nextStep}>
           <View style={styles.checkbox} />
           <Text style={[font.body, { flex: 1 }]} numberOfLines={1}>
-            <Text style={{ color: colors.inkSoft }}>Sıradaki: </Text>
+            <Text style={{ color: colors.inkSoft }}>{t.taskCard.next}</Text>
             {next.title}
           </Text>
         </PressableScale>
@@ -76,7 +76,7 @@ export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: b
             <PressableScale key={s.id} onPress={() => toggleStep(task.id, s.id)} style={styles.stepRow}>
               <View style={[styles.checkbox, s.done && styles.checkboxOn]}>{s.done && <CheckIcon size={14} />}</View>
               <Text style={[font.body, { flex: 1 }, s.done && { color: colors.inkFaint, textDecorationLine: 'line-through' }]}>{s.title}</Text>
-              <Text style={font.small}>{s.minutes} dk</Text>
+              <Text style={font.small}>{t.common.min(s.minutes)}</Text>
             </PressableScale>
           ))}
           {!task.done && (
@@ -93,7 +93,7 @@ export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: b
           />
           <PressableScale onPress={() => deleteTask(task.id)} style={styles.deleteRow}>
             <TrashIcon size={16} />
-            <Text style={font.small}>Görevi sil</Text>
+            <Text style={font.small}>{t.taskCard.deleteTask}</Text>
           </PressableScale>
         </View>
       )}
@@ -103,21 +103,24 @@ export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: b
 
 /** Bu görev için Odak Mod'u açar (süre seçme ekranı) */
 function FocusButton({ taskId }: { taskId: string }) {
+  const t = useT();
   return (
     <PressableScale
       onPress={() => router.push({ pathname: '/focus-session', params: { id: taskId } })}
       style={styles.focusBtn}
-      accessibilityLabel="Bu görev için Odak Mod"
+      accessibilityLabel={t.taskCard.focusA11y}
     >
       <FocusIcon size={20} color="#fff" />
-      <Text style={styles.focusText}>Odak</Text>
+      <Text style={styles.focusText} numberOfLines={1} adjustsFontSizeToFit>
+        {t.taskCard.focus}
+      </Text>
     </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  focusBtn: { alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: colors.carrot, borderRadius: 16, width: 58, height: 56 },
+  focusBtn: { alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: colors.carrot, borderRadius: 16, width: 62, height: 56, paddingHorizontal: 3 },
   focusText: { color: '#fff', fontWeight: '800', fontSize: 12 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, ...shadow, shadowOpacity: 0.07 },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },

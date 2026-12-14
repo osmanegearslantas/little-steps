@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useT } from '../store';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useBottomInset } from '../lib/layout';
@@ -13,6 +14,7 @@ export type Tab = 'home' | 'tasks' | 'focus' | 'mascots' | 'settings';
  */
 export function BottomBar({ active, above }: { active: Tab; above?: React.ReactNode }) {
   const bottom = useBottomInset();
+  const t = useT();
 
   const go = (tab: Tab) => {
     if (tab === active) return;
@@ -24,11 +26,11 @@ export function BottomBar({ active, above }: { active: Tab; above?: React.ReactN
     <View style={[styles.wrap, { paddingBottom: Math.max(bottom, 10) }]}>
       {above ? <View style={styles.above} pointerEvents="box-none">{above}</View> : null}
       <View style={styles.row}>
-        <TabButton label="Görevlerim" on={active === 'tasks'} onPress={() => go('tasks')} icon={(c) => <ListIcon color={c} />} />
-        <TabButton label="Odak Mod" on={active === 'focus'} onPress={() => go('focus')} icon={(c) => <FocusIcon color={c} />} />
-        <TabButton label="Ev" on={active === 'home'} onPress={() => go('home')} icon={(c) => <HomeIcon size={26} color={c} />} />
-        <TabButton label="Maskotlarım" on={active === 'mascots'} onPress={() => go('mascots')} icon={(c) => <PawIcon color={c} />} />
-        <TabButton label="Ayarlar" on={active === 'settings'} onPress={() => go('settings')} icon={(c) => <SettingsIcon color={c} />} />
+        <TabButton label={t.tabs.tasks} on={active === 'tasks'} onPress={() => go('tasks')} icon={(c) => <ListIcon color={c} />} />
+        <TabButton label={t.tabs.focus} on={active === 'focus'} onPress={() => go('focus')} icon={(c) => <FocusIcon color={c} />} />
+        <TabButton label={t.tabs.home} on={active === 'home'} onPress={() => go('home')} icon={(c) => <HomeIcon size={26} color={c} />} />
+        <TabButton label={t.tabs.mascots} on={active === 'mascots'} onPress={() => go('mascots')} icon={(c) => <PawIcon color={c} />} />
+        <TabButton label={t.tabs.settings} on={active === 'settings'} onPress={() => go('settings')} icon={(c) => <SettingsIcon color={c} />} />
       </View>
     </View>
   );

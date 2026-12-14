@@ -11,18 +11,18 @@ import { organizeTasks } from '../lib/ai';
 import { currentMascot } from '../lib/mascots';
 import { maskProfanity } from '../lib/contentFilter';
 import { formatMinutes, friendlyDue } from '../lib/dates';
-import { uid, useStore } from '../store';
+import { uid, useStore, useT } from '../store';
 import { colors, font, radius, shadow } from '../theme';
 import type { DraftTask } from '../types';
 
 type EditableTask = Omit<DraftTask, 'steps'> & { key: string; steps: { key: string; title: string; minutes: number }[] };
 
-const THINKING_LINES = ['Söylediklerini dinliyorum…', 'Görevleri ayıklıyorum…', 'Küçük adımlara bölüyorum…', 'Neredeyse hazır…'];
 
 export default function ReviewScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
   const { transcript, addTasks } = useStore();
+  const L = useT();
   const [tasks, setTasks] = useState<EditableTask[] | null>(null);
   const [source, setSource] = useState<'ai' | 'local'>('ai');
   const [editing, setEditing] = useState<string | null>(null);
@@ -91,11 +91,11 @@ export default function ReviewScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12, paddingBottom: bottomInset + 130 }]} keyboardShouldPersistTaps="handled">
         <View style={styles.topBar}>
-          <PressableScale onPress={() => router.dismissTo('/home')} style={styles.iconBtn} accessibilityLabel="Vazgeç">
+          <PressableScale onPress={() => router.dismissTo('/home')} style={styles.iconBtn} accessibilityLabel={L.common.cancel}>
             <CloseIcon />
           </PressableScale>
           <Chip
-            label={source === 'ai' ? 'Yapay zeka düzenledi' : 'Çevrimdışı düzenleme'}
+            label={source === 'ai' ? L.review.aiEdited : L.review.offlineEdited}
             icon={<SparkleIcon size={14} color={source === 'ai' ? colors.lilac : colors.inkFaint} />}
             bg={source === 'ai' ? colors.lilacSoft : colors.bgDeep}
             color={source === 'ai' ? '#6B5BD6' : colors.inkSoft}
@@ -105,15 +105,15 @@ export default function ReviewScreen() {
         <View style={styles.hero}>
           <Buddy size={92} mood="happy" />
           <View style={{ flex: 1 }}>
-            <Text style={font.h1}>Planın hazır!</Text>
+            <Text style={font.h1}>{L.review.ready}</Text>
             <Text style={[font.body, { color: colors.inkSoft }]}>
-              {tasks.length} görev, {totalSteps} küçük adım. Göz at, istediğini değiştir.
+              {L.review.summary(tasks.length, totalSteps)}
             </Text>
           </View>
         </View>
 
         <PressableScale onPress={() => setShowTranscript((s) => !s)} haptic={false} style={styles.transcriptToggle}>
-          <Text style={font.small}>{showTranscript ? '▾' : '▸'} Söylediklerin</Text>
+          <Text style={font.small}>{showTranscript ? '▾' : '▸'} {L.review.youSaid}</Text>
         </PressableScale>
         {showTranscript && <Text style={styles.transcript}>“{maskProfanity(transcript)}”</Text>}
 
@@ -135,20 +135,20 @@ export default function ReviewScreen() {
         </View>
 
         {tasks.length === 0 && (
-          <Text style={[font.body, { textAlign: 'center', color: colors.inkSoft, marginVertical: 24 }]}>Hiç görev kalmadı. Yeni bir tane ekleyebilir ya da tekrar söyleyebilirsin.</Text>
+          <Text style={[font.body, { textAlign: 'center', color: colors.inkSoft, marginVertical: 24 }]}>{L.review.noTasks}</Text>
         )}
 
         <PressableScale onPress={addEmpty} style={styles.addTask}>
           <PlusIcon />
-          <Text style={[font.h3, { color: colors.carrotDeep }]}>Görev ekle</Text>
+          <Text style={[font.h3, { color: colors.carrotDeep }]}>{L.review.addTask}</Text>
         </PressableScale>
       </ScrollView>
 
       <View style={[styles.bottomBar, { paddingBottom: bottomInset + 16 }]}>
-        <PressableScale onPress={() => router.replace('/voice')} style={styles.againBtn} accessibilityLabel="Tekrar söyle">
+        <PressableScale onPress={() => router.replace('/voice')} style={styles.againBtn} accessibilityLabel={L.review.sayAgain}>
           <MicIcon size={22} color={colors.ink} />
         </PressableScale>
-        <Button title="Planı kaydet" onPress={save} disabled={tasks.length === 0} style={{ flex: 1 }} />
+        <Button title={L.review.savePlan} onPress={save} disabled={tasks.length === 0} style={{ flex: 1 }} />
       </View>
     </KeyboardAvoidingView>
   );
@@ -176,6 +176,7 @@ function ReviewCard({
 
   const total = task.steps.reduce((a, s) => a + (Number(s.minutes) || 0), 0);
   const due = friendlyDue(task.dueDate);
+  const L = useT();
   const [picking, setPicking] = useState(false);
   const setStep = (key: string, patch: Partial<{ title: string; minutes: number }>) =>
     onChange({ steps: task.steps.map((s) => (s.key === key ? { ...s, ...patch } : s)) });
@@ -193,17 +194,17 @@ function ReviewCard({
           <Text style={{ fontSize: 22 }}>{task.emoji}</Text>
         </View>
         {editing ? (
-          <TextInput value={task.title} onChangeText={(title) => onChange({ title })} placeholder="Görev adı" placeholderTextColor={colors.inkFaint} style={styles.titleInput} autoFocus={!task.title} />
+          <TextInput value={task.title} onChangeText={(title) => onChange({ title })} placeholder={L.review.taskName} placeholderTextColor={colors.inkFaint} style={styles.titleInput} autoFocus={!task.title} />
         ) : (
           <Text style={[font.h3, { flex: 1 }]}>{task.title}</Text>
         )}
-        <PressableScale onPress={onEdit} style={[styles.roundBtn, editing && { backgroundColor: colors.carrot }]} accessibilityLabel="Düzenle">
-          {editing ? <Text style={{ color: '#fff', fontWeight: '800', fontSize: 12 }}>Tamam</Text> : <PencilIcon />}
+        <PressableScale onPress={onEdit} style={[styles.roundBtn, editing && { backgroundColor: colors.carrot }]} accessibilityLabel={L.common.edit}>
+          {editing ? <Text style={{ color: '#fff', fontWeight: '800', fontSize: 12 }}>{L.review.ok}</Text> : <PencilIcon />}
         </PressableScale>
       </View>
 
       <View style={styles.chips}>
-        {due && <Chip label={due} bg={colors.skySoft} color="#2F7FB0" />}
+        {due && <Chip label={due.label} bg={colors.skySoft} color="#2F7FB0" />}
         <Chip label={`~${formatMinutes(total)}`} icon={<ClockIcon size={12} />} />
       </View>
       <View style={{ marginTop: 10 }}>
@@ -219,22 +220,22 @@ function ReviewCard({
             </View>
             {editing ? (
               <>
-                <TextInput value={s.title} onChangeText={(title) => setStep(s.key, { title })} placeholder="Küçük bir adım" placeholderTextColor={colors.inkFaint} style={styles.stepInput} />
+                <TextInput value={s.title} onChangeText={(title) => setStep(s.key, { title })} placeholder={L.review.stepPlaceholder} placeholderTextColor={colors.inkFaint} style={styles.stepInput} />
                 <TextInput
                   value={String(s.minutes)}
                   onChangeText={(v) => setStep(s.key, { minutes: Math.min(240, parseInt(v.replace(/\D/g, '') || '0', 10)) })}
                   keyboardType="number-pad"
                   style={styles.minInput}
                 />
-                <Text style={font.small}>dk</Text>
-                <PressableScale onPress={() => onChange({ steps: task.steps.filter((x) => x.key !== s.key) })} style={styles.stepDel} accessibilityLabel="Adımı sil">
+                <Text style={font.small}>{L.common.minShort}</Text>
+                <PressableScale onPress={() => onChange({ steps: task.steps.filter((x) => x.key !== s.key) })} style={styles.stepDel} accessibilityLabel={L.review.deleteStep}>
                   <CloseIcon size={14} color={colors.inkSoft} />
                 </PressableScale>
               </>
             ) : (
               <>
                 <Text style={[font.body, { flex: 1 }]}>{s.title}</Text>
-                <Text style={font.small}>{s.minutes} dk</Text>
+                <Text style={font.small}>{L.common.min(s.minutes)}</Text>
               </>
             )}
           </View>
@@ -245,11 +246,11 @@ function ReviewCard({
         <View style={styles.editFooter}>
           <PressableScale onPress={() => onChange({ steps: [...task.steps, { key: uid(), title: '', minutes: 5 }] })} style={styles.footerBtn}>
             <PlusIcon size={16} />
-            <Text style={[font.small, { color: colors.carrotDeep }]}>Adım ekle</Text>
+            <Text style={[font.small, { color: colors.carrotDeep }]}>{L.review.addStep}</Text>
           </PressableScale>
           <PressableScale onPress={onDelete} style={styles.footerBtn}>
             <TrashIcon size={16} color={colors.danger} />
-            <Text style={[font.small, { color: colors.danger }]}>Görevi sil</Text>
+            <Text style={[font.small, { color: colors.danger }]}>{L.review.deleteTask}</Text>
           </PressableScale>
         </View>
       )}
@@ -258,13 +259,15 @@ function ReviewCard({
 }
 
 function Thinking() {
-  const buddyName = currentMascot(useStore().level).name;
+  const { level, t: L } = useStore();
+  const buddyName = currentMascot(level).name;
+  const lines = L.review.thinking;
   const insets = useSafeAreaInsets();
   const [line, setLine] = useState(0);
   const dots = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
 
   useEffect(() => {
-    const t = setInterval(() => setLine((l) => Math.min(l + 1, THINKING_LINES.length - 1)), 1300);
+    const t = setInterval(() => setLine((l) => Math.min(l + 1, lines.length - 1)), 1300);
     const loops = dots.map((d, i) =>
       Animated.loop(
         Animated.sequence([
@@ -290,8 +293,8 @@ function Thinking() {
         ))}
       </View>
       <Buddy size={170} mood="thinking" />
-      <Text style={[font.h2, { marginTop: 24, textAlign: 'center' }]}>{THINKING_LINES[line]}</Text>
-      <Text style={[font.body, { color: colors.inkSoft, marginTop: 6, textAlign: 'center' }]}>{buddyName} her işi minik adımlara ayırıyor</Text>
+      <Text style={[font.h2, { marginTop: 24, textAlign: 'center' }]}>{lines[line]}</Text>
+      <Text style={[font.body, { color: colors.inkSoft, marginTop: 6, textAlign: 'center' }]}>{L.review.thinkingSub(buddyName)}</Text>
     </View>
   );
 }
