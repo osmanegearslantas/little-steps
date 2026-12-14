@@ -73,3 +73,20 @@ Telefon uygulaması (EAS) için `.env` içine `EXPO_PUBLIC_API_URL=https://SİTE
 
 - Bir görevin tüm adımları bitince **+1 havuç** kazanılır.
 - **20 havuç = yeni seviye** (yeni hayvan ve yiyecek, maskot koleksiyonu sonraki akışta gelecek).
+
+## Telefon bildirimleri
+
+### 1) Web uygulaması (ücretsiz, hemen)
+1. iPhone'da Safari ile siteyi aç → **Paylaş** → **Ana Ekrana Ekle**.
+2. Ana ekrandaki tavşan simgesinden aç → **Profil → Telefon bildirimleri → Bildirimleri aç**.
+3. **Deneme bildirimi gönder**'e bas; yaklaşık 1 dakika içinde bildirim gelir.
+
+Netlify her dakika `push-cron` fonksiyonunu çalıştırır ve zamanı gelen hatırlatmaları yollar (iOS 16.4+).
+
+### 2) Gerçek iPhone uygulaması (Apple Developer hesabı gerekir)
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build -p ios --profile production
+npx eas-cli@latest submit -p ios --latest
+```
+Sonra uygulama TestFlight'tan iPhone'a kurulur. Hatırlatmalar telefonun kendi bildirimleriyle gelir (sunucu gerekmez).
