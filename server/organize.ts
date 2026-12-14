@@ -18,11 +18,19 @@ Görevin:
 5. Öncelik: kullanıcı acil/önemli dediyse veya bugün/yarın yapılacaksa "high"; "bir ara", "vakit olursa" dediyse "low"; diğerleri "medium".
 6. Kullanıcı bir gün söylediyse (yarın, cuma, hafta sonu, 20 Aralık…) bunu verilen bugünkü tarihe göre YYYY-MM-DD biçimine çevir; söylemediyse null.
 7. Kullanıcı bir saat söylediyse ("saat 3'te", "akşam") HH:mm olarak reminderTime'a yaz (akşam ≈ 19:00, sabah ≈ 09:00, öğlen ≈ 12:30); söylemediyse null.
-8. Kullanıcının dilinde yaz (genellikle Türkçe). Dil sıcak, yargısız ve cesaretlendirici olsun ama adımlarda gereksiz söz olmasın.`;
+8. Kullanıcının dilinde yaz (genellikle Türkçe). Dil sıcak, yargısız ve cesaretlendirici olsun ama adımlarda gereksiz söz olmasın.
+9. SADECE yapılacak işleri görev yap. Şunlardan ASLA görev çıkarma: küfür, argo, hakaret, cinsel içerik, şaka, soru ("Türkiye'nin başkenti ne?"), sohbet, şarkı/şiir isteği, anlamsız sözler ve yapılacak bir işle ilgisi olmayan her şey.
+10. Başlıklara ve adımlara hiçbir zaman küfür, argo veya kaba söz yazma. Gerçek bir iş kaba sözlerle söylendiyse ("şu lanet ödevi bitirmem lazım") işi temiz ve nazik bir dille yaz ("Ödevi bitir").
+11. "notice" alanını şöyle doldur:
+   - "none": söylenenlerin hepsi yapılacak işlerdi.
+   - "partial": görevler var ama küfür/argo/alakasız kısımları atladın (sadece duygu belirten cümleler, örn. "çok yorgunum", bunun için sayılmaz).
+   - "profanity": hiç görev yok ve metin küfür/argo/hakaret içeriyor. tasks boş dizi olsun.
+   - "offtopic": hiç görev yok ve metin yapılacak işlerle ilgili değil. tasks boş dizi olsun.`;
 
 const TASKS_SCHEMA = {
   type: 'object',
   properties: {
+    notice: { type: 'string', enum: ['none', 'partial', 'profanity', 'offtopic'] },
     tasks: {
       type: 'array',
       items: {
@@ -48,7 +56,7 @@ const TASKS_SCHEMA = {
       },
     },
   },
-  required: ['tasks'],
+  required: ['notice', 'tasks'],
   additionalProperties: false,
 } as const;
 
@@ -61,7 +69,7 @@ export interface OrganizeBody {
 
 export async function organize(client: Anthropic, body: OrganizeBody) {
   const text = (body.text ?? '').trim();
-  if (!text) return { tasks: [] };
+  if (!text) return { notice: 'offtopic', tasks: [] };
 
   const response = await client.beta.messages.create({
     model: MODEL,
@@ -87,7 +95,7 @@ export async function organize(client: Anthropic, body: OrganizeBody) {
   if (response.stop_reason === 'max_tokens') throw new Error('Cevap yarıda kesildi');
 
   const json = response.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
-  const parsed = JSON.parse(json) as { tasks: unknown[] };
+  const parsed = JSON.parse(json) as { notice: string; tasks: unknown[] };
   return parsed;
 }
 

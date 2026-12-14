@@ -51,15 +51,26 @@ export function PlanList({ plan }: { plan: OrganizeResult }) {
   }, [appear]);
 
   if (!plan.tasks.length) {
+    const rude = plan.notice === 'profanity';
     return (
       <View style={styles.empty}>
-        <Text style={styles.emptyText}>Burada yapılacak bir iş bulamadım. Biraz daha anlatır mısın? Örneğin “Yarın faturayı ödemem lazım”.</Text>
+        <Text style={styles.emptyEmoji}>{rude ? '🙈' : '🤔'}</Text>
+        <Text style={styles.emptyTitle}>Bunu anlayamıyorum</Text>
+        <Text style={styles.emptyText}>
+          {rude
+            ? 'Küfürlü ya da argo sözleri plana çeviremem. Yapman gereken işleri anlatır mısın?'
+            : 'Burada yapılacak bir iş bulamadım. Ben sadece görevlerini planlayabilirim.'}
+        </Text>
+        <Text style={styles.emptyHint}>Örneğin: “Yarın faturayı ödemem lazım, cuma annemi arayacağım.”</Text>
       </View>
     );
   }
 
   return (
     <Animated.View style={{ gap: 12, opacity: appear, transform: [{ translateY: appear.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
+      {plan.notice === 'partial' && (
+        <Text style={styles.localNote}>🙈 Küfürlü ya da görevle ilgisi olmayan kısımları atladım.</Text>
+      )}
       {plan.source === 'local' && (
         <Text style={styles.localNote}>Yapay zekaya ulaşılamadı, basit düzenleme yaptım. İstersen düzenleyebilirsin.</Text>
       )}
@@ -114,8 +125,11 @@ const styles = StyleSheet.create({
   thinkingText: { color: '#fff', fontWeight: '700', fontSize: 16 },
   skeleton: { alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: radius.lg, padding: 16, gap: 10 },
   skelLine: { height: 12, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.35)' },
-  empty: { backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: radius.lg, padding: 16 },
-  emptyText: { color: '#fff', fontSize: 15, fontWeight: '600', lineHeight: 22, textAlign: 'center' },
+  empty: { backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: radius.lg, padding: 20 },
+  emptyEmoji: { fontSize: 40, textAlign: 'center' },
+  emptyTitle: { color: '#fff', fontSize: 20, fontWeight: '800', textAlign: 'center', marginTop: 6 },
+  emptyText: { color: '#fff', fontSize: 15, fontWeight: '600', lineHeight: 22, textAlign: 'center', marginTop: 6 },
+  emptyHint: { color: 'rgba(255,255,255,0.6)', fontSize: 14, fontWeight: '600', fontStyle: 'italic', textAlign: 'center', marginTop: 10 },
   localNote: { color: 'rgba(255,255,255,0.7)', fontSize: 13, fontWeight: '600', textAlign: 'center' },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 10 },
   cardHead: { flexDirection: 'row', gap: 12, alignItems: 'center' },

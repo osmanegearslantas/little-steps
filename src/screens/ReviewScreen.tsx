@@ -6,6 +6,7 @@ import { useBottomInset } from '../lib/layout';
 import { Bunny } from '../components/Bunny';
 import { BellIcon, Button, Chip, ClockIcon, CloseIcon, MicIcon, PencilIcon, PlusIcon, PressableScale, SparkleIcon, TrashIcon } from '../components/ui';
 import { organizeTasks } from '../lib/ai';
+import { maskProfanity } from '../lib/contentFilter';
 import { formatMinutes, friendlyDue } from '../lib/dates';
 import { uid, useStore } from '../store';
 import { colors, font, priorityColor, priorityLabel, radius, shadow } from '../theme';
@@ -112,7 +113,7 @@ export default function ReviewScreen() {
         <PressableScale onPress={() => setShowTranscript((s) => !s)} haptic={false} style={styles.transcriptToggle}>
           <Text style={font.small}>{showTranscript ? '▾' : '▸'} Söylediklerin</Text>
         </PressableScale>
-        {showTranscript && <Text style={styles.transcript}>“{transcript}”</Text>}
+        {showTranscript && <Text style={styles.transcript}>“{maskProfanity(transcript)}”</Text>}
 
         <View style={{ gap: 14, marginTop: 8 }}>
           {tasks.map((t, i) => (

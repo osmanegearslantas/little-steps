@@ -1,7 +1,8 @@
 import { Platform } from 'react-native';
-import type { DraftTask, OrganizeResult, Priority } from '../types';
+import type { DraftTask, OrganizeNotice, OrganizeResult, Priority } from '../types';
 import { isArtifact, loadSample } from './claudeHost';
-import { organizeLocally } from './localOrganizer';
+import { hasProfanity, isMostlyProfanity, looksLikeQuestion } from './contentFilter';
+import { organizeLocally, splitIntoClauses } from './localOrganizer';
 import { buildOrganizePrompt } from './prompt';
 
 /**
@@ -23,6 +24,31 @@ function organizeEndpoint(): string | null {
 
 // Aynı metin için ikinci kez sormayalım (ses ekranı → düzenleme ekranı)
 let lastRun: { text: string; promise: Promise<OrganizeResult> } | null = null;
+
+const NOTICES: OrganizeNotice[] = ['none', 'partial', 'profanity', 'offtopic'];
+
+/**
+ * Yapay zeka cevabını son bir kez süzer: içinde küfür geçen görevi atar,
+ * notice alanını tutarlı hale getirir.
+ */
+function finalize(raw: unknown, transcript: string, source: 'ai' | 'local'): OrganizeResult {
+  const all = normalizeTasks(raw);
+  const tasks = all.filter((t) => !hasProfanity(t.title) && !t.steps.some((s) => hasProfanity(s.title)));
+  const said = (raw as { notice?: unknown })?.notice;
+  let notice: OrganizeNotice = NOTICES.includes(said as OrganizeNotice) ? (said as OrganizeNotice) : 'none';
+  const dirty = hasProfanity(transcript);
+  if (tasks.length === 0) notice = dirty || all.length > 0 || notice === 'profanity' ? 'profanity' : 'offtopic';
+  else if (tasks.length < all.length || (notice !== 'none' && notice !== 'partial') || (dirty && notice === 'none')) notice = 'partial';
+  return { tasks, source, notice };
+}
+
+/** Yapay zekasız yedek: küfürlü cümleleri at, kalanları kurallarla düzenle */
+function organizeOffline(transcript: string, now: Date): OrganizeResult {
+  const clauses = splitIntoClauses(transcript);
+  const clean = (clauses.length ? clauses : [transcript]).filter((c) => !hasProfanity(c) && !looksLikeQuestion(c));
+  const tasks = clean.length ? organizeLocally(clean.join('. '), now) : [];
+  return finalize({ tasks, notice: 'none' }, transcript, 'local');
+}
 
 const minDelay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -72,12 +98,18 @@ async function runOrganize(transcript: string): Promise<OrganizeResult> {
   const started = Date.now();
   const now = new Date();
 
+  // Neredeyse tamamı küfürse yapay zekaya hiç sorma
+  if (isMostlyProfanity(transcript)) {
+    await minDelay(900);
+    return { tasks: [], source: 'local', notice: 'profanity' };
+  }
+
   // 1) claude.ai prototipi: Claude'a doğrudan sor
   const sample = await loadSample();
   if (sample) {
     try {
-      const tasks = normalizeTasks(await sample.json(buildOrganizePrompt(transcript, now), { modelTier: 'default' }));
-      if (tasks.length) return { tasks, source: 'ai' };
+      const raw = await sample.json(buildOrganizePrompt(transcript, now), { modelTier: 'default' });
+      if (Array.isArray((raw as { tasks?: unknown })?.tasks)) return finalize(raw, transcript, 'ai');
     } catch (e) {
       console.warn('[organize] Claude cevap vermedi, yerel düzenleyiciye geçiliyor', e);
     }
@@ -102,15 +134,15 @@ async function runOrganize(transcript: string): Promise<OrganizeResult> {
       });
       clearTimeout(timer);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const tasks = normalizeTasks(await res.json());
-      if (tasks.length) return { tasks, source: 'ai' };
+      const raw = await res.json();
+      if (Array.isArray((raw as { tasks?: unknown })?.tasks)) return finalize(raw, transcript, 'ai');
     } catch (e) {
       console.warn('[organize] sunucuya ulaşılamadı, yerel düzenleyiciye geçiliyor', e);
     }
   }
 
   // 3) Yedek: kurallı yerel düzenleyici
-  const tasks = organizeLocally(transcript, now);
+  const result = organizeOffline(transcript, now);
   await minDelay(Math.max(0, 1800 - (Date.now() - started)));
-  return { tasks, source: 'local' };
+  return result;
 }

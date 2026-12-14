@@ -8,6 +8,7 @@ import { Bunny } from '../components/Bunny';
 import { PlanList, PlanThinking } from '../components/PlanPanel';
 import { Button, CheckIcon, CloseIcon, KeyboardIcon, MicIcon, PauseIcon, PencilIcon, PressableScale } from '../components/ui';
 import { organizeTasks } from '../lib/ai';
+import { maskProfanity } from '../lib/contentFilter';
 import { useSpeech } from '../lib/useSpeech';
 import { useStore } from '../store';
 import { colors, font, radius } from '../theme';
@@ -117,11 +118,11 @@ export default function VoiceScreen() {
 
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 14, paddingTop: 12, paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
             <View style={styles.planHead}>
-              <Bunny size={74} mood={thinking ? 'thinking' : 'happy'} />
+              <Bunny size={74} mood={thinking ? 'thinking' : count ? 'happy' : 'sleepy'} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.planTitle}>{thinking ? 'Bir saniye…' : count ? 'İşte adım adım planın' : 'Hımm…'}</Text>
+                <Text style={styles.planTitle}>{thinking ? 'Bir saniye…' : count ? 'İşte adım adım planın' : 'Bunu anlayamıyorum'}</Text>
                 <Text style={styles.planSub}>
-                  {thinking ? 'Söylediklerini anlamaya çalışıyorum.' : count ? 'İlk adım hep en kolayı. Oradan başla!' : 'Bir iş bulamadım.'}
+                  {thinking ? 'Söylediklerini anlamaya çalışıyorum.' : count ? 'İlk adım hep en kolayı. Oradan başla!' : 'Sadece yapılacak işleri planlayabilirim.'}
                 </Text>
               </View>
             </View>
@@ -135,7 +136,7 @@ export default function VoiceScreen() {
                 </PressableScale>
               </View>
               <Text style={styles.saidText} numberOfLines={5}>
-                {speech.getText()}
+                {maskProfanity(speech.getText())}
               </Text>
             </View>
 
@@ -215,8 +216,8 @@ export default function VoiceScreen() {
               <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 18 }}>
                 {hasText ? (
                   <Text style={styles.transcript}>
-                    {speech.committed}
-                    {speech.interim ? <Text style={styles.interim}>{speech.committed ? ' ' : ''}{speech.interim}</Text> : null}
+                    {maskProfanity(speech.committed)}
+                    {speech.interim ? <Text style={styles.interim}>{speech.committed ? ' ' : ''}{maskProfanity(speech.interim)}</Text> : null}
                   </Text>
                 ) : (
                   <View style={{ gap: 8 }}>

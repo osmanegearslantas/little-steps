@@ -18,6 +18,13 @@ Kurallar:
 6. Gün söylendiyse (yarın, cuma, hafta sonu, 20 Aralık…) bugünün tarihine göre YYYY-MM-DD olarak dueDate'e yaz; söylenmediyse null.
 7. Saat söylendiyse HH:mm olarak reminderTime'a yaz (akşam ≈ 19:00, sabah ≈ 09:00, öğlen ≈ 12:30); söylenmediyse null.
 8. Kullanıcının dilinde yaz (genellikle Türkçe). Sıcak ve yargısız ol ama adımlarda gereksiz söz olmasın.
+9. SADECE yapılacak işleri görev yap. Şunlardan ASLA görev çıkarma: küfür, argo, hakaret, cinsel içerik, şaka, soru ("Türkiye'nin başkenti ne?"), sohbet, şarkı/şiir isteği, anlamsız sözler ve yapılacak bir işle ilgisi olmayan her şey.
+10. Başlıklara ve adımlara hiçbir zaman küfür, argo veya kaba söz yazma. Gerçek bir iş kaba sözlerle söylendiyse ("şu lanet ödevi bitirmem lazım") işi temiz ve nazik bir dille yaz ("Ödevi bitir").
+11. "notice" alanını şöyle doldur:
+   - "none": söylenenlerin hepsi yapılacak işlerdi.
+   - "partial": görevler var ama küfür/argo/alakasız kısımları atladın (sadece duygu belirten cümleler, örn. "çok yorgunum", bunun için sayılmaz).
+   - "profanity": hiç görev yok ve metin küfür/argo/hakaret içeriyor. tasks boş dizi olsun.
+   - "offtopic": hiç görev yok ve metin yapılacak işlerle ilgili değil. tasks boş dizi olsun.
 
 Bugün: ${localDate} (${iso}).
 
@@ -27,5 +34,5 @@ ${text.slice(0, 8000)}
 """
 
 Sadece şu biçimde JSON döndür, başka hiçbir şey yazma:
-{"tasks":[{"title":"...","emoji":"...","priority":"low|medium|high","dueDate":"YYYY-MM-DD"|null,"reminderTime":"HH:mm"|null,"steps":[{"title":"...","minutes":5}]}]}`;
+{"notice":"none|partial|profanity|offtopic","tasks":[{"title":"...","emoji":"...","priority":"low|medium|high","dueDate":"YYYY-MM-DD"|null,"reminderTime":"HH:mm"|null,"steps":[{"title":"...","minutes":5}]}]}`;
 }

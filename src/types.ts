@@ -32,7 +32,14 @@ export interface DraftTask {
   steps: { title: string; minutes: number }[];
 }
 
+/**
+ * none: hepsi görevdi · partial: küfür/alakasız kısımlar atlandı
+ * profanity: görev yok, küfür/argo var · offtopic: görev yok, alakasız
+ */
+export type OrganizeNotice = 'none' | 'partial' | 'profanity' | 'offtopic';
+
 export interface OrganizeResult {
   tasks: DraftTask[];
   source: 'ai' | 'local';
+  notice: OrganizeNotice;
 }
