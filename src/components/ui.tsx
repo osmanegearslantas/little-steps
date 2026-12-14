@@ -220,6 +220,18 @@ export const PawIcon = ({ size = 24, color = colors.inkSoft }: IconProps) => (
   </Svg>
 );
 
+export const SettingsIcon = ({ size = 24, color = colors.inkSoft }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M12 2.8l1.6 2.3 2.7-.7.7 2.7 2.3 1.6-1.2 2.5 1.2 2.5-2.3 1.6-.7 2.7-2.7-.7L12 21.2l-1.6-2.3-2.7.7-.7-2.7-2.3-1.6L5.9 12 4.7 9.5 7 7.9l.7-2.7 2.7.7z"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinejoin="round"
+    />
+    <Circle cx={12} cy={12} r={3} stroke={color} strokeWidth={2} />
+  </Svg>
+);
+
 export const SparkleIcon = ({ size = 18, color = colors.lilac }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 24 24">
     <Path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z" fill={color} />

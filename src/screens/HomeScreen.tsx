@@ -8,7 +8,8 @@ import { PushNudge, PushSetupSheet, usePushStatus } from '../components/PushSetu
 import { Bunny, BunnyMood } from '../components/Bunny';
 import { BOTTOM_BAR_SPACE, BottomBar } from '../components/BottomBar';
 import { TaskCard } from '../components/TaskCard';
-import { CarrotIcon, Chip, PressableScale, ProgressBar, UserIcon } from '../components/ui';
+import { CarrotIcon, Chip, PlusIcon, PressableScale, ProgressBar, UserIcon } from '../components/ui';
+import { startListeningNow } from '../lib/useSpeech';
 import { greeting, longToday } from '../lib/dates';
 import { sortTasks } from '../lib/sortTasks';
 import { CARROTS_PER_LEVEL, useStore } from '../store';
@@ -46,7 +47,7 @@ export default function HomeScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: bottomInset + BOTTOM_BAR_SPACE + 20 }]}>
+      <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: bottomInset + BOTTOM_BAR_SPACE + 100 }]}>
         {/* Header */}
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
@@ -131,7 +132,25 @@ export default function HomeScreen() {
           push.refresh();
         }}
       />
-      <BottomBar active="home" />
+      <BottomBar
+        active="home"
+        above={
+          <PressableScale
+            onPress={() => {
+              // Tarayıcıda dinlemeyi bu dokunuşun içinde başlat (izin penceresi için)
+              startListeningNow();
+              router.push('/voice');
+            }}
+            style={styles.addBtn}
+            accessibilityLabel="Görev ekle"
+          >
+            <View style={styles.addPlus}>
+              <PlusIcon size={20} color={colors.carrot} />
+            </View>
+            <Text style={styles.addText}>Görev ekle</Text>
+          </PressableScale>
+        }
+      />
     </View>
   );
 }
@@ -193,6 +212,22 @@ const styles = StyleSheet.create({
   mascotHint: { ...font.small, fontSize: 12 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   empty: { alignItems: 'center', gap: 8, padding: 28, borderRadius: radius.xl, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.line, backgroundColor: 'rgba(255,255,255,0.5)' },
+  addBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.carrot,
+    paddingLeft: 10,
+    paddingRight: 26,
+    paddingVertical: 10,
+    borderRadius: radius.pill,
+    ...shadow,
+    shadowColor: colors.carrotDeep,
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+  },
+  addPlus: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  addText: { color: '#fff', fontSize: 18, fontWeight: '800' },
   toast: { position: 'absolute', top: 60, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.ink, paddingHorizontal: 18, paddingVertical: 12, borderRadius: radius.pill },
   toastText: { color: '#fff', fontWeight: '800', fontSize: 15 },
 });

@@ -2,17 +2,16 @@ import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { useBottomInset } from '../lib/layout';
-import { startListeningNow } from '../lib/useSpeech';
 import { colors, radius, shadow } from '../theme';
-import { FocusIcon, HomeIcon, ListIcon, PawIcon, PlusIcon, PressableScale } from './ui';
+import { FocusIcon, HomeIcon, ListIcon, PawIcon, PressableScale, SettingsIcon } from './ui';
 
-export type Tab = 'home' | 'tasks' | 'focus' | 'mascots';
+export type Tab = 'home' | 'tasks' | 'focus' | 'mascots' | 'settings';
 
 /**
- * En alttaki bar: Ev · Görevlerim · [Görev ekle] · Odak · Maskotlarım
- * Ortadaki büyük düğme görev söyleme ekranını açar.
+ * En alttaki bar: Görevlerim · Odak Mod · Ev (ortada) · Maskotlarım · Ayarlar
+ * `above`: barın hemen üstünde duracak içerik (ör. ana sayfadaki "Görev ekle" düğmesi)
  */
-export function BottomBar({ active }: { active: Tab }) {
+export function BottomBar({ active, above }: { active: Tab; above?: React.ReactNode }) {
   const bottom = useBottomInset();
   const [soon, setSoon] = useState<string | null>(null);
 
@@ -22,31 +21,23 @@ export function BottomBar({ active }: { active: Tab }) {
       setSoon(tab === 'focus' ? 'Odak modu çok yakında geliyor 🎯' : 'Maskot koleksiyonu çok yakında geliyor 🐰');
       return;
     }
+    if (tab === 'settings') {
+      router.push('/profile');
+      return;
+    }
     router.replace(tab === 'home' ? '/home' : '/tasks');
   };
 
   return (
     <View style={[styles.wrap, { paddingBottom: Math.max(bottom, 10) }]}>
+      {above ? <View style={styles.above} pointerEvents="box-none">{above}</View> : null}
       <SoonToast text={soon} onDone={() => setSoon(null)} />
       <View style={styles.row}>
-        <TabButton label="Ev" on={active === 'home'} onPress={() => go('home')} icon={(c) => <HomeIcon color={c} />} />
         <TabButton label="Görevlerim" on={active === 'tasks'} onPress={() => go('tasks')} icon={(c) => <ListIcon color={c} />} />
-        <View style={styles.center}>
-          <PressableScale
-            onPress={() => {
-              // Tarayıcıda dinlemeyi bu dokunuşun içinde başlat (izin penceresi için)
-              startListeningNow();
-              router.push('/voice');
-            }}
-            style={styles.add}
-            accessibilityLabel="Görev ekle"
-          >
-            <PlusIcon size={30} color="#fff" />
-          </PressableScale>
-          <Text style={styles.addLabel}>Görev ekle</Text>
-        </View>
-        <TabButton label="Odak" on={active === 'focus'} onPress={() => go('focus')} icon={(c) => <FocusIcon color={c} />} />
+        <TabButton label="Odak Mod" on={active === 'focus'} onPress={() => go('focus')} icon={(c) => <FocusIcon color={c} />} />
+        <TabButton label="Ev" on={active === 'home'} onPress={() => go('home')} icon={(c) => <HomeIcon size={26} color={c} />} />
         <TabButton label="Maskotlarım" on={active === 'mascots'} onPress={() => go('mascots')} icon={(c) => <PawIcon color={c} />} />
+        <TabButton label="Ayarlar" on={active === 'settings'} onPress={() => go('settings')} icon={(c) => <SettingsIcon color={c} />} />
       </View>
     </View>
   );
@@ -86,7 +77,7 @@ function SoonToast({ text, onDone }: { text: string | null; onDone: () => void }
 }
 
 /** Bar yüksekliği: sayfaların altında bu kadar boşluk bırak */
-export const BOTTOM_BAR_SPACE = 110;
+export const BOTTOM_BAR_SPACE = 80;
 
 const styles = StyleSheet.create({
   wrap: {
@@ -102,26 +93,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowOffset: { width: 0, height: -4 },
   },
-  row: { flexDirection: 'row', alignItems: 'flex-end', maxWidth: 560, width: '100%', alignSelf: 'center', paddingHorizontal: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', maxWidth: 560, width: '100%', alignSelf: 'center', paddingHorizontal: 6 },
   tab: { flex: 1, alignItems: 'center', gap: 3, paddingVertical: 6 },
   tabText: { fontSize: 11, fontWeight: '800' },
-  center: { flex: 1.1, alignItems: 'center' },
-  add: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    marginTop: -30,
-    backgroundColor: colors.carrot,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: colors.bg,
-    ...shadow,
-    shadowColor: colors.carrotDeep,
-    shadowOpacity: 0.4,
-    shadowRadius: 14,
-  },
-  addLabel: { fontSize: 11, fontWeight: '800', color: colors.carrotDeep, marginTop: 3, marginBottom: 6 },
+  above: { position: 'absolute', bottom: '100%', left: 0, right: 0, alignItems: 'center', paddingBottom: 14 },
   toast: {
     position: 'absolute',
     bottom: '100%',

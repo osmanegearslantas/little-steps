@@ -54,7 +54,7 @@ export default function TasksScreen() {
             </Text>
             <Text style={[font.small, { textAlign: 'center', lineHeight: 19 }]}>
               {filter === 'open'
-                ? 'Aşağıdaki “Görev ekle”ye bas ve aklındakileri söyle.'
+                ? 'Ana sayfadaki “Görev ekle”ye bas ve aklındakileri söyle.'
                 : 'Bir görevin tüm adımlarını bitirince burada görünür ve Pofuduk 1 havuç kazanır.'}
             </Text>
           </View>

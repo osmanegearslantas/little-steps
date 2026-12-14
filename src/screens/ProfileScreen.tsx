@@ -45,7 +45,7 @@ export default function ProfileScreen() {
           <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel="Kapat">
             <CloseIcon />
           </PressableScale>
-          <Text style={font.h3}>Profil</Text>
+          <Text style={font.h3}>Ayarlar</Text>
           <View style={{ width: 44 }} />
         </View>
 
