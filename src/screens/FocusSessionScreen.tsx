@@ -196,6 +196,19 @@ export default function FocusSessionScreen() {
               </View>
             )}
 
+            {phase !== 'harvest' && task.steps.length > 0 && (
+              <View style={styles.stepsBox}>
+                <Text style={styles.stepsTitle}>📝 Görevin adımları</Text>
+                {task.steps.map((st, i) => (
+                  <View key={st.id} style={styles.stepLine}>
+                    <Text style={styles.stepNum}>{i + 1}.</Text>
+                    <Text style={styles.stepText}>{st.title}</Text>
+                    <Text style={font.small}>{st.minutes} dk</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
             {confirmExit && (
               <View style={styles.confirm}>
                 <Text style={[font.body, { textAlign: 'center' }]}>Odak modundan çıkılsın mı? Görev tamamlanmış sayılmaz.</Text>
@@ -353,6 +366,11 @@ const styles = StyleSheet.create({
   sceneInner: { backgroundColor: '#EAF7EC', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   clock: { fontSize: 52, fontWeight: '800', color: colors.ink, textAlign: 'center', marginTop: 14, fontVariant: ['tabular-nums'] },
   actions: { flexDirection: 'row', gap: 12, marginTop: 22 },
+  stepsBox: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, marginTop: 22, gap: 10, ...shadow, shadowOpacity: 0.05 },
+  stepsTitle: { ...font.h3, marginBottom: 2 },
+  stepLine: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  stepNum: { fontSize: 15, fontWeight: '800', color: colors.carrotDeep, minWidth: 20 },
+  stepText: { ...font.body, flex: 1 },
   confirm: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, marginTop: 18, borderWidth: 2, borderColor: colors.line },
   celebrate: { flex: 1, alignItems: 'center', paddingHorizontal: 24, maxWidth: 560, width: '100%', alignSelf: 'center' },
   carrotHalo: { width: 170, height: 170, borderRadius: 85, backgroundColor: colors.carrotSoft, alignItems: 'center', justifyContent: 'center' },
