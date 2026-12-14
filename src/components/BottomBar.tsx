@@ -17,11 +17,11 @@ export function BottomBar({ active, above }: { active: Tab; above?: React.ReactN
 
   const go = (tab: Tab) => {
     if (tab === active) return;
-    if (tab === 'focus' || tab === 'mascots') {
-      setSoon(tab === 'focus' ? 'Odak modu çok yakında geliyor 🎯' : 'Maskot koleksiyonu çok yakında geliyor 🐰');
+    if (tab === 'mascots') {
+      setSoon('Maskot koleksiyonu çok yakında geliyor 🐰');
       return;
     }
-    router.replace(tab === 'home' ? '/home' : tab === 'tasks' ? '/tasks' : '/settings');
+    router.replace(tab === 'home' ? '/home' : tab === 'tasks' ? '/tasks' : tab === 'focus' ? '/focus' : '/settings');
   };
 
   return (

@@ -23,6 +23,7 @@ interface Store extends Persisted {
   addTasks: (drafts: DraftTask[]) => void;
   toggleStep: (taskId: string, stepId: string) => { completedTask: boolean };
   deleteTask: (taskId: string) => void;
+  completeTask: (taskId: string) => { completedTask: boolean };
   /** Hatırlatmayı kur/değiştir (iso) ya da kaldır (null) */
   setReminder: (taskId: string, at: string | null) => void;
   markReminderFired: (taskId: string) => void;
@@ -112,6 +113,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return { completedTask };
   }, []);
 
+  /** Görevi tümüyle bitir (Odak Mod): tüm adımlar biter, ilk kez bitiyorsa 1 havuç */
+  const completeTask = useCallback((taskId: string) => {
+    let completedTask = false;
+    const d = dataRef.current;
+    const tasks = d.tasks.map((t) => {
+      if (t.id !== taskId) return t;
+      if (!t.done) completedTask = true;
+      return { ...t, steps: t.steps.map((st) => ({ ...st, done: true })), done: true, completedAt: t.completedAt ?? Date.now() };
+    });
+    const next = { ...d, tasks, carrots: d.carrots + (completedTask ? 1 : 0) };
+    dataRef.current = next;
+    setData(next);
+    if (completedTask) setLastReward(Date.now());
+    return { completedTask };
+  }, []);
+
   const deleteTask = useCallback((taskId: string) => {
     setData((d) => ({ ...d, tasks: d.tasks.filter((t) => t.id !== taskId) }));
   }, []);
@@ -139,13 +156,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       addTasks,
       toggleStep,
       deleteTask,
+      completeTask,
       setReminder,
       markReminderFired,
       level: Math.floor(data.carrots / CARROTS_PER_LEVEL) + 1,
       carrotsInLevel: data.carrots % CARROTS_PER_LEVEL,
       lastReward,
     }),
-    [data, ready, transcript, finishOnboarding, setName, resetAll, addTasks, toggleStep, deleteTask, setReminder, markReminderFired, lastReward],
+    [data, ready, transcript, finishOnboarding, setName, resetAll, addTasks, toggleStep, deleteTask, completeTask, setReminder, markReminderFired, lastReward],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -25,14 +25,19 @@ export function PressableScale({
   accessibilityLabel?: string;
 }) {
   const scale = useRef(new Animated.Value(1)).current;
-  const flex = StyleSheet.flatten(style)?.flex;
+  // Dış kutunun yerleşimi (esneme, genişlik) içteki stile göre olsun
+  const flat = StyleSheet.flatten(style) ?? {};
+  const outer: { flex?: number; width?: ViewStyle['width']; alignSelf?: ViewStyle['alignSelf'] } = {};
+  if (flat.flex != null) outer.flex = flat.flex;
+  if (flat.width != null) outer.width = flat.width;
+  if (flat.alignSelf != null) outer.alignSelf = flat.alignSelf;
   const to = (v: number) => Animated.spring(scale, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 8 }).start();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       disabled={disabled}
-      style={flex ? { flex } : undefined}
+      style={Object.keys(outer).length ? outer : undefined}
       onPressIn={() => to(0.95)}
       onPressOut={() => to(1)}
       onPress={() => {
