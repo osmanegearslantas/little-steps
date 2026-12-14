@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bunny } from '../components/Bunny';
 import { CheckIcon, CloseIcon, KeyboardIcon, MicIcon, PauseIcon, PressableScale } from '../components/ui';
@@ -14,13 +14,14 @@ const TIPS = ['“Yarın faturayı ödemem lazım”', '“Cuma annemi arayacağ
 export default function VoiceScreen() {
   const insets = useSafeAreaInsets();
   const { setTranscript } = useStore();
-  const speech = useSpeech('tr-TR');
+  const speech = useSpeech();
   const [typing, setTyping] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const listening = speech.status === 'listening';
-  const blocked = speech.status === 'unavailable' || speech.status === 'denied';
+  const denied = speech.status === 'denied';
+  const blocked = speech.status === 'unavailable' || denied;
   const waitingForTap = speech.needsTapToStart && !listening && !blocked && !speech.fullText && !typing;
 
   // Telefonda ekran açılır açılmaz dinlemeye başla (claude.ai'de tarayıcı bir dokunuş ister)
@@ -98,12 +99,15 @@ export default function VoiceScreen() {
             {listening ? 'Seni dinliyorum…' : typing ? 'Yazarak anlat' : waitingForTap ? 'Mikrofona dokun ve konuş' : 'Aklındakileri boşalt'}
           </Text>
           <Text style={styles.subtitle}>
-            {blocked
-              ? speech.status === 'denied'
-                ? 'Mikrofon izni verilmedi. İstersen yazarak devam edebilirsin.'
-                : 'Bu cihazda ses tanıma kullanılamıyor. Yazarak devam edebilirsin.'
-              : 'Sırası, düzeni önemli değil. Hepsini söyle, gerisini ben hallederim.'}
+            {denied
+              ? 'Mikrofon izni verilmedi. İzni açınca konuşarak devam edebilirsin; şimdilik yazabilirsin.'
+              : blocked
+                ? Platform.OS === 'web'
+                  ? 'Bu tarayıcıda ses tanıma yok. iPhone’da Safari ile, bilgisayarda Chrome ile aç ya da yazarak devam et.'
+                  : 'Bu cihazda ses tanıma kullanılamıyor. Yazarak devam edebilirsin.'
+                : 'Sırası, düzeni önemli değil. Hepsini söyle, gerisini ben hallederim.'}
           </Text>
+          {denied && <PermissionHelp canAskAgain={speech.canAskAgain} />}
 
           {/* Transcript */}
           <View style={styles.transcriptCard}>
@@ -152,7 +156,7 @@ export default function VoiceScreen() {
               {waitingForTap && <TapHalo />}
               <PressableScale
                 onPress={toggleMic}
-                disabled={blocked || speech.status === 'loading'}
+                disabled={speech.status === 'unavailable' || speech.status === 'loading'}
                 style={[styles.micBtn, listening && { backgroundColor: '#FF6B7A' }]}
                 accessibilityLabel={listening ? 'Duraklat' : 'Konuşmaya başla'}
               >
@@ -170,6 +174,35 @@ export default function VoiceScreen() {
         </View>
       </KeyboardAvoidingView>
     </LinearGradient>
+  );
+}
+
+/** Mikrofon izni reddedildiğinde: nasıl açılacağını göster */
+function PermissionHelp({ canAskAgain }: { canAskAgain: boolean }) {
+  if (Platform.OS === 'ios' || Platform.OS === 'android') {
+    return (
+      <View style={styles.help}>
+        <Text style={styles.helpText}>
+          {canAskAgain
+            ? 'Mikrofona tekrar dokunduğunda izin penceresi yeniden açılır.'
+            : Platform.OS === 'ios'
+              ? 'iPhone’da: Ayarlar → Little Steps → Mikrofon ve Konuşma Tanıma’yı aç.'
+              : 'Ayarlar → Uygulamalar → Little Steps → İzinler → Mikrofon’u aç.'}
+        </Text>
+        {!canAskAgain && (
+          <PressableScale onPress={() => Linking.openSettings()} style={styles.helpBtn}>
+            <Text style={styles.helpBtnText}>Ayarları aç</Text>
+          </PressableScale>
+        )}
+      </View>
+    );
+  }
+  return (
+    <View style={styles.help}>
+      <Text style={styles.helpText}>
+        iPhone Safari’de: adres çubuğundaki “aA” → Web Sitesi Ayarları → Mikrofon → İzin Ver. Sonra mikrofona tekrar dokun.
+      </Text>
+    </View>
   );
 }
 
@@ -251,6 +284,10 @@ const styles = StyleSheet.create({
   tipsHead: { color: 'rgba(255,255,255,0.55)', fontWeight: '700', fontSize: 13, marginBottom: 4 },
   tip: { color: 'rgba(255,255,255,0.8)', fontSize: 17, fontWeight: '600', fontStyle: 'italic' },
   input: { flex: 1, color: '#fff', fontSize: 19, lineHeight: 28, fontWeight: '600', padding: 18, textAlignVertical: 'top' },
+  help: { backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: radius.md, padding: 12, marginBottom: 12, gap: 10, alignItems: 'center' },
+  helpText: { color: '#fff', fontSize: 14, fontWeight: '600', textAlign: 'center', lineHeight: 20 },
+  helpBtn: { backgroundColor: colors.carrot, paddingHorizontal: 18, paddingVertical: 10, borderRadius: radius.pill },
+  helpBtnText: { color: '#fff', fontWeight: '800', fontSize: 15 },
   error: { color: '#FFB3BD', textAlign: 'center', marginTop: 8, fontWeight: '600' },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 20, paddingHorizontal: 12 },
   sideCtl: { alignItems: 'center', gap: 6, width: 64 },

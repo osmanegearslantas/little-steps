@@ -45,3 +45,5 @@ yarn-error.*
 server/.env
 server/node_modules/
 dist-artifact/
+dist-web/
+*.zip

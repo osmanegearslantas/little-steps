@@ -5,8 +5,8 @@ import { Animated, Easing, LayoutAnimation, Platform, ScrollView, StyleSheet, Te
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bunny, BunnyMood } from '../components/Bunny';
 import { BellIcon, CarrotIcon, CheckIcon, Chip, ClockIcon, MicIcon, PressableScale, ProgressBar, TrashIcon, UserIcon } from '../components/ui';
-import { startDictationNow } from '../lib/claudeHost';
 import { formatMinutes, friendlyDue, greeting, longToday } from '../lib/dates';
+import { startListeningNow } from '../lib/useSpeech';
 import { CARROTS_PER_LEVEL, useStore } from '../store';
 import { colors, font, priorityColor, radius, shadow } from '../theme';
 import type { Task } from '../types';
@@ -120,8 +120,9 @@ export default function HomeScreen() {
         <LinearGradient colors={['rgba(255,248,239,0)', colors.bg]} style={StyleSheet.absoluteFill} pointerEvents="none" />
         <MicFab
           onPress={() => {
-            // claude.ai'de: dinlemeyi bu dokunuşun içinde başlat ki ses ekranı açılır açılmaz yazmaya başlasın
-            startDictationNow();
+            // Tarayıcıda / claude.ai'de: dinlemeyi bu dokunuşun içinde başlat (izin penceresi için),
+            // ses ekranı açılır açılmaz konuşulanlar yazılmaya başlasın. Telefonda izin ses ekranında sorulur.
+            startListeningNow();
             router.push('/voice');
           }}
         />
