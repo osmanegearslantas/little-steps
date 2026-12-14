@@ -51,7 +51,7 @@ export default function MascotsScreen() {
                 <View style={[styles.art, { backgroundColor: isOpen ? m.tint : colors.bgDeep }]}>
                   <View style={{ opacity: isOpen ? 1 : 0.38 }}>
                     {/* Açılmış arkadaşlar hareket eder, kilitliler durur */}
-                    {isOpen ? <Buddy mascot={m} size={96} mood={isCurrent ? 'happy' : 'idle'} lively /> : <MascotArt species={m.species} size={92} />}
+                    {isOpen ? <Buddy mascot={m} size={96} mood="idle" lively /> : <MascotArt species={m.species} size={92} />}
                   </View>
                 </View>
                 <Text style={styles.name} numberOfLines={1}>
@@ -104,7 +104,7 @@ function MascotSheet({ mascot, level, buddy, left, onClose }: { mascot: MascotIn
         </View>
         <View style={[styles.sheetArt, { backgroundColor: isOpen ? mascot.tint : colors.bgDeep }]}>
           <View style={{ opacity: isOpen ? 1 : 0.38 }}>
-            {isOpen ? <Buddy mascot={mascot} size={150} mood="happy" lively /> : <MascotArt species={mascot.species} size={150} />}
+            {isOpen ? <Buddy mascot={mascot} size={150} mood="idle" lively /> : <MascotArt species={mascot.species} size={150} />}
           </View>
         </View>
         <Text style={[font.h2, { textAlign: 'center', marginTop: 14 }]}>

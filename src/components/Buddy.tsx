@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing } from 'react-native';
 import { currentMascot, type MascotInfo } from '../lib/mascots';
 import { useStore } from '../store';
-import { Bunny, useSway, type BunnyMood } from './Bunny';
+import { Bunny, bounceJump, bounceSpeed, bounceStretch, useSway, type BunnyMood } from './Bunny';
 import { MascotArt } from './MascotArt';
 
 /**
@@ -37,7 +37,7 @@ function AnimatedMascot({ m, size, mood, lively }: { m: MascotInfo; size: number
   const sway = useSway(lively);
   useEffect(() => {
     v.setValue(0);
-    const speed = mood === 'happy' ? 420 : mood === 'listening' ? 900 : mood === 'sleepy' ? 2200 : mood === 'thinking' ? 1100 : 1400;
+    const speed = bounceSpeed(mood);
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(v, { toValue: 1, duration: speed, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
@@ -49,7 +49,7 @@ function AnimatedMascot({ m, size, mood, lively }: { m: MascotInfo; size: number
   }, [mood, v]);
 
   const s = size / 200;
-  const jump = mood === 'happy' ? -16 : mood === 'listening' ? -4 : mood === 'sleepy' ? -1.5 : lively ? -13 : -5;
+  const jump = bounceJump(mood, lively);
   const art = size * 0.95;
   return (
     <Animated.View style={{ width: size, height: 230 * s, alignItems: 'center', justifyContent: 'flex-end', transformOrigin: '50% 95%', transform: [{ rotate: sway }] }}>
@@ -59,7 +59,7 @@ function AnimatedMascot({ m, size, mood, lively }: { m: MascotInfo; size: number
           transform: [
             { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, jump * s] }) },
             { rotate: mood === 'thinking' ? v.interpolate({ inputRange: [0, 1], outputRange: ['-5deg', '5deg'] }) : '0deg' },
-            { scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [1, mood === 'happy' ? 1.04 : lively ? 1.035 : 1.015] }) },
+            { scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [1, bounceStretch(mood, lively)] }) },
           ],
         }}
       >

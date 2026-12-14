@@ -39,7 +39,7 @@ export function Bunny({
   // Nefes alma / zıplama
   useEffect(() => {
     bounce.setValue(0);
-    const speed = mood === 'happy' ? 420 : mood === 'listening' ? 900 : mood === 'sleepy' ? 2200 : 1400;
+    const speed = bounceSpeed(mood);
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(bounce, { toValue: 1, duration: speed, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
@@ -107,9 +107,9 @@ export function Bunny({
     return () => clearTimeout(t);
   }, [mood]);
 
-  const jump = mood === 'happy' ? -18 : mood === 'listening' ? -3 : lively ? -13 : -5;
+  const jump = bounceJump(mood, lively);
   const translateY = bounce.interpolate({ inputRange: [0, 1], outputRange: [0, jump * s] });
-  const scaleY = bounce.interpolate({ inputRange: [0, 1], outputRange: [1, mood === 'happy' ? 1.04 : lively ? 1.035 : 1.015] });
+  const scaleY = bounce.interpolate({ inputRange: [0, 1], outputRange: [1, bounceStretch(mood, lively)] });
   const rotate = tilt.interpolate({ inputRange: [-1, 1], outputRange: ['-7deg', '7deg'] });
   const earBase = mood === 'listening' ? 4 : mood === 'sleepy' ? 28 : 10;
   const earLRot = earL.interpolate({ inputRange: [-1, 1], outputRange: [`${-earBase - 12}deg`, `${-earBase + 12}deg`] });
@@ -152,6 +152,13 @@ export function Bunny({
     </Animated.View>
   );
 }
+
+/**
+ * Tüm maskotlar (tavşan ve diğerleri) aynı hareket ayarlarını kullanır, böylece hızları tutarlı olur.
+ */
+export const bounceSpeed = (mood: BunnyMood) => (mood === 'happy' ? 420 : mood === 'listening' ? 900 : mood === 'sleepy' ? 2200 : 1400);
+export const bounceJump = (mood: BunnyMood, lively: boolean) => (mood === 'happy' ? -18 : mood === 'listening' ? -3 : mood === 'sleepy' ? -2 : lively ? -13 : -5);
+export const bounceStretch = (mood: BunnyMood, lively: boolean) => (mood === 'happy' ? 1.04 : lively ? 1.035 : 1.015);
 
 /** Tabandan sağa sola yumuşak sallanma (lively). Kapalıyken 0. */
 export function useSway(on: boolean, amp = 4, duration = 1700) {
