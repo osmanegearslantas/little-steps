@@ -1,11 +1,16 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { loadDictation } from '../lib/claudeHost';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider } from '../store';
 import { colors } from '../theme';
 
 export default function RootLayout() {
+  // Ses özelliğini önceden hazırla: mikrofona basıldığı an hazır olsun
+  useEffect(() => {
+    loadDictation();
+  }, []);
   return (
     <SafeAreaProvider>
       <StoreProvider>

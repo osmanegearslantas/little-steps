@@ -137,7 +137,7 @@ export default function VoiceScreen() {
               </ScrollView>
             )}
           </View>
-          {speech.error ? <Text style={styles.error}>Bir sorun oldu: {speech.error}</Text> : null}
+          {speech.error ? <Text style={styles.error}>{speech.error}</Text> : null}
 
           {/* Controls */}
           <View style={styles.controls}>

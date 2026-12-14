@@ -34,6 +34,22 @@ export interface DictationListener {
 let dictation: Dictation | null = null;
 let dictationReady: Promise<Dictation | null> | null = null;
 let listener: DictationListener | null = null;
+/** Son bilinen dinleme durumu ve ekran henüz açılmadan gelen olaylar (mikrofona ana ekranda basılınca). */
+let lastState = 'idle';
+type Pending = { kind: 'partial' | 'final'; text: string } | { kind: 'state'; state: string; reason?: string };
+let pending: Pending[] = [];
+const emit = (e: Pending) => {
+  if (e.kind === 'state') lastState = e.state;
+  if (!listener) {
+    pending.push(e);
+    if (pending.length > 200) pending = pending.slice(-200);
+    return;
+  }
+  if (e.kind === 'partial') listener.partial(e.text);
+  else if (e.kind === 'final') listener.final(e.text);
+  else if (e.kind === 'state') listener.state(e.state, e.reason);
+};
+export const getDictationState = () => lastState;
 
 /** Tek bir kez bağlanır; olaylar o an ekranda olan dinleyiciye iletilir. */
 export function loadDictation(): Promise<Dictation | null> {
@@ -45,9 +61,9 @@ export function loadDictation(): Promise<Dictation | null> {
     .then((d) => {
       dictation = (d as Dictation) ?? null;
       if (dictation) {
-        dictation.onPartial(({ text }) => listener?.partial(text));
-        dictation.onFinal(({ text }) => listener?.final(text));
-        dictation.onState(({ state, reason }) => listener?.state(state, reason));
+        dictation.onPartial(({ text }) => emit({ kind: 'partial', text }));
+        dictation.onFinal(({ text }) => emit({ kind: 'final', text }));
+        dictation.onState(({ state, reason }) => emit({ kind: 'state', state, reason }));
       }
       return dictation;
     })
@@ -58,7 +74,26 @@ export function loadDictation(): Promise<Dictation | null> {
 export const getDictation = () => dictation;
 export const setDictationListener = (l: DictationListener | null) => {
   listener = l;
+  if (l) {
+    const queued = pending;
+    pending = [];
+    queued.forEach(emit);
+  }
 };
+
+/**
+ * Dinlemeyi hemen başlatır. Tarayıcı izni için bir dokunuşun içinden, araya hiçbir bekleme
+ * girmeden çağrılmalı. Önceki kayıttan kalan olaylar temizlenir.
+ */
+export function startDictationNow(): Promise<void> | null {
+  const d = dictation;
+  if (!d) return null;
+  pending = [];
+  lastState = 'starting';
+  const p = d.start();
+  p.catch((e: { code?: string; message?: string }) => emit({ kind: 'state', state: 'idle', reason: e?.code ?? e?.message ?? 'error' }));
+  return p;
+}
 
 /* ---------- Sample (ask Claude) ---------- */
 

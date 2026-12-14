@@ -5,6 +5,7 @@ import { Animated, Easing, LayoutAnimation, Platform, ScrollView, StyleSheet, Te
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bunny, BunnyMood } from '../components/Bunny';
 import { BellIcon, CarrotIcon, CheckIcon, Chip, ClockIcon, MicIcon, PressableScale, ProgressBar, TrashIcon } from '../components/ui';
+import { startDictationNow } from '../lib/claudeHost';
 import { formatMinutes, friendlyDue, greeting, longToday } from '../lib/dates';
 import { CARROTS_PER_LEVEL, useStore } from '../store';
 import { colors, font, priorityColor, radius, shadow } from '../theme';
@@ -114,7 +115,13 @@ export default function HomeScreen() {
       {/* Floating mic */}
       <View style={[styles.fabWrap, { paddingBottom: insets.bottom + 18 }]} pointerEvents="box-none">
         <LinearGradient colors={['rgba(255,248,239,0)', colors.bg]} style={StyleSheet.absoluteFill} pointerEvents="none" />
-        <MicFab onPress={() => router.push('/voice')} />
+        <MicFab
+          onPress={() => {
+            // claude.ai'de: dinlemeyi bu dokunuşun içinde başlat ki ses ekranı açılır açılmaz yazmaya başlasın
+            startDictationNow();
+            router.push('/voice');
+          }}
+        />
         <Text style={styles.fabLabel}>Aklındakileri söyle</Text>
       </View>
     </View>

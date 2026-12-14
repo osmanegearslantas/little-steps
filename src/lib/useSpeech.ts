@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ExpoSpeechRecognitionErrorEvent, ExpoSpeechRecognitionResultEvent } from 'expo-speech-recognition';
-import { getDictation, isArtifact, loadDictation, setDictationListener } from './claudeHost';
+import { getDictation, getDictationState, isArtifact, loadDictation, setDictationListener, startDictationNow } from './claudeHost';
 
 /**
  * Konuşmayı yazıya çevirme. İki motor:
@@ -22,7 +22,9 @@ export type SpeechStatus = 'idle' | 'loading' | 'listening' | 'paused' | 'unavai
 
 export function useSpeech(lang = 'tr-TR') {
   const artifact = isArtifact();
-  const [status, setStatus] = useState<SpeechStatus>(artifact ? 'loading' : 'idle');
+  const [status, setStatus] = useState<SpeechStatus>(
+    artifact ? (getDictation() ? (['listening', 'starting'].includes(getDictationState()) ? 'listening' : 'idle') : 'loading') : 'idle',
+  );
   const [committed, setCommitted] = useState('');
   const [interim, setInterim] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +54,7 @@ export function useSpeech(lang = 'tr-TR') {
     loadDictation().then((d) => {
       if (!alive) return;
       setDictationReady(!!d);
-      setStatus(d ? 'idle' : 'unavailable');
+      setStatus((cur) => (!d ? 'unavailable' : cur === 'loading' ? (getDictationState() === 'listening' ? 'listening' : 'idle') : cur));
     });
     setDictationListener({
       partial: (t) => updateInterim(t),
@@ -68,13 +70,15 @@ export function useSpeech(lang = 'tr-TR') {
             updateInterim('');
           }
           setStatus(reason === 'not_granted' ? 'denied' : 'paused');
+          if (reason === 'dismissed') setError('Mikrofon izni penceresi kapandı, mikrofona tekrar dokun.');
+          else if (reason && !['stopped', 'viewer_stopped', 'not_granted'].includes(reason)) setError(`Dinleme durdu (${reason})`);
         }
       },
     });
     return () => {
       alive = false;
       setDictationListener(null);
-      getDictation()?.stop().catch(() => {});
+      if (['listening', 'starting'].includes(getDictationState())) getDictation()?.stop().catch(() => {});
     };
   }, [artifact, commit]);
 
@@ -151,19 +155,24 @@ export function useSpeech(lang = 'tr-TR') {
    */
   const start = useCallback(async () => {
     if (artifact) {
-      const d = getDictation();
-      if (!d) {
-        setStatus('unavailable');
+      const started = startDictationNow(); // dokunuşun içinde, beklemeden
+      if (!started) {
+        setStatus(getDictation() ? 'idle' : 'loading');
+        setError('Ses hazırlanıyor, bir saniye sonra tekrar dokun.');
         return false;
       }
       setError(null);
+      setStatus('listening');
       try {
-        await d.start();
+        await started;
         return true;
       } catch (e) {
-        const code = (e as { code?: string; message?: string })?.code ?? (e as Error)?.message;
+        const code = (e as { code?: string; message?: string })?.code ?? (e as Error)?.message ?? 'bilinmeyen';
         if (code === 'not_granted') setStatus('denied');
-        else setStatus('paused');
+        else {
+          setStatus('paused');
+          setError(code === 'dismissed' ? 'Mikrofon izni penceresi kapandı, tekrar dokun.' : `Ses başlatılamadı (${code})`);
+        }
         return false;
       }
     }
