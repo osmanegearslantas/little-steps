@@ -4,7 +4,9 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '../lib/layout';
 import { Bunny } from '../components/Bunny';
-import { Button, CarrotIcon, CloseIcon, PressableScale } from '../components/ui';
+import { FoodIcon } from '../components/MascotArt';
+import { currentMascot, foodWord } from '../lib/mascots';
+import { Button, CloseIcon, PressableScale } from '../components/ui';
 import { CARROTS_PER_LEVEL, useStore } from '../store';
 import { colors, font, radius, shadow } from '../theme';
 
@@ -64,9 +66,9 @@ export default function ProfileScreen() {
 
         <Text style={[styles.label, { marginTop: 28 }]}>İSTATİSTİKLER</Text>
         <View style={styles.stats}>
-          <Stat icon={<CarrotIcon size={22} />} value={String(carrots)} label="Toplam havuç" />
+          <Stat icon={<FoodIcon food={currentMascot(level).food} size={22} />} value={String(carrots)} label="Toplanan yiyecek" />
           <Stat icon={<Text style={{ fontSize: 20 }}>✅</Text>} value={String(completed)} label="Biten görev" />
-          <Stat icon={<Text style={{ fontSize: 20 }}>🎯</Text>} value={String(CARROTS_PER_LEVEL - (carrots % CARROTS_PER_LEVEL))} label="Sonraki seviyeye" />
+          <Stat icon={<Text style={{ fontSize: 20 }}>🎯</Text>} value={String(CARROTS_PER_LEVEL - (carrots % CARROTS_PER_LEVEL))} label={`Sonraki seviyeye (${foodWord(currentMascot(level))})`} />
         </View>
 
       </ScrollView>

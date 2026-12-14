@@ -12,7 +12,7 @@ import { colors, font, radius, shadow } from '../theme';
 const FEATURES = [
   { icon: '🎙️', title: 'Aklındakini söyle', text: 'Dağınık olabilir, sorun değil.' },
   { icon: '🪄', title: 'Küçük adımlara bölelim', text: 'Her görev minik, yapılabilir parçalara ayrılır.' },
-  { icon: '🥕', title: 'Havuç topla', text: 'Her biten görev maskotunu besler.' },
+  { icon: '🥕', title: 'Yiyecek topla', text: 'Her biten görev maskotunu besler, 20 olunca yeni arkadaş gelir.' },
 ];
 
 export default function WelcomeScreen() {

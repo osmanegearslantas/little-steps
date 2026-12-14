@@ -48,14 +48,14 @@ export default function TasksScreen() {
 
         {list.length === 0 ? (
           <View style={styles.empty}>
-            <Text style={{ fontSize: 38 }}>{filter === 'open' ? (done.length ? '🎉' : '🌱') : '🥕'}</Text>
+            <Text style={{ fontSize: 38 }}>{filter === 'open' ? (done.length ? '🎉' : '🌱') : '🏆'}</Text>
             <Text style={[font.h3, { textAlign: 'center' }]}>
               {filter === 'open' ? (done.length ? 'Yapılacak görev kalmadı!' : 'Henüz görev yok') : 'Henüz biten görev yok'}
             </Text>
             <Text style={[font.small, { textAlign: 'center', lineHeight: 19 }]}>
               {filter === 'open'
                 ? 'Ana sayfadaki “Görev ekle”ye bas ve aklındakileri söyle.'
-                : 'Bir görevin tüm adımlarını bitirince burada görünür ve Pofuduk 1 havuç kazanır.'}
+                : 'Bir görevin tüm adımlarını bitirince burada görünür ve arkadaşın 1 yiyecek kazanır.'}
             </Text>
           </View>
         ) : (

@@ -7,10 +7,10 @@ import { useBottomInset } from '../lib/layout';
 import { PushNudge, PushSetupSheet, usePushStatus } from '../components/PushSetup';
 import { Bunny, BunnyMood } from '../components/Bunny';
 import { BOTTOM_BAR_SPACE, BottomBar } from '../components/BottomBar';
-import { MascotArt } from '../components/MascotArt';
-import { currentMascot } from '../lib/mascots';
+import { FoodIcon, MascotArt } from '../components/MascotArt';
+import { currentMascot, foodWord, mascotForPoints, type MascotInfo } from '../lib/mascots';
 import { TaskCard } from '../components/TaskCard';
-import { CarrotIcon, Chip, PlusIcon, PressableScale, ProgressRing, UserIcon } from '../components/ui';
+import { Chip, PlusIcon, PressableScale, ProgressRing, UserIcon } from '../components/ui';
 import { startListeningNow } from '../lib/useSpeech';
 import { greeting, longToday } from '../lib/dates';
 import { sortTasks } from '../lib/sortTasks';
@@ -22,11 +22,11 @@ if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { name, tasks, carrotsInLevel, level, lastReward } = useStore();
+  const { name, tasks, carrots, carrotsInLevel, level, lastReward } = useStore();
   const [mood, setMood] = useState<BunnyMood>('idle');
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  // Havuç kazanınca maskot sevinir
+  // Ödül kazanınca maskot sevinir
   useEffect(() => {
     if (!lastReward) return;
     setMood('happy');
@@ -61,7 +61,7 @@ export default function HomeScreen() {
             </Text>
           </View>
           <View style={styles.carrotPill}>
-            <CarrotIcon size={20} />
+            <FoodIcon food={buddy.food} size={20} />
             <Text style={styles.carrotPillText}>{carrotsInLevel}</Text>
           </View>
           <PressableScale onPress={() => router.push('/profile')} style={styles.profileBtn} accessibilityLabel="Profil">
@@ -71,13 +71,13 @@ export default function HomeScreen() {
 
         {/* Mascot card */}
         <LinearGradient colors={['#FFD9BC', '#FFEBDB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.mascotCard}>
-          {/* Pofuduk'un etrafında havuç ilerleme halkası */}
-          <View style={styles.mascotWrap} accessibilityLabel={`Havuç ilerlemesi: ${carrotsInLevel} / ${CARROTS_PER_LEVEL}`}>
+          {/* Arkadaşın etrafında yiyecek ilerleme halkası (her seviyede 20) */}
+          <View style={styles.mascotWrap} accessibilityLabel={`${buddy.foodName} ilerlemesi: ${carrotsInLevel} / ${CARROTS_PER_LEVEL}`}>
             <ProgressRing value={carrotsInLevel / CARROTS_PER_LEVEL} size={128} stroke={9} color={colors.carrot} track="rgba(255,255,255,0.75)">
               {buddy.species === 'rabbit' ? <Bunny size={92} mood={mood} /> : <MascotArt species={buddy.species} size={84} />}
             </ProgressRing>
             <View style={styles.ringBadge}>
-              <CarrotIcon size={14} />
+              <FoodIcon food={buddy.food} size={14} />
               <Text style={styles.ringBadgeText}>
                 {carrotsInLevel}/{CARROTS_PER_LEVEL}
               </Text>
@@ -87,7 +87,7 @@ export default function HomeScreen() {
             <Text style={font.tiny}>SEVİYE {level} · {buddy.animal.toLocaleUpperCase('tr')}</Text>
             <Text style={styles.mascotName}>{buddy.name}</Text>
             <Text style={styles.mascotHint}>
-              {open.length === 0 ? `${buddy.name} acıktı! Bir görev ekleyelim mi?` : `Yeni arkadaşa ${remaining} havuç kaldı`}
+              {open.length === 0 ? `${buddy.name} acıktı! Bir görev ekleyelim mi?` : `Yeni arkadaşa ${remaining} ${foodWord(buddy)} kaldı`}
             </Text>
           </View>
         </LinearGradient>
@@ -128,7 +128,8 @@ export default function HomeScreen() {
 
       </ScrollView>
 
-      <RewardToast trigger={lastReward} />
+      {/* Ödülü az önce kazanan arkadaş (seviye atlamadan önceki) */}
+      <RewardToast trigger={lastReward} giver={mascotForPoints(carrots - 1)} />
 
       <PushSetupSheet
         visible={pushSheet}
@@ -174,7 +175,7 @@ function EmptyState({ allDone }: { allDone: boolean }) {
   );
 }
 
-function RewardToast({ trigger }: { trigger: number }) {
+function RewardToast({ trigger, giver }: { trigger: number; giver: MascotInfo }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (!trigger) return;
@@ -193,8 +194,10 @@ function RewardToast({ trigger }: { trigger: number }) {
         { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-30, 0] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] },
       ]}
     >
-      <CarrotIcon size={26} />
-      <Text style={styles.toastText}>+1 havuç! Pofuduk çok mutlu</Text>
+      <FoodIcon food={giver.food} size={26} />
+      <Text style={styles.toastText}>
+        +1 {foodWord(giver)}! {giver.name} çok mutlu
+      </Text>
     </Animated.View>
   );
 }

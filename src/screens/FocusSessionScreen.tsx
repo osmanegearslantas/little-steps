@@ -4,8 +4,10 @@ import { Animated, Easing, ScrollView, StyleSheet, Text, useWindowDimensions, Vi
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bunny } from '../components/Bunny';
 import { FocusScene, type ScenePhase } from '../components/FocusScene';
-import { Button, CarrotIcon, CheckIcon, CloseIcon, PauseIcon, PressableScale, ProgressBar, ProgressRing } from '../components/ui';
+import { Button, CheckIcon, CloseIcon, PauseIcon, PressableScale, ProgressBar, ProgressRing } from '../components/ui';
 import { Wheel } from '../components/Wheel';
+import { FoodIcon, MascotArt } from '../components/MascotArt';
+import { foodWord, mascotForPoints, type MascotInfo } from '../lib/mascots';
 import { FOCUS_MAX_MIN, formatClock, planStepTimes, suggestedMinutes } from '../lib/focus';
 import { useBottomInset } from '../lib/layout';
 import { CARROTS_PER_LEVEL, useStore } from '../store';
@@ -20,13 +22,15 @@ const HARVEST_MS = 2200; // havuca dönüşme animasyonu
  * Odak Mod oturumu:
  *  setup → süre seç (önerilen süre + sürgülü seçici)
  *  ready → zamanlayıcı hazır bekler, "Başlat"a basınca sayar
- *  running / paused → gerçek zamanlı sayaç, yuvarlak süre halkası, filiz sulayan Pofuduk
+ *  running / paused → gerçek zamanlı sayaç, yuvarlak süre halkası, filiz sulayan arkadaş
  *  harvest → filiz havuca dönüşür
- *  celebrate → "Görev tamamlandı + havuç kazandın" ekranı
+ *  celebrate → "Görev tamamlandı + yiyecek kazandın" ekranı
  */
 export default function FocusSessionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { tasks, completeTask, carrotsInLevel, level } = useStore();
+  const { tasks, completeTask, carrots, carrotsInLevel, level } = useStore();
+  // Bu oturumda filizi sulayan ve ödülü alan arkadaş (oturum başındaki)
+  const [buddy] = useState(() => mascotForPoints(carrots));
   const task = tasks.find((t) => t.id === id);
   const insets = useSafeAreaInsets();
   const bottom = useBottomInset();
@@ -105,7 +109,17 @@ export default function FocusSessionScreen() {
   }
 
   if (phase === 'celebrate') {
-    return <Celebrate title={task.title} emoji={task.emoji} earned={earned} carrotsInLevel={carrotsInLevel} level={level} bottom={bottom} top={insets.top} />;
+    return <Celebrate
+        title={task.title}
+        emoji={task.emoji}
+        earned={earned}
+        giver={buddy}
+        now={mascotForPoints(carrots)}
+        carrotsInLevel={carrotsInLevel}
+        level={level}
+        bottom={bottom}
+        top={insets.top}
+      />;
   }
 
   const ring = Math.min(width - 48, height * 0.42, 340);
@@ -150,7 +164,7 @@ export default function FocusSessionScreen() {
         {phase === 'setup' ? (
           <>
             <View style={styles.sceneSetup}>
-              <FocusScene size={Math.min(ring, 230)} growth={0.05} phase="idle" />
+              <FocusScene size={Math.min(ring, 230)} growth={0.05} phase="idle" species={buddy.species} food={buddy.food} />
             </View>
 
             <View style={styles.suggestBox}>
@@ -177,13 +191,13 @@ export default function FocusSessionScreen() {
             <View style={styles.center}>
               <ProgressRing value={growth} size={ring} stroke={14} color={phase === 'paused' ? colors.inkFaint : colors.leaf} track={colors.leafSoft}>
                 <View style={[styles.sceneInner, { width: ring - 40, height: ring - 40, borderRadius: ring }]}>
-                  <FocusScene size={(ring - 40) * 0.86} growth={growth} phase={scenePhase} />
+                  <FocusScene size={(ring - 40) * 0.86} growth={growth} phase={scenePhase} species={buddy.species} food={buddy.food} />
                 </View>
               </ProgressRing>
             </View>
 
             <Text style={[styles.clock, phase === 'harvest' && { fontSize: 32 }]} accessibilityLabel="Kalan süre">
-              {phase === 'harvest' ? 'Havuç hazır! 🥕' : formatClock(leftMs)}
+              {phase === 'harvest' ? `${buddy.foodName} hazır! 🎉` : formatClock(leftMs)}
             </Text>
             <Text style={[font.small, { textAlign: 'center' }]}>
               {phase === 'ready'
@@ -191,8 +205,8 @@ export default function FocusSessionScreen() {
                 : phase === 'paused'
                 ? 'Mola verdin. Hazır olunca kaldığın yerden devam et.'
                 : phase === 'harvest'
-                  ? 'Filizin büyüdü ve havuca dönüştü!'
-                  : `${Math.round(totalMs / 60000)} dakikalık odak · Pofuduk filizini suluyor`}
+                  ? 'Filizin büyüdü ve meyvesini verdi!'
+                  : `${Math.round(totalMs / 60000)} dakikalık odak · ${buddy.name} filizini suluyor`}
             </Text>
 
             {phase === 'ready' && (
@@ -252,11 +266,13 @@ function PlayIcon() {
   return <Text style={{ color: '#fff', fontSize: 16, fontWeight: '900' }}>▶</Text>;
 }
 
-/** "Görev tamamlandı + havuç kazandın" ekranı */
+/** "Görev tamamlandı + yiyecek kazandın" ekranı */
 function Celebrate({
   title,
   emoji,
   earned,
+  giver,
+  now,
   carrotsInLevel,
   level,
   bottom,
@@ -265,6 +281,10 @@ function Celebrate({
   title: string;
   emoji: string;
   earned: boolean;
+  /** Ödülü kazanan (oturumdaki) arkadaş */
+  giver: MascotInfo;
+  /** Şu anki arkadaş (seviye atladıysa yenisi) */
+  now: MascotInfo;
   carrotsInLevel: number;
   level: number;
   bottom: number;
@@ -299,7 +319,7 @@ function Celebrate({
     return () => w.stop();
   }, [pop, wiggle, fade, confetti]);
 
-  const pieces = ['🥕', '✨', '🎉', '🌱', '⭐', '🥕', '✨'];
+  const pieces = ['🎊', '✨', '🎉', '🌱', '⭐', '💛', '✨'];
   const leveledUp = earned && carrotsInLevel === 0;
 
   return (
@@ -332,7 +352,7 @@ function Celebrate({
           }}
         >
           <View style={styles.carrotHalo}>
-            <CarrotIcon size={110} />
+            <FoodIcon food={giver.food} size={110} />
           </View>
         </Animated.View>
 
@@ -344,20 +364,22 @@ function Celebrate({
 
           {earned ? (
             <View style={styles.reward}>
-              <CarrotIcon size={26} />
-              <Text style={styles.rewardText}>+1 havuç kazandın!</Text>
+              <FoodIcon food={giver.food} size={26} />
+              <Text style={styles.rewardText}>+1 {foodWord(giver)} kazandın!</Text>
             </View>
           ) : (
-            <Text style={[font.small, { marginTop: 16 }]}>Bu görevin havucunu daha önce kazanmıştın.</Text>
+            <Text style={[font.small, { marginTop: 16 }]}>Bu görevin ödülünü daha önce kazanmıştın.</Text>
           )}
 
           <View style={styles.levelBox}>
-            <Bunny size={70} mood="happy" />
+            {now.species === 'rabbit' ? <Bunny size={70} mood="happy" /> : <MascotArt species={now.species} size={66} />}
             <View style={{ flex: 1, gap: 6 }}>
-              <Text style={font.h3}>{leveledUp ? `Seviye ${level}! Pofuduk büyüdü 🎊` : 'Pofuduk çok mutlu!'}</Text>
+              <Text style={font.h3}>{leveledUp ? `Yeni arkadaş: ${now.name} ${now.animal}! 🎊` : `${now.name} çok mutlu!`}</Text>
               <ProgressBar value={carrotsInLevel / CARROTS_PER_LEVEL} />
               <Text style={font.small}>
-                {carrotsInLevel} / {CARROTS_PER_LEVEL} havuç · Yeni arkadaşa {CARROTS_PER_LEVEL - carrotsInLevel} havuç kaldı
+                {leveledUp
+                  ? `${giver.name} 20 ${foodWord(giver)} topladı! Seviye ${level}: şimdi ${foodWord(now)} toplama zamanı.`
+                  : `${carrotsInLevel} / ${CARROTS_PER_LEVEL} ${foodWord(now)} · Yeni arkadaşa ${CARROTS_PER_LEVEL - carrotsInLevel} ${foodWord(now)} kaldı`}
               </Text>
             </View>
           </View>

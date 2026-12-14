@@ -105,7 +105,7 @@ export default function SavedScreen() {
 
           <View style={styles.bunnyRow}>
             <Bunny size={64} mood="happy" />
-            <Text style={[font.body, { flex: 1 }]}>Harika! Hepsini küçük adımlara böldüm. Hazır olunca ilk adımla başla 🥕</Text>
+            <Text style={[font.body, { flex: 1 }]}>Harika! Hepsini küçük adımlara böldüm. Hazır olunca ilk adımla başla 🌱</Text>
           </View>
         </Animated.View>
       </ScrollView>

@@ -3,16 +3,29 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import { colors } from '../theme';
 import { Bunny } from './Bunny';
-import { CarrotIcon } from './ui';
+import type { Food, Species } from '../lib/mascots';
+import { FoodIcon, MascotArt } from './MascotArt';
 
 export type ScenePhase = 'idle' | 'running' | 'paused' | 'harvest';
 
 /**
- * Odak sahnesi: Pofuduk sulama kabıyla filizi sular, filiz süre ilerledikçe büyür.
- * Süre bitince (harvest) filiz kaybolur, yerinden havuç fırlar.
+ * Odak sahnesi: şu anki arkadaş sulama kabıyla filizi sular, filiz süre ilerledikçe büyür.
+ * Süre bitince (harvest) filiz kaybolur, yerinden arkadaşın yiyeceği fırlar (havuç, palamut…).
  * `size`: sahnenin kare boyutu, `growth`: 0..1
  */
-export function FocusScene({ size, growth, phase }: { size: number; growth: number; phase: ScenePhase }) {
+export function FocusScene({
+  size,
+  growth,
+  phase,
+  species = 'rabbit',
+  food = 'carrot',
+}: {
+  size: number;
+  growth: number;
+  phase: ScenePhase;
+  species?: Species;
+  food?: Food;
+}) {
   const D = size;
   const pour = useRef(new Animated.Value(0)).current;
   const drops = [useRef(new Animated.Value(0)).current, useRef(new Animated.Value(0)).current, useRef(new Animated.Value(0)).current];
@@ -74,7 +87,11 @@ export function FocusScene({ size, growth, phase }: { size: number; growth: numb
 
       {/* Pofuduk */}
       <View style={{ position: 'absolute', left: D * 0.02, top: groundY - D * 0.58 }}>
-        <Bunny size={D * 0.46} mood={phase === 'harvest' ? 'happy' : phase === 'paused' ? 'sleepy' : 'idle'} />
+        {species === 'rabbit' ? (
+          <Bunny size={D * 0.46} mood={phase === 'harvest' ? 'happy' : phase === 'paused' ? 'sleepy' : 'idle'} />
+        ) : (
+          <MascotArt species={species} size={D * 0.46} />
+        )}
       </View>
 
       {/* Filiz */}
@@ -106,7 +123,7 @@ export function FocusScene({ size, growth, phase }: { size: number; growth: numb
           ],
         }}
       >
-        <CarrotIcon size={D * 0.3} />
+        <FoodIcon food={food} size={D * 0.3} />
       </Animated.View>
 
       {/* Sulama kabı + damlalar */}

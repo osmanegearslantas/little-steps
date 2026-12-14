@@ -4,20 +4,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BOTTOM_BAR_SPACE, BottomBar } from '../components/BottomBar';
 import { Bunny } from '../components/Bunny';
 import { FoodIcon, MascotArt } from '../components/MascotArt';
-import { CarrotIcon, CloseIcon, PressableScale, ProgressBar } from '../components/ui';
+import { CloseIcon, PressableScale, ProgressBar } from '../components/ui';
 import { useBottomInset } from '../lib/layout';
-import { MASCOTS, carrotsToUnlock, currentMascot, type MascotInfo } from '../lib/mascots';
+import { MASCOTS, currentMascot, foodWord, type MascotInfo } from '../lib/mascots';
 import { CARROTS_PER_LEVEL, useStore } from '../store';
 import { colors, font, radius, shadow } from '../theme';
 
-/** Maskotlarım: her 20 havuçta yeni bir arkadaş */
+/** Maskotlarım: şu anki arkadaşın yiyeceğinden 20 toplayınca yeni arkadaş gelir */
 export default function MascotsScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { carrots, carrotsInLevel, level } = useStore();
+  const { carrotsInLevel, level } = useStore();
   const [open, setOpen] = useState<MascotInfo | null>(null);
 
+  const buddy = currentMascot(level);
   const next = MASCOTS.find((m) => m.level > level);
+  const left = CARROTS_PER_LEVEL - carrotsInLevel;
   const unlocked = MASCOTS.filter((m) => m.level <= level).length;
 
   return (
@@ -26,14 +28,14 @@ export default function MascotsScreen() {
         <View style={styles.header}>
           <Text style={[font.h1, { flex: 1 }]}>Maskotlarım</Text>
           <View style={styles.carrotPill}>
-            <CarrotIcon size={18} />
+            <FoodIcon food={buddy.food} size={18} />
             <Text style={styles.carrotPillText}>
               {carrotsInLevel}/{CARROTS_PER_LEVEL}
             </Text>
           </View>
         </View>
         <Text style={[font.body, { color: colors.inkSoft, marginTop: 6 }]}>
-          Her 20 havuçta yeni bir arkadaş katılır. Kazandıkların asla geri alınmaz.
+          Şu an {buddy.name} için {foodWord(buddy)} topluyorsun. 20 olunca yeni arkadaş katılır ve sayaç sıfırlanır; sonra onun sevdiği yiyeceği toplarsın. Arkadaşların asla gitmez.
         </Text>
 
         {/* Sıradaki arkadaş */}
@@ -51,7 +53,7 @@ export default function MascotsScreen() {
                 {next.name} {next.animal}
               </Text>
               <ProgressBar value={carrotsInLevel / CARROTS_PER_LEVEL} height={8} />
-              <Text style={font.small}>{carrotsToUnlock(next) - carrots} havuç kaldı · görev bitirdikçe dolar</Text>
+              <Text style={font.small}>{left} {foodWord(buddy)} kaldı · görev bitirdikçe dolar</Text>
             </View>
           </View>
         ) : (
@@ -96,7 +98,7 @@ export default function MascotsScreen() {
                   </View>
                 ) : (
                   <View style={[styles.badge, { backgroundColor: colors.bgDeep }]}>
-                    <Text style={styles.badgeText}>🔒 {carrotsToUnlock(m)} havuçta</Text>
+                    <Text style={styles.badgeText}>🔒 Seviye {m.level}</Text>
                   </View>
                 )}
               </PressableScale>
@@ -106,17 +108,16 @@ export default function MascotsScreen() {
         </View>
       </ScrollView>
 
-      <MascotSheet mascot={open} level={level} carrots={carrots} onClose={() => setOpen(null)} />
+      <MascotSheet mascot={open} level={level} buddy={buddy} left={left} onClose={() => setOpen(null)} />
       <BottomBar active="mascots" />
     </View>
   );
 }
 
-function MascotSheet({ mascot, level, carrots, onClose }: { mascot: MascotInfo | null; level: number; carrots: number; onClose: () => void }) {
+function MascotSheet({ mascot, level, buddy, left, onClose }: { mascot: MascotInfo | null; level: number; buddy: MascotInfo; left: number; onClose: () => void }) {
   const bottom = useBottomInset();
   if (!mascot) return null;
   const isOpen = mascot.level <= level;
-  const left = carrotsToUnlock(mascot) - carrots;
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Kapat" />
@@ -141,7 +142,9 @@ function MascotSheet({ mascot, level, carrots, onClose }: { mascot: MascotInfo |
         <Text style={[font.body, { textAlign: 'center', color: colors.inkSoft, marginTop: 12 }]}>{mascot.about}</Text>
         <View style={[styles.sheetStatus, { backgroundColor: isOpen ? colors.leafSoft : colors.carrotSoft }]}>
           <Text style={[font.h3, { color: isOpen ? '#3E8F4C' : colors.carrotDeep, textAlign: 'center' }]}>
-            {isOpen ? '✓ Bu arkadaş seninle!' : `🔒 Seviye ${mascot.level}${levelSuffix(mascot.level)} açılır · ${left} havuç kaldı`}
+            {isOpen ? '✓ Bu arkadaş seninle!' : mascot.level === level + 1
+              ? `🔒 Seviye ${mascot.level}${levelSuffix(mascot.level)} açılır · ${buddy.name} için ${left} ${foodWord(buddy)} kaldı`
+              : `🔒 Seviye ${mascot.level}${levelSuffix(mascot.level)} açılır · önce önceki arkadaşları aç`}
           </Text>
         </View>
       </View>

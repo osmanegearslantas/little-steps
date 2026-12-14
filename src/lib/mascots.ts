@@ -32,3 +32,9 @@ export const carrotsToUnlock = (m: MascotInfo) => (m.level - 1) * CARROTS_PER_LE
 
 /** Şu anki arkadaş: açılmış en yüksek seviyeli maskot */
 export const currentMascot = (level: number) => [...MASCOTS].reverse().find((m) => m.level <= level) ?? MASCOTS[0];
+
+/** Toplam puandan (biten görev sayısı) o anki arkadaş: her 20'de bir sonraki */
+export const mascotForPoints = (points: number) => currentMascot(Math.floor(Math.max(0, points) / CARROTS_PER_LEVEL) + 1);
+
+/** "Palamut" → "palamut" */
+export const foodWord = (m: MascotInfo) => m.foodName.toLocaleLowerCase('tr');

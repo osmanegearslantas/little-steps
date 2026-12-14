@@ -63,7 +63,7 @@ export default function SettingsScreen() {
         ) : (
           <View style={styles.confirm}>
             <Text style={[font.body, { textAlign: 'center' }]}>
-              Tüm görevlerin, havuçların ve adın silinecek. Bu işlem geri alınamaz. Emin misin?
+              Tüm görevlerin, topladığın yiyecekler ve adın silinecek. Bu işlem geri alınamaz. Emin misin?
             </Text>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
               <Button title="Vazgeç" variant="secondary" onPress={() => setConfirmReset(false)} style={{ flex: 1 }} />

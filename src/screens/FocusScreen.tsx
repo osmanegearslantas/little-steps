@@ -4,8 +4,10 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BOTTOM_BAR_SPACE, BottomBar } from '../components/BottomBar';
 import { Bunny } from '../components/Bunny';
+import { MascotArt } from '../components/MascotArt';
 import { ClockIcon, FocusIcon, PressableScale } from '../components/ui';
 import { suggestedMinutes } from '../lib/focus';
+import { currentMascot } from '../lib/mascots';
 import { useBottomInset } from '../lib/layout';
 import { sortTasks } from '../lib/sortTasks';
 import { useStore } from '../store';
@@ -15,7 +17,8 @@ import { colors, font, radius, shadow } from '../theme';
 export default function FocusScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { tasks } = useStore();
+  const { tasks, level } = useStore();
+  const buddy = currentMascot(level);
   const open = useMemo(() => sortTasks(tasks).filter((t) => !t.done), [tasks]);
 
   return (
@@ -24,9 +27,9 @@ export default function FocusScreen() {
         <View style={styles.hero}>
           <View style={{ flex: 1 }}>
             <Text style={font.h1}>Odak Mod</Text>
-            <Text style={[font.body, { color: colors.inkSoft, marginTop: 4 }]}>Hangi göreve odaklanalım? Sen çalışırken Pofuduk filizini sular 🌱</Text>
+            <Text style={[font.body, { color: colors.inkSoft, marginTop: 4 }]}>Hangi göreve odaklanalım? Sen çalışırken {buddy.name} filizini sular 🌱</Text>
           </View>
-          <Bunny size={84} mood="idle" />
+          {buddy.species === 'rabbit' ? <Bunny size={84} mood="idle" /> : <MascotArt species={buddy.species} size={84} />}
         </View>
 
         {open.length === 0 ? (
