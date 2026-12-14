@@ -183,6 +183,13 @@ export const KeyboardIcon = ({ size = 22, color = colors.inkSoft }: IconProps) =
   </Svg>
 );
 
+export const UserIcon = ({ size = 20, color = colors.inkSoft }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Circle cx={12} cy={8} r={4} stroke={color} strokeWidth={2.2} />
+    <Path d="M4.5 20c.8-4 4-6 7.5-6s6.7 2 7.5 6" stroke={color} strokeWidth={2.2} strokeLinecap="round" />
+  </Svg>
+);
+
 export const SparkleIcon = ({ size = 18, color = colors.lilac }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 24 24">
     <Path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z" fill={color} />

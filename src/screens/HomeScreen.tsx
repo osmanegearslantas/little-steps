@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, LayoutAnimation, Platform, ScrollView, StyleSheet, Text, UIManager, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bunny, BunnyMood } from '../components/Bunny';
-import { BellIcon, CarrotIcon, CheckIcon, Chip, ClockIcon, MicIcon, PressableScale, ProgressBar, TrashIcon } from '../components/ui';
+import { BellIcon, CarrotIcon, CheckIcon, Chip, ClockIcon, MicIcon, PressableScale, ProgressBar, TrashIcon, UserIcon } from '../components/ui';
 import { startDictationNow } from '../lib/claudeHost';
 import { formatMinutes, friendlyDue, greeting, longToday } from '../lib/dates';
 import { CARROTS_PER_LEVEL, useStore } from '../store';
@@ -53,6 +53,9 @@ export default function HomeScreen() {
             <CarrotIcon size={20} />
             <Text style={styles.carrotPillText}>{carrotsInLevel}</Text>
           </View>
+          <PressableScale onPress={() => router.push('/profile')} style={styles.profileBtn} accessibilityLabel="Profil">
+            {name ? <Text style={styles.profileInitial}>{name.trim().charAt(0).toLocaleUpperCase('tr')}</Text> : <UserIcon size={20} color={colors.carrotDeep} />}
+          </PressableScale>
         </View>
 
         {/* Mascot card */}
@@ -263,6 +266,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 18 },
   hello: { ...font.h1, fontSize: 26, marginTop: 2 },
   carrotPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.card, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, ...shadow, shadowOpacity: 0.08 },
+  profileBtn: { width: 42, height: 42, borderRadius: 21, marginLeft: 8, backgroundColor: colors.carrotSoft, alignItems: 'center', justifyContent: 'center' },
+  profileInitial: { fontSize: 18, fontWeight: '800', color: colors.carrotDeep },
   carrotPillText: { fontSize: 16, fontWeight: '800', color: colors.carrotDeep },
   mascotCard: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.xl, padding: 18, gap: 14, marginBottom: 26 },
   mascotWrap: { width: 112, alignItems: 'center' },

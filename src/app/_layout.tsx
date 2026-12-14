@@ -21,6 +21,7 @@ export default function RootLayout() {
           <Stack.Screen name="home" />
           <Stack.Screen name="voice" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="review" options={{ animation: 'fade' }} />
+          <Stack.Screen name="profile" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         </Stack>
       </StoreProvider>
     </SafeAreaProvider>

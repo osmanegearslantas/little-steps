@@ -18,6 +18,8 @@ interface Store extends Persisted {
   transcript: string;
   setTranscript: (t: string) => void;
   finishOnboarding: (name: string) => void;
+  setName: (name: string) => void;
+  resetAll: () => void;
   addTasks: (drafts: DraftTask[]) => void;
   toggleStep: (taskId: string, stepId: string) => { completedTask: boolean };
   deleteTask: (taskId: string) => void;
@@ -57,6 +59,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const finishOnboarding = useCallback((name: string) => {
     setData((d) => ({ ...d, name: name.trim(), onboarded: true }));
+  }, []);
+
+  const setName = useCallback((name: string) => {
+    setData((d) => ({ ...d, name: name.trim().slice(0, 24) }));
+  }, []);
+
+  /** Tüm görevleri, havuçları ve ismi siler; karşılama ekranından yeniden başlanır. */
+  const resetAll = useCallback(() => {
+    const empty = { name: '', onboarded: false, carrots: 0, tasks: [] };
+    dataRef.current = empty;
+    setData(empty);
   }, []);
 
   const addTasks = useCallback((drafts: DraftTask[]) => {
@@ -105,6 +118,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       transcript,
       setTranscript,
       finishOnboarding,
+      setName,
+      resetAll,
       addTasks,
       toggleStep,
       deleteTask,
@@ -112,7 +127,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       carrotsInLevel: data.carrots % CARROTS_PER_LEVEL,
       lastReward,
     }),
-    [data, ready, transcript, finishOnboarding, addTasks, toggleStep, deleteTask, lastReward],
+    [data, ready, transcript, finishOnboarding, setName, resetAll, addTasks, toggleStep, deleteTask, lastReward],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
