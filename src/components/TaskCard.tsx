@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { formatMinutes, friendlyDue } from '../lib/dates';
@@ -6,7 +7,7 @@ import { useStore } from '../store';
 import { colors, font, priorityColor, radius, shadow } from '../theme';
 import type { Task } from '../types';
 import { ReminderChip, ReminderPicker } from './ReminderPicker';
-import { BellIcon, CheckIcon, ClockIcon, PressableScale, ProgressBar, TrashIcon } from './ui';
+import { BellIcon, CheckIcon, ClockIcon, FocusIcon, PressableScale, ProgressBar, TrashIcon } from './ui';
 
 /** Görev kartı: dokununca adımlar açılır; ana sayfada ve Görevlerim'de kullanılır */
 export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: boolean; onToggle: () => void }) {
@@ -20,7 +21,8 @@ export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: b
 
   return (
     <View style={[styles.card, task.done && { opacity: 0.6 }]}>
-      <PressableScale onPress={onToggle} haptic={false} style={styles.cardTop}>
+      <View style={styles.headRow}>
+      <PressableScale onPress={onToggle} haptic={false} style={[styles.cardTop, { flex: 1 }]}>
         <View style={[styles.emoji, { backgroundColor: task.done ? colors.leafSoft : colors.bgDeep }]}>
           <Text style={{ fontSize: 22 }}>{task.done ? '✅' : task.emoji}</Text>
         </View>
@@ -51,6 +53,8 @@ export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: b
           </View>
         </View>
       </PressableScale>
+        {!task.done && <FocusButton taskId={task.id} />}
+      </View>
 
       <View style={{ marginTop: 12 }}>
         <ProgressBar value={total ? doneCount / total : 0} color={task.done ? colors.leaf : colors.carrot} height={6} />
@@ -97,7 +101,24 @@ export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: b
   );
 }
 
+/** Bu görev için Odak Mod'u açar (süre seçme ekranı) */
+function FocusButton({ taskId }: { taskId: string }) {
+  return (
+    <PressableScale
+      onPress={() => router.push({ pathname: '/focus-session', params: { id: taskId } })}
+      style={styles.focusBtn}
+      accessibilityLabel="Bu görev için Odak Mod"
+    >
+      <FocusIcon size={20} color="#fff" />
+      <Text style={styles.focusText}>Odak</Text>
+    </PressableScale>
+  );
+}
+
 const styles = StyleSheet.create({
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  focusBtn: { alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: colors.carrot, borderRadius: 16, width: 58, height: 56 },
+  focusText: { color: '#fff', fontWeight: '800', fontSize: 12 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, ...shadow, shadowOpacity: 0.07 },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   emoji: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
