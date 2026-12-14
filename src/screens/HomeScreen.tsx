@@ -8,7 +8,7 @@ import { PushNudge, PushSetupSheet, usePushStatus } from '../components/PushSetu
 import { Bunny, BunnyMood } from '../components/Bunny';
 import { BOTTOM_BAR_SPACE, BottomBar } from '../components/BottomBar';
 import { TaskCard } from '../components/TaskCard';
-import { CarrotIcon, Chip, PlusIcon, PressableScale, ProgressBar, UserIcon } from '../components/ui';
+import { CarrotIcon, Chip, PlusIcon, PressableScale, ProgressRing, UserIcon } from '../components/ui';
 import { startListeningNow } from '../lib/useSpeech';
 import { greeting, longToday } from '../lib/dates';
 import { sortTasks } from '../lib/sortTasks';
@@ -68,19 +68,21 @@ export default function HomeScreen() {
 
         {/* Mascot card */}
         <LinearGradient colors={['#FFD9BC', '#FFEBDB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.mascotCard}>
-          <View style={styles.mascotWrap}>
-            <Bunny size={112} mood={mood} />
+          {/* Pofuduk'un etrafında havuç ilerleme halkası */}
+          <View style={styles.mascotWrap} accessibilityLabel={`Havuç ilerlemesi: ${carrotsInLevel} / ${CARROTS_PER_LEVEL}`}>
+            <ProgressRing value={carrotsInLevel / CARROTS_PER_LEVEL} size={128} stroke={9} color={colors.carrot} track="rgba(255,255,255,0.75)">
+              <Bunny size={92} mood={mood} />
+            </ProgressRing>
+            <View style={styles.ringBadge}>
+              <CarrotIcon size={14} />
+              <Text style={styles.ringBadgeText}>
+                {carrotsInLevel}/{CARROTS_PER_LEVEL}
+              </Text>
+            </View>
           </View>
           <View style={{ flex: 1, gap: 6 }}>
             <Text style={font.tiny}>SEVİYE {level} · TAVŞAN</Text>
             <Text style={styles.mascotName}>Pofuduk</Text>
-            <View style={styles.carrotRow}>
-              <CarrotIcon size={16} />
-              <Text style={styles.carrotCount}>
-                {carrotsInLevel} <Text style={{ color: colors.inkSoft }}>/ {CARROTS_PER_LEVEL}</Text>
-              </Text>
-            </View>
-            <ProgressBar value={carrotsInLevel / CARROTS_PER_LEVEL} track="rgba(255,255,255,0.7)" />
             <Text style={styles.mascotHint}>
               {open.length === 0 ? 'Pofuduk acıktı! Bir görev ekleyelim mi?' : `Yeni arkadaşa ${remaining} havuç kaldı`}
             </Text>
@@ -205,7 +207,20 @@ const styles = StyleSheet.create({
   profileInitial: { fontSize: 18, fontWeight: '800', color: colors.carrotDeep },
   carrotPillText: { fontSize: 16, fontWeight: '800', color: colors.carrotDeep },
   mascotCard: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.xl, padding: 18, gap: 14, marginBottom: 26 },
-  mascotWrap: { width: 112, alignItems: 'center' },
+  mascotWrap: { width: 128, alignItems: 'center' },
+  ringBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    marginTop: -14,
+    backgroundColor: colors.card,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+    ...shadow,
+    shadowOpacity: 0.1,
+  },
+  ringBadgeText: { fontSize: 13, fontWeight: '800', color: colors.carrotDeep },
   mascotName: { ...font.h2, marginTop: -2 },
   carrotRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   carrotCount: { fontSize: 15, fontWeight: '800', color: colors.ink },
