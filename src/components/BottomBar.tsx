@@ -21,11 +21,7 @@ export function BottomBar({ active, above }: { active: Tab; above?: React.ReactN
       setSoon(tab === 'focus' ? 'Odak modu çok yakında geliyor 🎯' : 'Maskot koleksiyonu çok yakında geliyor 🐰');
       return;
     }
-    if (tab === 'settings') {
-      router.push('/profile');
-      return;
-    }
-    router.replace(tab === 'home' ? '/home' : '/tasks');
+    router.replace(tab === 'home' ? '/home' : tab === 'tasks' ? '/tasks' : '/settings');
   };
 
   return (

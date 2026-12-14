@@ -104,6 +104,49 @@ export function Chip({ label, color = colors.inkSoft, bg = colors.bgDeep, icon }
   );
 }
 
+/** Yuvarlak ilerleme halkası (ortasına içerik konur) */
+export function ProgressRing({
+  value,
+  size = 56,
+  stroke = 5,
+  color = colors.carrot,
+  track = colors.carrotSoft,
+  children,
+}: {
+  value: number;
+  size?: number;
+  stroke?: number;
+  color?: string;
+  track?: string;
+  children?: React.ReactNode;
+}) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const v = Math.max(0, Math.min(1, value));
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
+        {v > 0 && (
+          <Circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            stroke={color}
+            strokeWidth={stroke}
+            fill="none"
+            strokeLinecap="round"
+            strokeDasharray={`${c} ${c}`}
+            strokeDashoffset={c * (1 - v)}
+            transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          />
+        )}
+      </Svg>
+      {children}
+    </View>
+  );
+}
+
 /* ---------- Icons ---------- */
 
 type IconProps = { size?: number; color?: string };

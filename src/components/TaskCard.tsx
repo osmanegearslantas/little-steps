@@ -6,7 +6,7 @@ import { useStore } from '../store';
 import { colors, font, priorityColor, radius, shadow } from '../theme';
 import type { Task } from '../types';
 import { ReminderChip, ReminderPicker } from './ReminderPicker';
-import { BellIcon, CheckIcon, ClockIcon, PressableScale, ProgressBar, TrashIcon } from './ui';
+import { BellIcon, CheckIcon, ClockIcon, PressableScale, ProgressRing, TrashIcon } from './ui';
 
 /** Görev kartı: dokununca adımlar açılır; ana sayfada ve Görevlerim'de kullanılır */
 export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: boolean; onToggle: () => void }) {
@@ -21,9 +21,15 @@ export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: b
   return (
     <View style={[styles.card, task.done && { opacity: 0.6 }]}>
       <PressableScale onPress={onToggle} haptic={false} style={styles.cardTop}>
-        <View style={[styles.emoji, { backgroundColor: task.done ? colors.leafSoft : colors.bgDeep }]}>
-          <Text style={{ fontSize: 22 }}>{task.done ? '✅' : task.emoji}</Text>
-        </View>
+        <ProgressRing
+          value={total ? doneCount / total : 0}
+          color={task.done ? colors.leaf : colors.carrot}
+          track={task.done ? colors.leafSoft : colors.carrotSoft}
+        >
+          <View style={[styles.emoji, { backgroundColor: task.done ? colors.leafSoft : colors.bg }]}>
+            <Text style={{ fontSize: 20 }}>{task.done ? '✅' : task.emoji}</Text>
+          </View>
+        </ProgressRing>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={[font.h3, task.done && { textDecorationLine: 'line-through' }]} numberOfLines={2}>
             {task.title}
@@ -51,10 +57,6 @@ export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: b
           </View>
         </View>
       </PressableScale>
-
-      <View style={{ marginTop: 12 }}>
-        <ProgressBar value={total ? doneCount / total : 0} color={task.done ? colors.leaf : colors.carrot} height={6} />
-      </View>
 
       {!expanded && next && !task.done && (
         <PressableScale onPress={() => toggleStep(task.id, next.id)} style={styles.nextStep}>
@@ -100,7 +102,7 @@ export function TaskCard({ task, expanded, onToggle }: { task: Task; expanded: b
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, ...shadow, shadowOpacity: 0.07 },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  emoji: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  emoji: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   prioDot: { width: 8, height: 8, borderRadius: 4 },
