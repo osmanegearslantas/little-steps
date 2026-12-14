@@ -6,7 +6,7 @@ import { Bunny } from '../components/Bunny';
 import { FocusScene, type ScenePhase } from '../components/FocusScene';
 import { Button, CarrotIcon, CheckIcon, CloseIcon, PauseIcon, PressableScale, ProgressBar, ProgressRing } from '../components/ui';
 import { Wheel } from '../components/Wheel';
-import { FOCUS_MAX_MIN, formatClock, suggestedMinutes } from '../lib/focus';
+import { FOCUS_MAX_MIN, formatClock, planStepTimes, suggestedMinutes } from '../lib/focus';
 import { useBottomInset } from '../lib/layout';
 import { CARROTS_PER_LEVEL, useStore } from '../store';
 import { colors, font, radius, shadow } from '../theme';
@@ -100,6 +100,10 @@ export default function FocusSessionScreen() {
   }
 
   const ring = Math.min(width - 48, height * 0.42, 340);
+  // Seçilen süre, bitmemiş adımlara yapay zekanın tahminleriyle orantılı paylaştırılır
+  const openSteps = task.steps.filter((st) => !st.done);
+  const times = planStepTimes(openSteps.map((st) => st.minutes), Math.round(totalMs / 60000));
+  const stepPlan: Record<string, string> = Object.fromEntries(openSteps.map((st, i) => [st.id, times[i]]));
   const elapsed = 1 - leftMs / totalMs;
   const growth = phase === 'harvest' ? 1 : elapsed;
   const scenePhase: ScenePhase = phase === 'setup' ? 'idle' : phase;
@@ -199,11 +203,12 @@ export default function FocusSessionScreen() {
             {phase !== 'harvest' && task.steps.length > 0 && (
               <View style={styles.stepsBox}>
                 <Text style={styles.stepsTitle}>📝 Görevin adımları</Text>
+                <Text style={[font.small, { marginTop: -6 }]}>Seçtiğin {Math.round(totalMs / 60000)} dakikaya göre planlandı</Text>
                 {task.steps.map((st, i) => (
                   <View key={st.id} style={styles.stepLine}>
                     <Text style={styles.stepNum}>{i + 1}.</Text>
-                    <Text style={styles.stepText}>{st.title}</Text>
-                    <Text style={font.small}>{st.minutes} dk</Text>
+                    <Text style={[styles.stepText, st.done && { color: colors.inkFaint }]}>{st.title}</Text>
+                    <Text style={[font.small, st.done && { color: colors.leaf }]}>{st.done ? 'bitti' : stepPlan[st.id]}</Text>
                   </View>
                 ))}
               </View>

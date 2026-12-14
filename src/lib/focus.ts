@@ -17,3 +17,41 @@ export function formatClock(ms: number) {
   const p2 = (n: number) => String(n).padStart(2, '0');
   return h > 0 ? `${h}:${p2(m)}:${p2(s)}` : `${p2(m)}:${p2(s)}`;
 }
+
+/**
+ * Seçilen toplam süreyi adımlara, yapay zekanın verdiği tahminlerle orantılı dağıtır.
+ * Toplamı her zaman tam seçilen süreye eşittir.
+ *  - Süre adım sayısından fazlaysa tam dakika olarak (her adım en az 1 dk)
+ *  - Değilse 5 saniyelik dilimlerle (ör. 1 dk / 4 adım → 15 sn)
+ */
+export function planStepTimes(weights: number[], totalMinutes: number): string[] {
+  const n = weights.length;
+  if (n === 0) return [];
+  const w = weights.map((x) => (x > 0 ? x : 1));
+  const sum = w.reduce((a, b) => a + b, 0);
+  const wholeMinutes = totalMinutes >= n;
+  const unit = wholeMinutes ? 60 : 5; // saniye
+  const units = Math.round((totalMinutes * 60) / unit);
+  const min = 1; // her adıma en az 1 dilim (1 dk ya da 5 sn)
+  const raw = w.map((x) => (x / sum) * units);
+  const alloc = raw.map((r) => Math.max(min, Math.floor(r)));
+  let diff = units - alloc.reduce((a, b) => a + b, 0);
+  // eksik kaldıysa: küsuratı en büyük olanlara ekle
+  const byRemainder = raw.map((r, i) => i).sort((i, j) => raw[j] - Math.floor(raw[j]) - (raw[i] - Math.floor(raw[i])));
+  for (let k = 0; diff > 0; k = (k + 1) % n, diff--) alloc[byRemainder[k]]++;
+  // fazla olduysa: en uzun adımlardan düş
+  while (diff < 0) {
+    const i = alloc.indexOf(Math.max(...alloc));
+    if (alloc[i] <= min) break;
+    alloc[i]--;
+    diff++;
+  }
+  return alloc.map((u) => formatStepTime(u * unit));
+}
+
+function formatStepTime(sec: number) {
+  if (sec < 60) return `${Math.max(sec, 5)} sn`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return s ? `${m} dk ${s} sn` : `${m} dk`;
+}
