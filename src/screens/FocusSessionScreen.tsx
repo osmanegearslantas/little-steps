@@ -11,7 +11,7 @@ import { useBottomInset } from '../lib/layout';
 import { CARROTS_PER_LEVEL, useStore } from '../store';
 import { colors, font, radius, shadow } from '../theme';
 
-type Phase = 'setup' | 'running' | 'paused' | 'harvest' | 'celebrate';
+type Phase = 'setup' | 'ready' | 'running' | 'paused' | 'harvest' | 'celebrate';
 
 const MINUTE_ITEMS = Array.from({ length: FOCUS_MAX_MIN }, (_, i) => `${i + 1} dk`);
 const HARVEST_MS = 2200; // havuca dönüşme animasyonu
@@ -19,6 +19,7 @@ const HARVEST_MS = 2200; // havuca dönüşme animasyonu
 /**
  * Odak Mod oturumu:
  *  setup → süre seç (önerilen süre + sürgülü seçici)
+ *  ready → zamanlayıcı hazır bekler, "Başlat"a basınca sayar
  *  running / paused → gerçek zamanlı sayaç, yuvarlak süre halkası, filiz sulayan Pofuduk
  *  harvest → filiz havuca dönüşür
  *  celebrate → "Görev tamamlandı + havuç kazandın" ekranı
@@ -55,11 +56,19 @@ export default function FocusSessionScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
-  const start = () => {
+  /** Süre seçildi: zamanlayıcı ekranına geç ama henüz sayma */
+  const confirmDuration = () => {
     const ms = minutes * 60000;
     setTotalMs(ms);
     setLeftMs(ms);
-    endAt.current = Date.now() + ms;
+    endAt.current = null;
+    setPhase('ready');
+  };
+
+  /** "Başlat": sayaç şimdi başlar */
+  const start = () => {
+    endAt.current = Date.now() + totalMs;
+    setLeftMs(totalMs);
     setPhase('running');
   };
 
@@ -106,7 +115,7 @@ export default function FocusSessionScreen() {
   const stepPlan: Record<string, string> = Object.fromEntries(openSteps.map((st, i) => [st.id, times[i]]));
   const elapsed = 1 - leftMs / totalMs;
   const growth = phase === 'harvest' ? 1 : elapsed;
-  const scenePhase: ScenePhase = phase === 'setup' ? 'idle' : phase;
+  const scenePhase: ScenePhase = phase === 'setup' || phase === 'ready' ? 'idle' : phase;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -115,7 +124,7 @@ export default function FocusSessionScreen() {
         <View style={styles.topBar}>
           <PressableScale
             onPress={() => {
-              if (phase === 'setup') exit();
+              if (phase === 'setup' || phase === 'ready') exit();
               else if (phase === 'running' || phase === 'paused') {
                 if (phase === 'running') pause();
                 setConfirmExit(true);
@@ -160,7 +169,7 @@ export default function FocusSessionScreen() {
               </PressableScale>
             )}
 
-            <Button title={`${minutes} dakika odaklan`} onPress={start} style={{ marginTop: 18, minHeight: 58 }} />
+            <Button title={`${minutes} dakikayı seç`} onPress={confirmDuration} style={{ marginTop: 18, minHeight: 58 }} />
           </>
         ) : (
           <>
@@ -177,14 +186,23 @@ export default function FocusSessionScreen() {
               {phase === 'harvest' ? 'Havuç hazır! 🥕' : formatClock(leftMs)}
             </Text>
             <Text style={[font.small, { textAlign: 'center' }]}>
-              {phase === 'paused'
+              {phase === 'ready'
+                ? 'Hazır olduğunda “Başlat”a bas, sayaç o zaman başlar.'
+                : phase === 'paused'
                 ? 'Mola verdin. Hazır olunca kaldığın yerden devam et.'
                 : phase === 'harvest'
                   ? 'Filizin büyüdü ve havuca dönüştü!'
                   : `${Math.round(totalMs / 60000)} dakikalık odak · Pofuduk filizini suluyor`}
             </Text>
 
-            {phase !== 'harvest' && !confirmExit && (
+            {phase === 'ready' && (
+              <View style={styles.actions}>
+                <Button title="Süre değiştir" variant="secondary" onPress={() => setPhase('setup')} style={{ flex: 1, minHeight: 56, paddingHorizontal: 10 }} />
+                <Button title="Başlat" icon={<PlayIcon />} onPress={start} style={{ flex: 1, minHeight: 56 }} />
+              </View>
+            )}
+
+            {phase !== 'harvest' && phase !== 'ready' && !confirmExit && (
               <View style={styles.actions}>
                 {phase === 'running' ? (
                   <Button title="Duraklat" variant="secondary" icon={<PauseIcon size={18} color={colors.ink} />} onPress={pause} style={{ flex: 1, minHeight: 56 }} />
