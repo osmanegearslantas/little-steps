@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '../lib/layout';
 import { formatReminder } from '../lib/reminders';
 import { ReminderChip, ReminderPicker } from '../components/ReminderPicker';
+import { PushNudge, PushSetupSheet, usePushStatus } from '../components/PushSetup';
 import { Bunny, BunnyMood } from '../components/Bunny';
 import { BellIcon, CarrotIcon, CheckIcon, Chip, ClockIcon, MicIcon, PressableScale, ProgressBar, TrashIcon, UserIcon } from '../components/ui';
 import { formatMinutes, friendlyDue, greeting, longToday } from '../lib/dates';
@@ -40,6 +41,13 @@ export default function HomeScreen() {
   }, [tasks]);
 
   const remaining = CARROTS_PER_LEVEL - carrotsInLevel;
+
+  // Web: hatırlatma var ama telefon bildirimi kapalıysa öneri kartı
+  const push = usePushStatus();
+  const [pushSheet, setPushSheet] = useState(false);
+  const [nudgeHidden, setNudgeHidden] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem(NUDGE_KEY) === '1');
+  const hasUpcoming = tasks.some((t) => !t.done && t.reminderAt && !t.reminderFired);
+  const showNudge = hasUpcoming && !nudgeHidden && (push.status === 'needs-install' || push.status === 'available');
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -84,6 +92,18 @@ export default function HomeScreen() {
         </LinearGradient>
 
         {/* Tasks */}
+        {showNudge && (
+          <View style={{ marginTop: -10, marginBottom: 22 }}>
+            <PushNudge
+              onOpen={() => setPushSheet(true)}
+              onDismiss={() => {
+                localStorage.setItem(NUDGE_KEY, '1');
+                setNudgeHidden(true);
+              }}
+            />
+          </View>
+        )}
+
         <View style={styles.sectionHead}>
           <Text style={font.h2}>Küçük adımların</Text>
           {open.length > 0 && <Chip label={`${open.length} görev`} bg={colors.carrotSoft} color={colors.carrotDeep} />}
@@ -120,6 +140,13 @@ export default function HomeScreen() {
       <RewardToast trigger={lastReward} />
 
       {/* Floating mic */}
+      <PushSetupSheet
+        visible={pushSheet}
+        onClose={() => {
+          setPushSheet(false);
+          push.refresh();
+        }}
+      />
       <View style={[styles.fabWrap, { paddingBottom: bottomInset + 18 }]} pointerEvents="box-none">
         <LinearGradient colors={['rgba(255,248,239,0)', colors.bg]} style={StyleSheet.absoluteFill} pointerEvents="none" />
         <MicFab
@@ -283,6 +310,8 @@ function RewardToast({ trigger }: { trigger: number }) {
     </Animated.View>
   );
 }
+
+const NUDGE_KEY = 'little-steps/push-nudge-hidden';
 
 const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },

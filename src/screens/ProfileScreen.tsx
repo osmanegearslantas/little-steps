@@ -4,7 +4,8 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '../lib/layout';
 import { Bunny } from '../components/Bunny';
-import { Button, CarrotIcon, CloseIcon, PressableScale } from '../components/ui';
+import { PushSetupSheet, pushStatusText, usePushStatus } from '../components/PushSetup';
+import { BellIcon, Button, CarrotIcon, CloseIcon, PressableScale } from '../components/ui';
 import { CARROTS_PER_LEVEL, useStore } from '../store';
 import { colors, font, radius, shadow } from '../theme';
 
@@ -15,6 +16,8 @@ export default function ProfileScreen() {
   const [draft, setDraft] = useState(name);
   const [saved, setSaved] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const push = usePushStatus();
+  const [pushSheet, setPushSheet] = useState(false);
 
   const changed = draft.trim() !== name.trim();
   const completed = tasks.filter((t) => t.done).length;
@@ -76,6 +79,24 @@ export default function ProfileScreen() {
           <Stat icon={<Text style={{ fontSize: 20 }}>🎯</Text>} value={String(CARROTS_PER_LEVEL - (carrots % CARROTS_PER_LEVEL))} label="Sonraki seviyeye" />
         </View>
 
+        {push.status !== 'unsupported' && (
+          <>
+            <Text style={[styles.label, { marginTop: 28 }]}>BİLDİRİMLER</Text>
+            <PressableScale onPress={() => setPushSheet(true)} style={styles.row}>
+              <BellIcon size={18} color={colors.carrotDeep} />
+              <Text style={[font.h3, { flex: 1 }]}>Telefon bildirimleri</Text>
+              <Text style={[font.small, push.status === 'enabled' && { color: colors.leaf }]}>{pushStatusText(push.status)} ›</Text>
+            </PressableScale>
+            <PushSetupSheet
+              visible={pushSheet}
+              onClose={() => {
+                setPushSheet(false);
+                push.refresh();
+              }}
+            />
+          </>
+        )}
+
         <Text style={[styles.label, { marginTop: 28 }]}>VERİLER</Text>
         {!confirmReset ? (
           <Button title="Her şeyi sıfırla" variant="secondary" onPress={() => setConfirmReset(true)} />
@@ -106,6 +127,7 @@ function Stat({ icon, value, label }: { icon: React.ReactNode; value: string; la
 }
 
 const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, ...shadow, shadowOpacity: 0.06 },
   scroll: { paddingHorizontal: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow, shadowOpacity: 0.06 },

@@ -9,6 +9,8 @@
 
 [functions]
   directory = "netlify/functions"
+  # web-push paketlenmeden, olduğu gibi kullanılsın
+  external_node_modules = ["web-push"]
 
 # Yapay zeka isteği → fonksiyon (SPA kuralından ÖNCE gelmeli)
 [[redirects]]
@@ -17,8 +19,27 @@
   status = 200
   force = true
 
+# Web bildirimi (abone ol / hatırlatmaları eşitle)
+[[redirects]]
+  from = "/api/push"
+  to = "/.netlify/functions/push"
+  status = 200
+  force = true
+
 # Uygulama içi sayfalar (/home, /voice …) → index.html
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Bildirim servis çalışanı her zaman en güncel haliyle yüklensin
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"

@@ -4,6 +4,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IS_NATIVE_PLATFORM, reminderBody, showWebNotification, syncReminders } from '../lib/notifications';
 import { formatReminder } from '../lib/reminders';
+import { pushStatus, syncPush } from '../lib/webPush';
 import { useStore } from '../store';
 import { colors, radius, shadow } from '../theme';
 import type { Task } from '../types';
@@ -22,7 +23,9 @@ export function ReminderCenter() {
 
   // Telefonda: görevler değişince sistem bildirimlerini yeniden planla
   useEffect(() => {
-    if (ready) void syncReminders(tasks);
+    if (!ready) return;
+    void syncReminders(tasks); // telefon uygulaması
+    void syncPush(tasks); // web: bildirimler açıksa sunucuyla eşitle
   }, [ready, tasks]);
 
   // Zamanı gelen hatırlatmaları yakala
@@ -36,7 +39,8 @@ export function ReminderCenter() {
       if (IS_NATIVE_PLATFORM) return; // telefon bildirimi zaten gösterdi
       const recent = due.filter((t) => now - new Date(t.reminderAt!).getTime() < MISSED_WINDOW);
       if (!recent.length) return;
-      recent.forEach(showWebNotification);
+      // Web bildirimi açıksa sunucu zaten gönderiyor; aynısını tarayıcıdan tekrar gösterme
+      if (pushStatus() !== 'enabled') recent.forEach(showWebNotification);
       setShown(recent[recent.length - 1]);
     };
     check();
