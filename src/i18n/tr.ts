@@ -226,6 +226,7 @@ export const tr = {
     resetSuggested: (n: number) => `Önerilen süreye dön (${n} dk)`,
     pickMinutes: (n: number) => `${n} dakikayı seç`,
     timeLeft: 'Kalan süre',
+    harvestReady: (food: string) => `${food} hazır! 🎉`,
     readyHint: 'Hazır olduğunda “Başlat”a bas, sayaç o zaman başlar.',
     pausedHint: 'Mola verdin. Hazır olunca kaldığın yerden devam et.',
     runningHint: (min: number, name: string, action: string) => `${min} dakikalık odak · ${name} ${action}`,
@@ -249,6 +250,9 @@ export const tr = {
   voice: {
     close: 'Kapat',
     thinkingTimer: 'Düşünüyorum',
+    typingMode: 'Yazma modu',
+    readyTimer: 'Hazır',
+    pausedTimer: 'Duraklatıldı',
     plan: 'Plan',
     planThinkingTitle: 'Bir saniye…',
     planTitle: 'İşte adım adım planın',

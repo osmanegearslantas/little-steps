@@ -42,6 +42,8 @@ export interface DraftTask {
   /** Hatırlatma zamanı (ISO). Gün/saat söylendiyse otomatik dolar, kullanıcı değiştirebilir. */
   reminderAt?: string | null;
   steps: { title: string; minutes: number }[];
+  /** Yazıldığı dil; "?" = bilinmiyor (yapay zekasız yedek düzenleyici kullanıcının kelimelerini kopyalar → sonra çevrilir) */
+  lang?: string;
 }
 
 /**

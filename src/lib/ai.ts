@@ -33,8 +33,16 @@ const NOTICES: OrganizeNotice[] = ['none', 'partial', 'profanity', 'offtopic'];
  * Yapay zeka cevabını son bir kez süzer: içinde küfür geçen görevi atar,
  * notice alanını tutarlı hale getirir.
  */
+/** Çince/Japonca/Rusça seçiliyken hiç o alfabeden harf içermeyen yazı büyük ihtimalle çevrilmemiştir */
+const SCRIPT: Record<string, RegExp> = { zh: /[\u4e00-\u9fff]/, ja: /[\u3040-\u30ff\u4e00-\u9fff]/, ru: /[\u0400-\u04ff]/ };
+function markUntranslated(tasks: DraftTask[]): DraftTask[] {
+  const re = SCRIPT[getLang()];
+  if (!re) return tasks;
+  return tasks.map((t) => (/[A-Za-z]{3,}/.test(t.title) && !re.test(t.title) ? { ...t, lang: '?' } : t));
+}
+
 function finalize(raw: unknown, transcript: string, source: 'ai' | 'local'): OrganizeResult {
-  const all = normalizeTasks(raw);
+  const all = markUntranslated(normalizeTasks(raw));
   const tasks = all.filter((t) => !hasProfanity(t.title) && !t.steps.some((s) => hasProfanity(s.title)));
   const said = (raw as { notice?: unknown })?.notice;
   let notice: OrganizeNotice = NOTICES.includes(said as OrganizeNotice) ? (said as OrganizeNotice) : 'none';
@@ -49,7 +57,10 @@ function organizeOffline(transcript: string, now: Date): OrganizeResult {
   const clauses = splitIntoClauses(transcript);
   const clean = (clauses.length ? clauses : [transcript]).filter((c) => !hasProfanity(c) && !looksLikeQuestion(c));
   const tasks = clean.length ? organizeLocally(clean.join('. '), now) : [];
-  return finalize({ tasks, notice: 'none' }, transcript, 'local');
+  const result = finalize({ tasks, notice: 'none' }, transcript, 'local');
+  // Yedek düzenleyici başlığa kullanıcının kelimelerini yazar; dili bilinmez → yapay zekaya ulaşınca çevrilsin
+  if (getLang() !== 'tr') result.tasks = result.tasks.map((t) => ({ ...t, lang: '?' }));
+  return result;
 }
 
 const minDelay = (ms: number) => new Promise((r) => setTimeout(r, ms));

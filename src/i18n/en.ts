@@ -148,6 +148,7 @@ export const en: Dict = {
     resetSuggested: (n) => `Back to suggested time (${n} min)`,
     pickMinutes: (n) => `Choose ${n} minutes`,
     timeLeft: 'Time left',
+    harvestReady: (food) => `${food} is ready! 🎉`,
     readyHint: 'Tap “Start” when you’re ready; the timer starts then.',
     pausedHint: 'You’re taking a break. Continue whenever you’re ready.',
     runningHint: (min, name, action) => `${min}-minute focus · ${name} ${action}`,
@@ -171,6 +172,9 @@ export const en: Dict = {
   voice: {
     close: 'Close',
     thinkingTimer: 'Thinking',
+    typingMode: 'Typing mode',
+    readyTimer: 'Ready',
+    pausedTimer: 'Paused',
     plan: 'Plan',
     planThinkingTitle: 'One second…',
     planTitle: 'Here’s your step-by-step plan',

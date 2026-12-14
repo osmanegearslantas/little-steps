@@ -50,6 +50,21 @@ const Ctx = createContext<Store | null>(null);
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
+/**
+ * Kayıtlı görevin dilini düzeltir:
+ *  - dil seçeneğinden önceki görevler Türkçeydi
+ *  - yapay zekasız yedek düzenleyicinin yaptığı görevler (adımları yedek adımlarla birebir aynı)
+ *    başlıkta kullanıcının kendi kelimelerini taşır → dili bilinmiyor, çevrilsin
+ */
+function repairLang(t: Task): Task {
+  if (!t.lang) return { ...t, lang: 'tr' };
+  if (t.lang !== 'tr' && isLang(t.lang)) {
+    const fallback = dictFor(t.lang).plan.offlineSteps.map(([s]) => s);
+    if (t.steps.length === fallback.length && t.steps.every((s, i) => s.title === fallback[i])) return { ...t, lang: '?' };
+  }
+  return t;
+}
+
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [data, setData] = useState<Persisted>({ name: '', onboarded: false, carrots: 0, tasks: [] });
@@ -73,7 +88,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (raw) {
           const parsed = JSON.parse(raw) as Persisted;
           // Dil seçeneğinden önceki görevler Türkçe yazılmıştı
-          parsed.tasks = (parsed.tasks ?? []).map((t) => (t.lang ? t : { ...t, lang: 'tr' }));
+          parsed.tasks = (parsed.tasks ?? []).map(repairLang);
           setData(parsed);
         }
       })
@@ -98,7 +113,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const c = t.texts?.[l];
       return c && c.steps.length === t.steps.length ? c : null;
     };
-    const keep = (t: Task): Task['texts'] => (t.lang ? { ...t.texts, [t.lang]: { title: t.title, steps: t.steps.map((s) => s.title) } } : t.texts);
+    const keep = (t: Task): Task['texts'] => (t.lang && t.lang !== '?' ? { ...t.texts, [t.lang]: { title: t.title, steps: t.steps.map((s) => s.title) } } : t.texts);
     const apply = (t: Task, c: { title: string; steps: string[] }, texts: Task['texts']): Task => ({
       ...t,
       title: c.title,
@@ -139,9 +154,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Dil değişince ve uygulama açılınca: başka dilde kalan görev varsa çevir
+  // (yeni eklenen ama dili bilinmeyen görevler de: pending true olunca)
+  const pending = data.tasks.some((t) => t.lang !== lang);
   useEffect(() => {
-    if (ready) translateTo(lang);
-  }, [ready, lang, translateTo]);
+    if (ready && pending) translateTo(lang);
+  }, [ready, lang, pending, translateTo]);
   const retryTranslate = useCallback(() => translateTo(lang), [translateTo, lang]);
 
   const setLang = useCallback((l: Lang) => {
@@ -180,7 +197,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       steps: d.steps.map((s) => ({ id: uid(), title: s.title, minutes: s.minutes, done: false })),
       done: false,
       createdAt: now + i,
-      lang: getLangNow(),
+      lang: d.lang ?? getLangNow(),
     }));
     setData((d) => ({ ...d, tasks: [...tasks, ...d.tasks] }));
   }, []);

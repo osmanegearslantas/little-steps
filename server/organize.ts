@@ -18,7 +18,7 @@ Görevin:
 5. Öncelik: kullanıcı acil/önemli dediyse veya bugün/yarın yapılacaksa "high"; "bir ara", "vakit olursa" dediyse "low"; diğerleri "medium".
 6. Kullanıcı bir gün söylediyse (yarın, cuma, hafta sonu, 20 Aralık…) bunu verilen bugünkü tarihe göre YYYY-MM-DD biçimine çevir; söylemediyse null.
 7. Kullanıcı bir saat söylediyse ("saat 3'te", "akşam") HH:mm olarak reminderTime'a yaz (akşam ≈ 19:00, sabah ≈ 09:00, öğlen ≈ 12:30); söylemediyse null.
-8. Başlıkları ve adımları kullanıcı mesajında belirtilen UYGULAMA DİLİNDE yaz (belirtilmediyse kullanıcının konuştuğu dilde). Dil sıcak, yargısız ve cesaretlendirici olsun ama adımlarda gereksiz söz olmasın.
+8. Başlıkları ve adımları kullanıcı mesajında belirtilen UYGULAMA DİLİNDE yaz. Kullanıcı başka bir dilde konuşsa veya tek kelime yazsa bile kelimelerini olduğu gibi kopyalama, uygulama diline ÇEVİR (ör. uygulama dili German iken "study math" → "Mathe lernen"; Turkish iken "call mom" → "Annemi ara"). Dil sıcak, yargısız ve cesaretlendirici olsun ama adımlarda gereksiz söz olmasın.
 9. SADECE yapılacak işleri görev yap. Şunlardan ASLA görev çıkarma: küfür, argo, hakaret, cinsel içerik, şaka, soru ("Türkiye'nin başkenti ne?"), sohbet, şarkı/şiir isteği, anlamsız sözler ve yapılacak bir işle ilgisi olmayan her şey.
 10. Başlıklara ve adımlara hiçbir zaman küfür, argo veya kaba söz yazma. Gerçek bir iş kaba sözlerle söylendiyse ("şu lanet ödevi bitirmem lazım") işi temiz ve nazik bir dille yaz ("Ödevi bitir").
 11. "notice" alanını şöyle doldur:
@@ -90,7 +90,7 @@ export async function organize(client: Anthropic, body: OrganizeBody) {
     messages: [
       {
         role: 'user',
-        content: `App language: ${language}. Write every task title and step in ${language}.\n\nBugünün tarihi: ${body.localDate ?? new Date().toDateString()} (ISO: ${body.now ?? new Date().toISOString()}, saat dilimi: ${body.timezone ?? 'Europe/Istanbul'}).\n\nKullanıcının söyledikleri:\n"""\n${text.slice(0, 8000)}\n"""`,
+        content: `App language: ${language}. Write EVERY task title and EVERY step in ${language}, translating the user's words if they spoke another language (never copy them unchanged).\n\nBugünün tarihi: ${body.localDate ?? new Date().toDateString()} (ISO: ${body.now ?? new Date().toISOString()}, saat dilimi: ${body.timezone ?? 'Europe/Istanbul'}).\n\nKullanıcının söyledikleri:\n"""\n${text.slice(0, 8000)}\n"""`,
       },
     ],
   });

@@ -197,7 +197,7 @@ export default function FocusSessionScreen() {
             </View>
 
             <Text style={[styles.clock, phase === 'harvest' && { fontSize: 32 }]} accessibilityLabel={t.focus.timeLeft}>
-              {phase === 'harvest' ? `${buddy.foodName} hazır! 🎉` : formatClock(leftMs)}
+              {phase === 'harvest' ? t.focus.harvestReady(buddy.foodName) : formatClock(leftMs)}
             </Text>
             <Text style={[font.small, { textAlign: 'center' }]}>
               {phase === 'ready'

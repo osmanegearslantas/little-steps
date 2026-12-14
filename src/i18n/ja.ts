@@ -145,6 +145,7 @@ export const ja: Dict = {
     resetSuggested: (n) => `おすすめの時間に戻す（${n}分）`,
     pickMinutes: (n) => `${n}分を選ぶ`,
     timeLeft: '残り時間',
+    harvestReady: (food) => `${food}ができた！🎉`,
     readyHint: '準備ができたら「スタート」を押してね。そこからタイマーが動きます。',
     pausedHint: '休憩中。準備ができたら続きから再開しよう。',
     runningHint: (min, name, action) => `${min}分の集中 · ${name}${action}`,
@@ -168,6 +169,9 @@ export const ja: Dict = {
   voice: {
     close: '閉じる',
     thinkingTimer: '考え中',
+    typingMode: '入力モード',
+    readyTimer: '準備OK',
+    pausedTimer: '一時停止中',
     plan: 'プラン',
     planThinkingTitle: 'ちょっと待ってね…',
     planTitle: 'ステップごとのプランができたよ',

@@ -3,10 +3,12 @@
  * prototipte (claude.ai) doğrudan Claude'a gönderilir.
  */
 export function buildOrganizePrompt(text: string, now: Date, language = 'Turkish', loc = 'tr-TR') {
+  // Dil talimatı en başta da var: model kullanıcının kelimelerini kopyalamasın
   const localDate = now.toLocaleDateString(loc, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   const p = (n: number) => String(n).padStart(2, '0');
   const iso = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
-  return `Sen "Little Steps ADHD" uygulamasının görev düzenleyicisisin. Kullanıcıların çoğu DEHB (ADHD) yaşıyor.
+  return `[Output language: ${language}]
+Sen "Little Steps ADHD" uygulamasının görev düzenleyicisisin. Kullanıcıların çoğu DEHB (ADHD) yaşıyor.
 Kullanıcı aklındakileri sesli olarak, dağınık bir şekilde söyledi; metin konuşmadan yazıya çevrildi ve yazım hataları içerebilir.
 
 Kurallar:
@@ -17,7 +19,7 @@ Kurallar:
 5. priority: acil/önemli dendiyse veya bugün/yarın ise "high"; "bir ara", "vakit olursa" dendiyse "low"; diğerleri "medium".
 6. Gün söylendiyse (yarın, cuma, hafta sonu, 20 Aralık…) bugünün tarihine göre YYYY-MM-DD olarak dueDate'e yaz; söylenmediyse null.
 7. Saat söylendiyse HH:mm olarak reminderTime'a yaz (akşam ≈ 19:00, sabah ≈ 09:00, öğlen ≈ 12:30); söylenmediyse null.
-8. Başlıkları ve adımları UYGULAMA DİLİNDE yaz: ${language}. Kullanıcı başka dilde konuşsa bile ${language} yaz. Sıcak ve yargısız ol ama adımlarda gereksiz söz olmasın.
+8. Başlıkları ve adımları UYGULAMA DİLİNDE yaz: ${language}. Kullanıcı başka dilde konuşsa veya tek kelime yazsa bile kelimelerini olduğu gibi kopyalama, ${language} diline ÇEVİR (ör. uygulama dili German iken "study math" → "Mathe lernen"; Turkish iken "call mom" → "Annemi ara"). Sıcak ve yargısız ol ama adımlarda gereksiz söz olmasın.
 9. SADECE yapılacak işleri görev yap. Şunlardan ASLA görev çıkarma: küfür, argo, hakaret, cinsel içerik, şaka, soru ("Türkiye'nin başkenti ne?"), sohbet, şarkı/şiir isteği, anlamsız sözler ve yapılacak bir işle ilgisi olmayan her şey.
 10. Başlıklara ve adımlara hiçbir zaman küfür, argo veya kaba söz yazma. Gerçek bir iş kaba sözlerle söylendiyse ("şu lanet ödevi bitirmem lazım") işi temiz ve nazik bir dille yaz ("Ödevi bitir").
 11. "notice" alanını şöyle doldur:
@@ -26,7 +28,7 @@ Kurallar:
    - "profanity": hiç görev yok ve metin küfür/argo/hakaret içeriyor. tasks boş dizi olsun.
    - "offtopic": hiç görev yok ve metin yapılacak işlerle ilgili değil. tasks boş dizi olsun.
 
-App language: ${language}. Write every task title and step in ${language}.
+IMPORTANT — App language: ${language}. Write EVERY task title and EVERY step in ${language}, translating the user's words if they spoke another language (never copy them unchanged).
 Bugün: ${localDate} (${iso}).
 
 Kullanıcının söyledikleri:

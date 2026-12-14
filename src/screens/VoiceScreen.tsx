@@ -183,7 +183,7 @@ export default function VoiceScreen() {
             </PressableScale>
             <View style={styles.timer}>
               <View style={[styles.recDot, { backgroundColor: listening ? '#FF6B7A' : 'rgba(255,255,255,0.35)' }]} />
-              <Text style={styles.timerText}>{listening ? `${mm}:${ss}` : typing ? 'Yazma modu' : waitingForTap || speech.status === 'loading' ? 'Hazır' : 'Duraklatıldı'}</Text>
+              <Text style={styles.timerText}>{listening ? `${mm}:${ss}` : typing ? t.voice.typingMode : waitingForTap || speech.status === 'loading' ? t.voice.readyTimer : t.voice.pausedTimer}</Text>
             </View>
             <View style={{ width: 44 }} />
           </View>

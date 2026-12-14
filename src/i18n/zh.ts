@@ -145,6 +145,7 @@ export const zh: Dict = {
     resetSuggested: (n) => `恢复建议时长（${n} 分钟）`,
     pickMinutes: (n) => `选择 ${n} 分钟`,
     timeLeft: '剩余时间',
+    harvestReady: (food) => `${food}好了！🎉`,
     readyHint: '准备好后点“开始”，计时才会开始。',
     pausedHint: '你在休息。准备好就从停下的地方继续。',
     runningHint: (min, name, action) => `${min} 分钟专注 · ${name}${action}`,
@@ -168,6 +169,9 @@ export const zh: Dict = {
   voice: {
     close: '关闭',
     thinkingTimer: '思考中',
+    typingMode: '打字模式',
+    readyTimer: '准备好了',
+    pausedTimer: '已暂停',
     plan: '计划',
     planThinkingTitle: '稍等一下…',
     planTitle: '这是你的分步计划',
