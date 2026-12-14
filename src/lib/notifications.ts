@@ -1,4 +1,4 @@
-import { dict } from '../i18n';
+import { dict, getLang } from '../i18n';
 /**
  * Hatırlatmaları bildirime çevirir.
  *
@@ -46,7 +46,8 @@ let lastSignature = '';
 export async function syncReminders(tasks: Task[]) {
   if (!IS_NATIVE) return;
   const list = upcoming(tasks);
-  const signature = list.map((t) => `${t.id}@${t.reminderAt}:${firstOpenStep(t)}`).join('|');
+  // Başlık ve dil de imzada: görev çevrilince bildirim yazısı da yenilensin
+  const signature = getLang() + '#' + list.map((t) => `${t.id}@${t.reminderAt}:${t.title}:${firstOpenStep(t)}`).join('|');
   if (signature === lastSignature) return;
   lastSignature = signature;
   try {

@@ -15,7 +15,7 @@ import { colors, font, radius, shadow } from '../theme';
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const { name, resetAll, lang, t } = useStore();
+  const { name, resetAll, lang, t, translating, retryTranslate } = useStore();
   const [langSheet, setLangSheet] = useState(false);
   const push = usePushStatus();
   const [pushSheet, setPushSheet] = useState(false);
@@ -47,6 +47,13 @@ export default function SettingsScreen() {
             {langInfo(lang).flag} {langInfo(lang).name} ›
           </Text>
         </PressableScale>
+        {translating === 'busy' ? (
+          <Text style={[font.small, { marginTop: 8, marginLeft: 4 }]}>⏳ {t.settings.translating}</Text>
+        ) : translating === 'failed' ? (
+          <Text style={[font.small, { marginTop: 8, marginLeft: 4, color: colors.danger }]} onPress={retryTranslate} accessibilityRole="button">
+            {t.settings.translateFailed} <Text style={{ fontWeight: '800', textDecorationLine: 'underline' }}>{t.settings.translateRetry}</Text>
+          </Text>
+        ) : null}
         <LanguageSheet visible={langSheet} onClose={() => setLangSheet(false)} />
 
         <Text style={styles.label}>{t.settings.notifications}</Text>

@@ -10,7 +10,7 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { MODEL, organize, type OrganizeBody } from './organize.ts';
+import { MODEL, organize, translate, type OrganizeBody, type TranslateBody } from './organize.ts';
 
 const PORT = Number(process.env.PORT ?? 8787);
 
@@ -44,7 +44,7 @@ createServer(async (req, res) => {
 
   try {
     const body = await readJson(req);
-    const result = await organize(client, body);
+    const result = (body as { mode?: string }).mode === 'translate' ? await translate(client, body as unknown as TranslateBody) : await organize(client, body);
     send(res, 200, result);
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError) return send(res, 429, { error: 'Çok fazla istek, biraz sonra tekrar dene.' });

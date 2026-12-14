@@ -99,6 +99,9 @@ export const tr = {
     language: 'DİL',
     languageRow: 'Uygulama dili',
     languageHint: 'Ekranlar, ses tanıma ve yapay zekanın yazdığı görevler bu dilde olur.',
+    translating: 'Görevlerin bu dile çevriliyor…',
+    translateFailed: 'Görevler çevrilemedi. İnternet bağlantını kontrol edip tekrar dene.',
+    translateRetry: 'Tekrar dene',
     notifications: 'BİLDİRİMLER',
     pushUnsupported: 'Bu tarayıcıda telefon bildirimleri desteklenmiyor. Hatırlatmalar uygulama açıkken ekranda görünür.',
     phoneNotifications: 'Telefon bildirimleri',
@@ -137,6 +140,7 @@ export const tr = {
   /** Maskot bilgileri (isimler her dilde aynı kalır) */
   mascotData: {
     rabbit: {
+      name: 'Pofuduk',
       animal: 'Tavşan',
       foodName: 'Havuç',
       food: 'havuç',
@@ -146,6 +150,7 @@ export const tr = {
       harvestText: 'Filiz büyüdü, havuç topraktan çıktı!',
     },
     squirrel: {
+      name: 'Fıstık',
       animal: 'Sincap',
       foodName: 'Palamut',
       food: 'palamut',
@@ -155,6 +160,7 @@ export const tr = {
       harvestText: 'Meşe ağacı büyüdü, palamutlar düştü!',
     },
     panda: {
+      name: 'Boncuk',
       animal: 'Panda',
       foodName: 'Bambu',
       food: 'bambu',
@@ -164,6 +170,7 @@ export const tr = {
       harvestText: 'Bambular boy attı!',
     },
     bear: {
+      name: 'Ballı',
       animal: 'Ayı',
       foodName: 'Bal',
       food: 'bal',
@@ -173,6 +180,7 @@ export const tr = {
       harvestText: 'Kavanoz balla doldu!',
     },
     hedgehog: {
+      name: 'Diken',
       animal: 'Kirpi',
       foodName: 'Elma',
       food: 'elma',
@@ -182,6 +190,7 @@ export const tr = {
       harvestText: 'Elmalar kıpkırmızı oldu!',
     },
     fox: {
+      name: 'Kızıl',
       animal: 'Tilki',
       foodName: 'Böğürtlen',
       food: 'böğürtlen',
@@ -191,6 +200,7 @@ export const tr = {
       harvestText: 'Böğürtlenler olgunlaştı!',
     },
     koala: {
+      name: 'Mışıl',
       animal: 'Koala',
       foodName: 'Okaliptüs',
       food: 'okaliptüs',
@@ -199,7 +209,7 @@ export const tr = {
       focusAction: 'rüzgârda okaliptüs yaprakları açtırıyor',
       harvestText: 'Okaliptüs yaprakları açtı!',
     },
-  } as Record<Species, { animal: string; foodName: string; food: string; one: string; about: string; focusAction: string; harvestText: string }>,
+  } as Record<Species, { name: string; animal: string; foodName: string; food: string; one: string; about: string; focusAction: string; harvestText: string }>,
   focus: {
     title: 'Odak Mod',
     intro: (name: string, action: string) => `Hangi göreve odaklanalım? Sen çalışırken ${name} ${action} 🌱`,

@@ -25,7 +25,7 @@ export interface MascotInfo {
   harvestText: string;
 }
 
-/** Her seviyede (20 yiyecekte bir) yeni bir arkadaş katılır. Yazılar seçili dilden gelir (i18n mascotData). */
+/** İsimler (name) burada sadece yedek; ekranda seçili dilin ismi görünür. Her seviyede (20 yiyecekte bir) yeni bir arkadaş katılır. Yazılar seçili dilden gelir (i18n mascotData). */
 const BASE: Pick<MascotInfo, 'species' | 'name' | 'food' | 'level' | 'tint'>[] = [
   { species: 'rabbit', name: 'Pofuduk', food: 'carrot', level: 1, tint: '#FFE6D3' },
   { species: 'squirrel', name: 'Fıstık', food: 'acorn', level: 2, tint: '#FCE3C8' },
@@ -38,7 +38,7 @@ const BASE: Pick<MascotInfo, 'species' | 'name' | 'food' | 'level' | 'tint'>[] =
 
 const localize = (b: (typeof BASE)[number]): MascotInfo => {
   const d = dict().mascotData[b.species];
-  return { ...b, animal: d.animal, foodName: d.foodName, foodLower: d.food, foodOne: d.one, about: d.about, focusAction: d.focusAction, harvestText: d.harvestText };
+  return { ...b, name: d.name, animal: d.animal, foodName: d.foodName, foodLower: d.food, foodOne: d.one, about: d.about, focusAction: d.focusAction, harvestText: d.harvestText };
 };
 
 /** Tüm arkadaşlar, seçili dilde */

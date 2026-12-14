@@ -26,6 +26,10 @@ export interface Task {
   createdAt: number;
   /** Tamamlandığı an (ms) */
   completedAt?: number;
+  /** Metinlerin yazıldığı dil (ör. "tr"). Uygulama dili değişince görev o dile çevrilir. */
+  lang?: string;
+  /** Daha önce çevrilmiş halleri: dil → başlık ve adımlar (aynı dile dönünce yeniden çevirmeye gerek kalmaz) */
+  texts?: Record<string, { title: string; steps: string[] }>;
 }
 
 /** Shape returned by the AI organizer (server or local fallback). */
