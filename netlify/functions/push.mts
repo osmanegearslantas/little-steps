@@ -11,7 +11,7 @@ const json = (status: number, data: unknown) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export default async (req: Request) => {
-  const store = getStore('little-steps-push') as unknown as KV;
+  const store = getStore({ name: 'little-steps-push', consistency: 'strong' }) as unknown as KV;
   const action = new URL(req.url).searchParams.get('a');
   try {
     if (req.method === 'GET' && action === 'key') {
