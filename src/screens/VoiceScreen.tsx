@@ -10,6 +10,7 @@ import { Button, CheckIcon, CloseIcon, KeyboardIcon, MicIcon, PauseIcon, PencilI
 import { organizeTasks, rememberPlan } from '../lib/ai';
 import { maskProfanity } from '../lib/contentFilter';
 import { useSpeech } from '../lib/useSpeech';
+import { openSavedScreen } from './SavedScreen';
 import { useStore } from '../store';
 import { colors, font, radius } from '../theme';
 import type { OrganizeResult } from '../types';
@@ -97,7 +98,7 @@ export default function VoiceScreen() {
   const savePlan = () => {
     if (!plan?.tasks.length) return;
     addTasks(plan.tasks);
-    router.dismissTo('/home');
+    openSavedScreen(plan.tasks);
   };
 
   if (phase !== 'input') {

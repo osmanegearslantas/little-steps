@@ -1,3 +1,4 @@
+import { openSavedScreen } from './SavedScreen';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -70,8 +71,7 @@ export default function ReviewScreen() {
     const clean = tasks
       .map((t) => ({ ...t, title: t.title.trim(), steps: t.steps.filter((s) => s.title.trim()) }))
       .filter((t) => t.title);
-    addTasks(
-      clean.map((t) => ({
+    const drafts = clean.map((t) => ({
         title: t.title,
         emoji: t.emoji,
         priority: t.priority,
@@ -79,9 +79,9 @@ export default function ReviewScreen() {
         reminderTime: t.reminderTime,
         reminderAt: t.reminderAt ?? null,
         steps: t.steps.length ? t.steps.map((s) => ({ title: s.title.trim(), minutes: s.minutes })) : [{ title: t.title, minutes: 10 }],
-      })),
-    );
-    router.dismissTo('/home');
+      }));
+    addTasks(drafts);
+    openSavedScreen(drafts);
   };
 
   const totalSteps = tasks.reduce((a, t) => a + t.steps.length, 0);
