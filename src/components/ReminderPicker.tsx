@@ -1,17 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useBottomInset } from '../lib/layout';
 import { askWebNotificationPermission } from '../lib/notifications';
-import { combine, formatReminder, hhmm, nextDays, quickPresets, roundUp } from '../lib/reminders';
-import { toISODate } from '../lib/dates';
+import { combine, dayWheel, formatReminder, quickPresets, roundUp } from '../lib/reminders';
 import { colors, font, radius } from '../theme';
 import { BellIcon, Button, PressableScale } from './ui';
+import { Wheel } from './Wheel';
 
-const TIMES = ['08:00', '09:00', '12:30', '15:00', '18:00', '19:00', '21:00'];
+const p2 = (n: number) => String(n).padStart(2, '0');
+const HOURS = Array.from({ length: 24 }, (_, i) => p2(i));
+const MINUTES = Array.from({ length: 60 }, (_, i) => p2(i));
+const DAY_COUNT = 730; // 2 yıl ileriye kadar
 
 /**
  * Alttan açılan hızlı hatırlatma seçici.
- * Hazır seçenekler (1 saat sonra, bu akşam…), gün ve saat seçimi, ±15 dk ince ayar.
+ * Hazır seçenekler (1 saat sonra, bu akşam…) + sürgülü gün / saat / dakika çarkları.
  */
 export function ReminderPicker({
   visible,
@@ -27,31 +30,33 @@ export function ReminderPicker({
   onSave: (at: string | null) => void;
 }) {
   const bottom = useBottomInset();
+  const days = useMemo(() => dayWheel(DAY_COUNT), [visible]);
+  const presets = useMemo(() => quickPresets(), [visible]);
+
   const initial = () => {
-    const base = value ? new Date(value) : roundUp(new Date(Date.now() + 60 * 60000));
-    return { day: toISODate(base), time: hhmm(base) };
+    const base = value ? new Date(value) : roundUp(new Date(Date.now() + 60 * 60000), 5);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const day = new Date(base);
+    day.setHours(0, 0, 0, 0);
+    const diff = Math.round((day.getTime() - today.getTime()) / 86400000);
+    return { day: Math.max(0, Math.min(DAY_COUNT - 1, diff)), hour: base.getHours(), minute: base.getMinutes() };
   };
-  const [day, setDay] = useState(initial().day);
-  const [time, setTime] = useState(initial().time);
+  const [day, setDay] = useState(() => initial().day);
+  const [hour, setHour] = useState(() => initial().hour);
+  const [minute, setMinute] = useState(() => initial().minute);
 
   useEffect(() => {
     if (!visible) return;
     const i = initial();
     setDay(i.day);
-    setTime(i.time);
+    setHour(i.hour);
+    setMinute(i.minute);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, value]);
 
-  const days = useMemo(() => nextDays(7), [visible]);
-  const presets = useMemo(() => quickPresets(), [visible]);
-  const at = combine(day, time);
+  const at = combine(days[day].iso, `${p2(hour)}:${p2(minute)}`);
   const past = at.getTime() <= Date.now();
-
-  const nudge = (min: number) => {
-    const d = new Date(at.getTime() + min * 60000);
-    setDay(toISODate(d));
-    setTime(hhmm(d));
-  };
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -66,63 +71,34 @@ export function ReminderPicker({
           {taskTitle}
         </Text>
 
-        <ScrollView style={{ maxHeight: 460 }} showsVerticalScrollIndicator={false}>
-          <Text style={styles.label}>Hızlı seç</Text>
-          <View style={styles.wrap}>
-            {presets.map((p) => (
-              <PressableScale
-                key={p.label}
-                onPress={() => {
-                  askWebNotificationPermission();
-                  onSave(p.at.toISOString());
-                  onClose();
-                }}
-                style={styles.preset}
-              >
-                <Text style={styles.presetText}>{p.label}</Text>
-                <Text style={styles.presetSub}>{formatReminder(p.at.toISOString())}</Text>
-              </PressableScale>
-            ))}
-          </View>
-
-          <Text style={styles.label}>Gün</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            {days.map((d) => {
-              const on = d.iso === day;
-              return (
-                <PressableScale key={d.iso} onPress={() => setDay(d.iso)} style={[styles.dayChip, on && styles.on]}>
-                  <Text style={[styles.dayText, on && styles.onText]}>{d.label}</Text>
-                  <Text style={[styles.daySub, on && styles.onText]}>{d.sub}</Text>
-                </PressableScale>
-              );
-            })}
-          </ScrollView>
-
-          <Text style={styles.label}>Saat</Text>
-          <View style={styles.wrap}>
-            {TIMES.map((t) => {
-              const on = t === time;
-              return (
-                <PressableScale key={t} onPress={() => setTime(t)} style={[styles.timeChip, on && styles.on]}>
-                  <Text style={[styles.timeText, on && styles.onText]}>{t}</Text>
-                </PressableScale>
-              );
-            })}
-          </View>
-
-          <View style={styles.fine}>
-            <PressableScale onPress={() => nudge(-15)} style={styles.nudge} accessibilityLabel="15 dakika önce">
-              <Text style={styles.nudgeText}>−15 dk</Text>
+        <Text style={styles.label}>Hızlı seç</Text>
+        <View style={styles.wrap}>
+          {presets.map((p) => (
+            <PressableScale
+              key={p.label}
+              onPress={() => {
+                askWebNotificationPermission();
+                onSave(p.at.toISOString());
+                onClose();
+              }}
+              style={styles.preset}
+            >
+              <Text style={styles.presetText}>{p.label}</Text>
+              <Text style={styles.presetSub}>{formatReminder(p.at.toISOString())}</Text>
             </PressableScale>
-            <View style={{ alignItems: 'center', flex: 1 }}>
-              <Text style={styles.big}>{time}</Text>
-              <Text style={[font.small, past && { color: colors.danger }]}>{past ? 'Bu saat geçti' : formatReminder(at.toISOString())}</Text>
-            </View>
-            <PressableScale onPress={() => nudge(15)} style={styles.nudge} accessibilityLabel="15 dakika sonra">
-              <Text style={styles.nudgeText}>+15 dk</Text>
-            </PressableScale>
-          </View>
-        </ScrollView>
+          ))}
+        </View>
+
+        <Text style={styles.label}>Ya da kaydırarak seç</Text>
+        <View style={styles.wheels}>
+          <Wheel label="Gün" items={days.map((d) => d.label)} index={day} onChange={setDay} flex={2.4} compact />
+          <Wheel label="Saat" items={HOURS} index={hour} onChange={setHour} />
+          <Text style={styles.colon}>:</Text>
+          <Wheel label="Dakika" items={MINUTES} index={minute} onChange={setMinute} />
+        </View>
+        <Text style={[styles.summary, past && { color: colors.danger }]}>
+          {past ? 'Bu saat geçti, ileri bir zaman seç' : `🔔 ${formatReminder(at.toISOString())}`}
+        </Text>
 
         <View style={styles.actions}>
           {value ? (
@@ -165,17 +141,9 @@ const styles = StyleSheet.create({
   preset: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 2, borderColor: colors.line },
   presetText: { fontSize: 15, fontWeight: '800', color: colors.ink },
   presetSub: { fontSize: 12, fontWeight: '600', color: colors.inkSoft, marginTop: 2 },
-  dayChip: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 8, alignItems: 'center', borderWidth: 2, borderColor: colors.line, minWidth: 74 },
-  dayText: { fontSize: 14, fontWeight: '800', color: colors.ink },
-  daySub: { fontSize: 11, fontWeight: '600', color: colors.inkSoft, marginTop: 1 },
-  timeChip: { backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 9, borderWidth: 2, borderColor: colors.line },
-  timeText: { fontSize: 15, fontWeight: '700', color: colors.ink, fontVariant: ['tabular-nums'] },
-  on: { backgroundColor: colors.carrot, borderColor: colors.carrot },
-  onText: { color: '#fff' },
-  fine: { flexDirection: 'row', alignItems: 'center', marginTop: 16, backgroundColor: colors.card, borderRadius: radius.lg, padding: 12 },
-  nudge: { backgroundColor: colors.bgDeep, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 10 },
-  nudgeText: { fontSize: 14, fontWeight: '800', color: colors.inkSoft },
-  big: { fontSize: 30, fontWeight: '800', color: colors.ink, fontVariant: ['tabular-nums'] },
+  wheels: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 8, paddingVertical: 6 },
+  colon: { fontSize: 20, fontWeight: '800', color: colors.carrotDeep, marginHorizontal: -2 },
+  summary: { textAlign: 'center', fontSize: 15, fontWeight: '800', color: colors.carrotDeep, marginTop: 10 },
   actions: { flexDirection: 'row', gap: 12, marginTop: 16 },
 });
 

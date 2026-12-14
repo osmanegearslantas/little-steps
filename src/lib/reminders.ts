@@ -1,6 +1,7 @@
 import { fromISODate, toISODate } from './dates';
 
 const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const SHORT_DAYS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
 /** Sadece gün söylendiyse hatırlatma saati */
@@ -59,7 +60,13 @@ export function formatReminder(iso: string, now = new Date()) {
   day.setHours(0, 0, 0, 0);
   const diff = Math.round((day.getTime() - today.getTime()) / 86400000);
   const label =
-    diff === 0 ? 'Bugün' : diff === 1 ? 'Yarın' : diff > 1 && diff < 7 ? DAYS[d.getDay()] : `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    diff === 0
+      ? 'Bugün'
+      : diff === 1
+        ? 'Yarın'
+        : diff > 1 && diff < 7
+          ? DAYS[d.getDay()]
+          : `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : ''}`;
   return `${label} ${hhmm(d)}`;
 }
 
@@ -70,6 +77,19 @@ export function nextDays(count = 7, now = new Date()) {
     d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() + i);
     return { iso: toISODate(d), label: i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : DAYS[d.getDay()], sub: `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}` };
+  });
+}
+
+/** Sürgülü gün çarkı için: bugünden itibaren uzun bir gün listesi */
+export function dayWheel(count = 730, now = new Date()) {
+  const year = now.getFullYear();
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(now);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + i);
+    const date = `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}${d.getFullYear() !== year ? ' ' + d.getFullYear() : ''}`;
+    const label = i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : `${SHORT_DAYS[d.getDay()]} ${date}`;
+    return { iso: toISODate(d), label };
   });
 }
 
