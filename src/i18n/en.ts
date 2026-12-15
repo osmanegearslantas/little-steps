@@ -304,7 +304,7 @@ export const en: Dict = {
     save: "Save and test",
     checking: "Testing…",
     invalid: "This key didn’t work. Make sure you copied all of it correctly.",
-    network: "Couldn’t reach Claude. Check your internet connection.",
+    network: "Couldn’t reach the AI. Check your internet connection.",
     saved: "AI is on! ✨",
     hint: "To turn on AI: Settings → AI key.",
     remove: "Remove key",

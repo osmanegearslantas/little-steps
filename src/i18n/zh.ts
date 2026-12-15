@@ -301,7 +301,7 @@ export const zh: Dict = {
     save: "保存并测试",
     checking: "测试中…",
     invalid: "此密钥无效。请确认完整复制。",
-    network: "无法连接到 Claude。请检查网络。",
+    network: "无法连接到人工智能。请检查网络。",
     saved: "人工智能已开启！✨",
     hint: "开启人工智能：设置 → 人工智能密钥。",
     remove: "删除密钥",

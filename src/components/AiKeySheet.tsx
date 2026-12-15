@@ -12,6 +12,7 @@ export function AiKeySheet({ visible, onClose }: { visible: boolean; onClose: ()
   const bottom = useBottomInset();
   const [value, setValue] = useState('');
   const [state, setState] = useState<'idle' | 'checking' | 'invalid' | 'network' | 'saved'>('idle');
+  const [detail, setDetail] = useState('');
   const has = !!getDirectKey();
   if (!visible) return null;
 
@@ -23,8 +24,9 @@ export function AiKeySheet({ visible, onClose }: { visible: boolean; onClose: ()
   const save = async () => {
     setState('checking');
     const r = await saveDirectKey(value);
-    setState(r === 'ok' ? 'saved' : r);
-    if (r === 'ok') {
+    setState(r.status === 'ok' ? 'saved' : r.status);
+    setDetail(r.status === 'ok' ? '' : r.detail ?? '');
+    if (r.status === 'ok') {
       setValue('');
       retryTranslate(); // daha önce çevrilemeyen görevler varsa şimdi çevrilsin
     }
@@ -69,7 +71,10 @@ export function AiKeySheet({ visible, onClose }: { visible: boolean; onClose: ()
               accessibilityLabel={t.aiKey.row}
             />
             {state === 'invalid' || state === 'network' ? (
-              <Text style={[font.small, { color: colors.danger, marginTop: 8 }]}>{t.aiKey[state]}</Text>
+              <>
+                <Text style={[font.small, { color: colors.danger, marginTop: 8 }]}>{t.aiKey[state]}</Text>
+                {detail ? <Text style={[font.small, { marginTop: 4, fontSize: 12 }]} selectable>({detail})</Text> : null}
+              </>
             ) : null}
             <View style={{ marginTop: 12 }}>
               {state === 'checking' ? (

@@ -301,7 +301,7 @@ export const ja: Dict = {
     save: "保存してテスト",
     checking: "テスト中…",
     invalid: "このキーは使えませんでした。全部正しくコピーしたか確認してね。",
-    network: "Claude に接続できません。インターネットを確認してね。",
+    network: "AIに接続できません。インターネットを確認してね。",
     saved: "AIがオンになりました！✨",
     hint: "AIをオンにするには：設定 → AIキー。",
     remove: "キーを削除",

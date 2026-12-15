@@ -304,7 +304,7 @@ export const pt: Dict = {
     save: "Salvar e testar",
     checking: "Testando…",
     invalid: "Esta chave não funcionou. Verifique se copiou tudo corretamente.",
-    network: "Não foi possível falar com o Claude. Verifique sua internet.",
+    network: "Não foi possível falar com a IA. Verifique sua internet.",
     saved: "IA ligada! ✨",
     hint: "Para ligar a IA: Ajustes → Chave de IA.",
     remove: "Apagar chave",

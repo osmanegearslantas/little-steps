@@ -304,7 +304,7 @@ export const de: Dict = {
     save: "Speichern und testen",
     checking: "Wird getestet…",
     invalid: "Dieser Schlüssel hat nicht funktioniert. Prüfe, ob du ihn vollständig kopiert hast.",
-    network: "Claude ist nicht erreichbar. Prüfe deine Internetverbindung.",
+    network: "Die KI ist nicht erreichbar. Prüfe deine Internetverbindung.",
     saved: "KI ist an! ✨",
     hint: "KI einschalten: Einstellungen → KI-Schlüssel.",
     remove: "Schlüssel löschen",

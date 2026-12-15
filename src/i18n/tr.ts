@@ -382,7 +382,7 @@ export const tr = {
     save: "Kaydet ve dene",
     checking: "Deneniyor…",
     invalid: "Bu anahtar çalışmadı. Doğru ve eksiksiz kopyaladığından emin ol.",
-    network: "Claude’a ulaşılamadı. İnternet bağlantını kontrol et.",
+    network: "Yapay zekaya ulaşılamadı. İnternet bağlantını kontrol et.",
     saved: "Yapay zeka açık! ✨",
     hint: "Yapay zekayı açmak için: Ayarlar → Yapay zeka anahtarı.",
     remove: "Anahtarı sil",

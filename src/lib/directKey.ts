@@ -39,7 +39,8 @@ export type Provider = 'claude' | 'gemini';
 export function providerOf(k: string): Provider | null {
   const key = k.trim();
   if (/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(key)) return 'claude';
-  if (/^AIza[A-Za-z0-9_-]{30,}$/.test(key)) return 'gemini';
+  // Google anahtarları genelde AIza… ile başlar ama biçim değişebilir: boşluksuz her uzun anahtar Gemini'de denenir
+  if (/^\S{20,}$/.test(key) && !key.startsWith('sk-')) return 'gemini';
   return null;
 }
 export const directProvider = (): Provider | null => {
@@ -53,56 +54,97 @@ export function directClient(key = getDirectKey()): Anthropic | null {
   return new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 1 });
 }
 
-/** Anahtarı dener; çalışıyorsa kaydeder. 'ok' | 'invalid' | 'network' */
-export async function saveDirectKey(raw: string): Promise<'ok' | 'invalid' | 'network'> {
-  const key = raw.trim();
+export interface SaveResult {
+  status: 'ok' | 'invalid' | 'network';
+  /** Sunucunun verdiği hata (kullanıcı ekran görüntüsü gönderirse sorunu anlamak için) */
+  detail?: string;
+}
+
+/** Anahtarı dener; çalışıyorsa kaydeder. */
+export async function saveDirectKey(raw: string): Promise<SaveResult> {
+  const key = raw.trim().replace(/^["'“”]+|["'“”]+$/g, '');
   const provider = providerOf(key);
-  if (!provider) return 'invalid';
+  if (!provider) return { status: 'invalid', detail: key.startsWith('sk-') ? 'sk-ant-… ?' : `${key.length}` };
   let model: string | null = null;
   if (provider === 'claude') {
     try {
       await directClient(key)!.models.list({ limit: 1 });
     } catch (e) {
-      if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return 'invalid';
-      return 'network';
+      const detail = e instanceof Error ? e.message.slice(0, 160) : String(e);
+      if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return { status: 'invalid', detail };
+      return { status: 'network', detail };
     }
   } else {
     const r = await pickGeminiModel(key);
-    if (r === 'invalid' || r === 'network') return r;
+    if (typeof r !== 'string') return r;
     model = r;
   }
   try {
     sessionStorage.setItem(KEY, key);
     if (model) sessionStorage.setItem(GEMINI_MODEL, model);
   } catch {
-    return 'network';
+    return { status: 'network', detail: 'sessionStorage' };
   }
-  return 'ok';
+  return { status: 'ok', detail: model ?? undefined };
 }
 
 /* ---------- Google Gemini (ücretsiz anahtar) ---------- */
 
-/** Anahtarın görebildiği modellerden hızlı "flash" modelini seçer (model adları zamanla değişir) */
-async function pickGeminiModel(key: string): Promise<string | 'invalid' | 'network'> {
-  let res: Response;
+type GeminiError = { error?: { code?: number; message?: string; status?: string } };
+const errText = (j: GeminiError | null, status: number) =>
+  `HTTP ${status}${j?.error?.status ? ' ' + j.error.status : ''}: ${(j?.error?.message ?? '').slice(0, 160)}`;
+const keyProblem = (status: number, j: GeminiError | null) =>
+  status === 401 || status === 403 || (status === 400 && /api.?key|API_KEY/i.test(`${j?.error?.message} ${j?.error?.status}`));
+
+/**
+ * Anahtarı dener ve çalışan bir "flash" modeli bulur (model adları zamanla değişir):
+ * listeden adayları sıralar, her birine minik bir soru sorar, ilk cevap vereni seçer.
+ */
+async function pickGeminiModel(key: string): Promise<string | SaveResult> {
+  const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': key };
+  let names: string[] = [];
   try {
-    res = await fetch(`${GEMINI}/models?pageSize=1000`, { headers: { 'x-goog-api-key': key } });
-  } catch {
-    return 'network';
+    const res = await fetch(`${GEMINI}/models?pageSize=1000`, { headers: { 'x-goog-api-key': key } });
+    const j = (await res.json().catch(() => null)) as (GeminiError & { models?: { name?: string; supportedGenerationMethods?: string[] }[] }) | null;
+    if (!res.ok) return { status: keyProblem(res.status, j) ? 'invalid' : 'network', detail: errText(j, res.status) };
+    names = (j?.models ?? [])
+      .filter((m) => !m.supportedGenerationMethods || m.supportedGenerationMethods.includes('generateContent'))
+      .map((m) => String(m.name ?? '').replace(/^models\//, ''));
+  } catch (e) {
+    return { status: 'network', detail: e instanceof Error ? e.message : String(e) };
   }
-  if (res.status === 400 || res.status === 401 || res.status === 403) return 'invalid';
-  if (!res.ok) return 'network';
-  const data = (await res.json().catch(() => null)) as { models?: { name?: string; supportedGenerationMethods?: string[] }[] } | null;
-  const names = (data?.models ?? [])
-    .filter((m) => m.supportedGenerationMethods?.includes('generateContent'))
-    .map((m) => String(m.name ?? '').replace(/^models\//, ''));
-  if (names.includes('gemini-flash-latest')) return 'gemini-flash-latest';
-  const flash = names
-    .filter((n) => /^gemini-[\d.]+-flash$/.test(n))
-    .sort((a, b) => parseFloat(b.slice(7)) - parseFloat(a.slice(7)));
-  if (flash[0]) return flash[0];
-  const any = names.find((n) => /^gemini-.*flash/.test(n) && !/(image|tts|audio|live|embedding)/.test(n));
-  return any ?? 'gemini-flash-latest';
+  const version = (n: string) => parseFloat(n.replace(/^gemini-/, '')) || 0;
+  const usable = (n: string) => /^gemini-/.test(n) && !/(image|tts|audio|live|embedding|vision|exp)/.test(n);
+  const candidates = [
+    ...names.filter((n) => n === 'gemini-flash-latest'),
+    ...names.filter((n) => usable(n) && /^gemini-[\d.]+-flash$/.test(n)).sort((a, b) => version(b) - version(a)),
+    ...names.filter((n) => usable(n) && /flash-lite/.test(n)).sort((a, b) => version(b) - version(a)),
+    ...names.filter((n) => usable(n) && /flash/.test(n)),
+    ...names.filter((n) => n === 'gemini-pro-latest'),
+    ...names.filter((n) => usable(n)),
+  ].filter((n, i, a) => a.indexOf(n) === i);
+  if (!candidates.length) candidates.push('gemini-flash-latest');
+
+  let last: SaveResult = { status: 'network', detail: 'model' };
+  for (const model of candidates.slice(0, 6)) {
+    try {
+      const res = await fetch(`${GEMINI}/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: 'Reply with exactly {"ok":true}' }] }],
+          generationConfig: { responseMimeType: 'application/json' },
+        }),
+      });
+      if (res.ok) return model;
+      const j = (await res.json().catch(() => null)) as GeminiError | null;
+      if (keyProblem(res.status, j)) return { status: 'invalid', detail: errText(j, res.status) };
+      last = { status: 'network', detail: `${model} → ${errText(j, res.status)}` };
+    } catch (e) {
+      last = { status: 'network', detail: e instanceof Error ? e.message : String(e) };
+    }
+  }
+  return last;
 }
 
 /** Gemini'ye sorar, JSON cevabı çözüp döner. Anahtar yoksa ya da Gemini değilse null. */

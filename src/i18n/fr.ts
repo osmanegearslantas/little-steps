@@ -304,7 +304,7 @@ export const fr: Dict = {
     save: "Enregistrer et tester",
     checking: "Test en cours…",
     invalid: "Cette clé n’a pas fonctionné. Vérifie que tu l’as copiée en entier.",
-    network: "Impossible de joindre Claude. Vérifie ta connexion internet.",
+    network: "Impossible de joindre l’IA. Vérifie ta connexion internet.",
     saved: "IA activée ! ✨",
     hint: "Pour activer l’IA : Réglages → Clé IA.",
     remove: "Supprimer la clé",
