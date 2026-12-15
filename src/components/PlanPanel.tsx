@@ -1,3 +1,4 @@
+import { directKeySupported, getDirectKey } from '../lib/directKey';
 import React, { useEffect, useRef, useState } from 'react';
 import { useT } from '../store';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
@@ -75,7 +76,10 @@ export function PlanList({ plan, onReminderChange }: { plan: OrganizeResult; onR
         <Text style={styles.localNote}>{L.plan.partial}</Text>
       )}
       {plan.source === 'local' && (
-        <Text style={styles.localNote}>{L.plan.offline}</Text>
+        <Text style={styles.localNote}>
+          {L.plan.offline}
+          {directKeySupported() && !getDirectKey() ? `\n✨ ${L.aiKey.hint}` : ''}
+        </Text>
       )}
       {plan.tasks.map((t, ti) => {
         const due = friendlyDue(t.dueDate);

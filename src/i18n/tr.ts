@@ -371,6 +371,22 @@ export const tr = {
     problem: (detail: string) => `Bir sorun oldu: ${detail}`,
     unknownError: 'bilinmeyen hata',
   },
+  aiKey: {
+    section: "YAPAY ZEKA",
+    row: "Claude API anahtarı",
+    on: "Açık",
+    off: "Kapalı",
+    intro: "Bu sürüm sunucusuz çalışır. Görevleri yapay zekayla bölmek ve çevirmek için kendi Claude API anahtarını gir.",
+    note: "Anahtar sadece bu sekmede durur, sekmeyi kapatınca silinir. Başkasının bilgisayarındaysan işin bitince “Anahtarı sil”e bas.",
+    placeholder: "sk-ant-…",
+    save: "Kaydet ve dene",
+    checking: "Deneniyor…",
+    invalid: "Bu anahtar çalışmadı. Doğru kopyaladığından emin ol.",
+    network: "Claude’a ulaşılamadı. İnternet bağlantını kontrol et.",
+    saved: "Yapay zeka açık! ✨",
+    hint: "Yapay zekayı açmak için: Ayarlar → Claude API anahtarı.",
+    remove: "Anahtarı sil",
+  },
 };
 
 export type Dict = typeof tr;

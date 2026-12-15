@@ -7,6 +7,8 @@ import { PushSetupSheet, usePushStatus } from '../components/PushSetup';
 import { BellIcon, Button, PressableScale, UserIcon } from '../components/ui';
 import { useBottomInset } from '../lib/layout';
 import { LanguageSheet } from '../components/LanguagePicker';
+import { AiKeySheet } from '../components/AiKeySheet';
+import { clearDirectKey, directKeySupported, getDirectKey } from '../lib/directKey';
 import { langInfo } from '../i18n';
 import { useStore } from '../store';
 import { colors, font, radius, shadow } from '../theme';
@@ -20,9 +22,12 @@ export default function SettingsScreen() {
   const push = usePushStatus();
   const [pushSheet, setPushSheet] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [keySheet, setKeySheet] = useState(false);
+  const showKey = directKeySupported();
 
   const reset = () => {
     resetAll();
+    clearDirectKey();
     router.dismissAll();
     router.replace('/welcome');
   };
@@ -55,6 +60,18 @@ export default function SettingsScreen() {
           </Text>
         ) : null}
         <LanguageSheet visible={langSheet} onClose={() => setLangSheet(false)} />
+
+        {showKey && (
+          <>
+            <Text style={styles.label}>{t.aiKey.section}</Text>
+            <PressableScale onPress={() => setKeySheet(true)} style={styles.row} accessibilityLabel={t.aiKey.row}>
+              <Text style={{ fontSize: 18 }}>✨</Text>
+              <Text style={[font.h3, { flex: 1 }]}>{t.aiKey.row}</Text>
+              <Text style={[font.small, getDirectKey() ? { color: colors.leaf } : null]}>{getDirectKey() ? t.aiKey.on : t.aiKey.off} ›</Text>
+            </PressableScale>
+            <AiKeySheet visible={keySheet} onClose={() => setKeySheet(false)} />
+          </>
+        )}
 
         <Text style={styles.label}>{t.settings.notifications}</Text>
         {push.status === 'unsupported' ? (

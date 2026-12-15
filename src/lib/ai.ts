@@ -6,6 +6,8 @@ import { organizeLocally, splitIntoClauses } from './localOrganizer';
 import { autoReminderAt } from './reminders';
 import { buildOrganizePrompt } from './prompt';
 import { getLang, langInfo, locale } from '../i18n';
+import { directClient } from './directKey';
+import { organize as organizeWithClaude, translate as translateWithClaude } from '../../server/organize';
 
 /**
  * Sunucu adresi .env dosyasından gelir:  EXPO_PUBLIC_API_URL=https://senin-sunucun.com
@@ -139,7 +141,24 @@ async function runOrganize(transcript: string): Promise<OrganizeResult> {
     }
   }
 
-  // 2) Telefon: kendi sunucumuz üzerinden Claude
+  // 2) Kurulumsuz sürüm: kullanıcının Ayarlar'dan girdiği kendi anahtarıyla doğrudan Claude
+  const direct = directClient();
+  if (direct) {
+    try {
+      const raw = await organizeWithClaude(direct as never, {
+        text: transcript,
+        now: now.toISOString(),
+        localDate: now.toLocaleDateString(locale(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+        language: langInfo().english,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      });
+      if (Array.isArray((raw as { tasks?: unknown })?.tasks)) return finalize(raw, transcript, 'ai');
+    } catch (e) {
+      console.warn('[organize] anahtarla Claude cevap vermedi, yerel düzenleyiciye geçiliyor', e);
+    }
+  }
+
+  // 3) Telefon: kendi sunucumuz üzerinden Claude
   const endpoint = organizeEndpoint();
   if (endpoint) {
     const body = JSON.stringify({
@@ -169,7 +188,7 @@ async function runOrganize(transcript: string): Promise<OrganizeResult> {
     }
   }
 
-  // 3) Yedek: kurallı yerel düzenleyici
+  // 4) Yedek: kurallı yerel düzenleyici
   const result = organizeOffline(transcript, now);
   await minDelay(Math.max(0, 1800 - (Date.now() - started)));
   return result;
@@ -203,7 +222,18 @@ export async function translateTexts(texts: string[], language: string): Promise
     }
   }
 
-  // 2) Kendi sunucumuz
+  // 2) Kurulumsuz sürüm: kullanıcının kendi anahtarı
+  const direct = directClient();
+  if (direct) {
+    try {
+      const res = ok(await translateWithClaude(direct as never, { mode: 'translate', texts, language }));
+      if (res) return res;
+    } catch (e) {
+      console.warn('[translate] anahtarla Claude cevap vermedi', e);
+    }
+  }
+
+  // 3) Kendi sunucumuz
   const endpoint = organizeEndpoint();
   if (endpoint) {
     try {
