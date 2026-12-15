@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Buddy } from '../components/Buddy';
+import { MoodCheck } from '../components/MoodLetter';
 import { FocusScene, type ScenePhase } from '../components/FocusScene';
 import { Button, CheckIcon, CloseIcon, PauseIcon, PressableScale, ProgressBar, ProgressRing } from '../components/ui';
 import { Wheel } from '../components/Wheel';
@@ -13,12 +14,13 @@ import { useBottomInset } from '../lib/layout';
 import { CARROTS_PER_LEVEL, useStore, useT } from '../store';
 import { colors, font, radius, shadow } from '../theme';
 
-type Phase = 'setup' | 'ready' | 'running' | 'paused' | 'harvest' | 'celebrate';
+type Phase = 'mood' | 'setup' | 'ready' | 'running' | 'paused' | 'harvest' | 'celebrate';
 
 const HARVEST_MS = 2200; // havuca dönüşme animasyonu
 
 /**
  * Odak Mod oturumu:
+ *  mood → "Şu an nasıl hissediyorsun?" ve duyguya özel motivasyon mektubu
  *  setup → süre seç (önerilen süre + sürgülü seçici)
  *  ready → zamanlayıcı hazır bekler, "Başlat"a basınca sayar
  *  running / paused → gerçek zamanlı sayaç, yuvarlak süre halkası, arkadaş kendi yiyeceğini büyütür
@@ -38,7 +40,7 @@ export default function FocusSessionScreen() {
 
   const suggested = task ? suggestedMinutes(task) : 25;
   const [minutes, setMinutes] = useState(suggested);
-  const [phase, setPhase] = useState<Phase>('setup');
+  const [phase, setPhase] = useState<Phase>('mood');
   const [totalMs, setTotalMs] = useState(suggested * 60000);
   const endAt = useRef<number | null>(null);
   const [leftMs, setLeftMs] = useState(suggested * 60000);
@@ -106,6 +108,10 @@ export default function FocusSessionScreen() {
         <Button title={t.common.goBack} onPress={() => router.back()} style={{ marginTop: 16, minWidth: 180 }} />
       </View>
     );
+  }
+
+  if (phase === 'mood') {
+    return <MoodCheck taskTitle={task.title} onDone={() => setPhase('setup')} onClose={exit} />;
   }
 
   if (phase === 'celebrate') {
