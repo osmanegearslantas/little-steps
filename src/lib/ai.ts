@@ -20,6 +20,8 @@ const API_URL = process.env.EXPO_PUBLIC_API_URL;
  */
 function organizeEndpoint(): string | null {
   if (API_URL) return `${API_URL.replace(/\/$/, '')}/organize`;
+  // Dosyadan açılan kurulumsuz sürümde sunucu yok: doğrudan yerel düzenleyici
+  if (Platform.OS === 'web' && typeof location !== 'undefined' && location.protocol === 'file:') return null;
   if (Platform.OS === 'web' && !isArtifact()) return '/api/organize';
   return null;
 }

@@ -6,6 +6,7 @@
   "exclude": [
     "server",
     "netlify",
+    "local",
     "dist",
     "dist-web",
     "dist-artifact",

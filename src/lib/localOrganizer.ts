@@ -148,6 +148,8 @@ export function splitIntoClauses(text: string): string[] {
     .replace(/\n+/g, '. ')
     // "...toplamalıyım ve sunumu hazırlamam gerek" → iki ayrı görev
     .replace(/(m[ae]l[ıi]y[ıi]m|[ae]ca[ğk][ıi]m|[ae]ce[ğk]im|lazım|gerek(iyor)?)\s+ve\s+/gi, '$1. ')
+    // Noktalama olmadan söylenenler: "...ödemem lazım cuma annemi arayacağım" → iki ayrı görev
+    .replace(/(m[ae]l[ıi]y[ıi]m|[ae]ca[ğk][ıi]m|[ae]ce[ğk]im|lazım|gerekiyor|gerek|istiyorum)\s+(?=\p{L})/giu, '$1. ')
     .split(/[.!?;]+|,\s*(?:ve\s+)?(?:sonra|bir de|ayrıca)\s+|\s+(?:ve sonra|ondan sonra|daha sonra|bir de|bide|ayrıca)\s+/i)
     .map((s) => s.trim())
     .filter((s) => s.split(/\s+/).length >= 2);
