@@ -386,6 +386,7 @@ export const tr = {
     saved: "Yapay zeka açık! ✨",
     hint: "Yapay zekayı açmak için: Ayarlar → Yapay zeka anahtarı.",
     remove: "Anahtarı sil",
+    fromFile: "Anahtar, uygulamanın yanındaki anahtar.js dosyasından geliyor. Kaldırmak için o dosyadaki anahtarı sil.",
   },
 };
 

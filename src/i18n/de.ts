@@ -308,5 +308,6 @@ export const de: Dict = {
     saved: "KI ist an! ✨",
     hint: "KI einschalten: Einstellungen → KI-Schlüssel.",
     remove: "Schlüssel löschen",
+    fromFile: "Der Schlüssel kommt aus der Datei anahtar.js neben der App. Zum Entfernen lösche ihn aus dieser Datei.",
   },
 };

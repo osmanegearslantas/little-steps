@@ -1,4 +1,5 @@
 // Kurulumsuz sürüm: tek bir HTML dosyası, çift tıklayınca (file://) açılır.
+// Yanındaki isteğe bağlı anahtar.js dosyası (window.LITTLE_STEPS_AI_KEY) yapay zeka anahtarını verir.
 // Kullanım: node scripts/build-artifact.mjs dist-web dist-artifact && node scripts/build-offline.mjs dist-artifact <çıktı.html>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +16,7 @@ js = js.split('window.location').join('window.__LSLOC');
 const start = html.indexOf('<script>');
 const end = html.indexOf('</script>', start) + '</script>'.length;
 if (start < 0) throw new Error('script bulunamadı');
-html = html.slice(0, start) + `<script>${shim}</script>\n<script>${js.replace(/<\/script/gi, '<\\/script')}</script>` + html.slice(end);
+html = html.slice(0, start) + `<script src="anahtar.js" onerror="void 0"></script>\n<script>${shim}</script>\n<script>${js.replace(/<\/script/gi, '<\\/script')}</script>` + html.slice(end);
 html = html.replace(/<meta name="claude:search"[^>]*>\n?/, '');
 fs.writeFileSync(out, html);
 console.log('kurulumsuz sürüm hazır:', out, (fs.statSync(out).size / 1e6).toFixed(1) + ' MB');

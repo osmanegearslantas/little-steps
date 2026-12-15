@@ -17,12 +17,24 @@ const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
 export const directKeySupported = () =>
   Platform.OS === 'web' && typeof location !== 'undefined' && location.protocol === 'file:' && typeof sessionStorage !== 'undefined';
 
+/**
+ * HTML'nin yanındaki anahtar.js dosyasına yazılmış anahtar (kullanıcı kendisi yazar).
+ * Dosya yoksa ya da boşsa null.
+ */
+export function fileKey(): string | null {
+  if (!directKeySupported()) return null;
+  const raw = (globalThis as { LITTLE_STEPS_AI_KEY?: unknown }).LITTLE_STEPS_AI_KEY;
+  if (typeof raw !== 'string') return null;
+  const key = raw.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, '');
+  return key && !/BURAYA|PASTE|^\.+$/i.test(key) ? key : null;
+}
+
 export function getDirectKey(): string | null {
   if (!directKeySupported()) return null;
   try {
-    return sessionStorage.getItem(KEY);
+    return sessionStorage.getItem(KEY) || fileKey();
   } catch {
-    return null;
+    return fileKey();
   }
 }
 
@@ -168,7 +180,16 @@ async function pickGeminiModel(key: string): Promise<string | SaveResult> {
 export async function geminiJson(prompt: string): Promise<unknown | null> {
   const key = getDirectKey();
   if (!key || providerOf(key) !== 'gemini') return null;
-  const model = sessionStorage.getItem(GEMINI_MODEL) || 'gemini-flash-latest';
+  let model = sessionStorage.getItem(GEMINI_MODEL);
+  if (!model) {
+    // anahtar.js'ten gelen anahtar: ilk kullanımda çalışan modeli bul ve hatırla
+    const r = await pickGeminiModel(key);
+    if (typeof r !== 'string') throw new Error(`Gemini: ${r.detail ?? r.status}`);
+    model = r;
+    try {
+      sessionStorage.setItem(GEMINI_MODEL, model);
+    } catch {}
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45000);
   try {

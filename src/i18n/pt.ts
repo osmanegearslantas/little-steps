@@ -308,5 +308,6 @@ export const pt: Dict = {
     saved: "IA ligada! ✨",
     hint: "Para ligar a IA: Ajustes → Chave de IA.",
     remove: "Apagar chave",
+    fromFile: "A chave vem do arquivo anahtar.js ao lado do app. Para removê-la, apague-a desse arquivo.",
   },
 };

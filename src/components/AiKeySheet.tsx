@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { clearDirectKey, getDirectKey, saveDirectKey } from '../lib/directKey';
+import { clearDirectKey, fileKey, getDirectKey, saveDirectKey } from '../lib/directKey';
 import { useBottomInset } from '../lib/layout';
 import { useStore } from '../store';
 import { colors, font, radius } from '../theme';
@@ -60,7 +60,11 @@ export function AiKeySheet({ visible, onClose }: { visible: boolean; onClose: ()
         {has || state === 'saved' ? (
           <>
             <Text style={[font.h3, { color: colors.leaf, marginVertical: 10 }]}>{t.aiKey.saved}</Text>
-            <Button title={t.aiKey.remove} variant="secondary" onPress={remove} />
+            {fileKey() && getDirectKey() === fileKey() ? (
+              <Text style={font.small}>📄 {t.aiKey.fromFile}</Text>
+            ) : (
+              <Button title={t.aiKey.remove} variant="secondary" onPress={remove} />
+            )}
           </>
         ) : (
           <>
@@ -97,7 +101,7 @@ export function AiKeySheet({ visible, onClose }: { visible: boolean; onClose: ()
             </View>
           </>
         )}
-        <Text style={[font.small, { marginTop: 14 }]}>🔒 {t.aiKey.note}</Text>
+        {!fileKey() && <Text style={[font.small, { marginTop: 14 }]}>🔒 {t.aiKey.note}</Text>}
       </View>
     </Modal>
   );

@@ -305,5 +305,6 @@ export const ja: Dict = {
     saved: "AIがオンになりました！✨",
     hint: "AIをオンにするには：設定 → AIキー。",
     remove: "キーを削除",
+    fromFile: "キーはアプリの隣にある anahtar.js ファイルから読み込まれています。消すには、そのファイルからキーを削除してね。",
   },
 };

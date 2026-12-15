@@ -308,5 +308,6 @@ export const en: Dict = {
     saved: "AI is on! ✨",
     hint: "To turn on AI: Settings → AI key.",
     remove: "Remove key",
+    fromFile: "The key comes from the anahtar.js file next to the app. To remove it, delete the key from that file.",
   },
 };

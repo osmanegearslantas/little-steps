@@ -305,5 +305,6 @@ export const zh: Dict = {
     saved: "人工智能已开启！✨",
     hint: "开启人工智能：设置 → 人工智能密钥。",
     remove: "删除密钥",
+    fromFile: "密钥来自应用旁边的 anahtar.js 文件。要删除，请从该文件中删掉密钥。",
   },
 };
