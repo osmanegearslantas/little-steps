@@ -51,7 +51,7 @@ export const directProvider = (): Provider | null => {
 export function directClient(key = getDirectKey()): Anthropic | null {
   if (!key || providerOf(key) !== 'claude') return null;
   // Tarayıcıdan doğrudan istek: anahtar sadece bu kişinin kendi tarayıcısında
-  return new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 1 });
+  return new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 1, timeout: 60000 });
 }
 
 export interface SaveResult {
@@ -68,7 +68,7 @@ export async function saveDirectKey(raw: string): Promise<SaveResult> {
   let model: string | null = null;
   if (provider === 'claude') {
     try {
-      await directClient(key)!.models.list({ limit: 1 });
+      await directClient(key)!.models.list({ limit: 1 }, { timeout: 15000, maxRetries: 0 });
     } catch (e) {
       const detail = e instanceof Error ? e.message.slice(0, 160) : String(e);
       if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return { status: 'invalid', detail };
@@ -90,6 +90,20 @@ export async function saveDirectKey(raw: string): Promise<SaveResult> {
 
 /* ---------- Google Gemini (ücretsiz anahtar) ---------- */
 
+/** Süre sınırlı istek: cevap gelmezse sonsuza kadar beklemesin */
+async function fetchT(url: string, init: RequestInit, ms: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (e) {
+    if (controller.signal.aborted) throw new Error(`zaman aşımı (${Math.round(ms / 1000)} sn)`);
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 type GeminiError = { error?: { code?: number; message?: string; status?: string } };
 const errText = (j: GeminiError | null, status: number) =>
   `HTTP ${status}${j?.error?.status ? ' ' + j.error.status : ''}: ${(j?.error?.message ?? '').slice(0, 160)}`;
@@ -104,7 +118,7 @@ async function pickGeminiModel(key: string): Promise<string | SaveResult> {
   const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': key };
   let names: string[] = [];
   try {
-    const res = await fetch(`${GEMINI}/models?pageSize=1000`, { headers: { 'x-goog-api-key': key } });
+    const res = await fetchT(`${GEMINI}/models?pageSize=1000`, { headers: { 'x-goog-api-key': key } }, 15000);
     const j = (await res.json().catch(() => null)) as (GeminiError & { models?: { name?: string; supportedGenerationMethods?: string[] }[] }) | null;
     if (!res.ok) return { status: keyProblem(res.status, j) ? 'invalid' : 'network', detail: errText(j, res.status) };
     names = (j?.models ?? [])
@@ -126,16 +140,19 @@ async function pickGeminiModel(key: string): Promise<string | SaveResult> {
   if (!candidates.length) candidates.push('gemini-flash-latest');
 
   let last: SaveResult = { status: 'network', detail: 'model' };
-  for (const model of candidates.slice(0, 6)) {
+  const deadline = Date.now() + 40000; // en fazla ~40 sn dene
+  for (const model of candidates.slice(0, 4)) {
+    const left = deadline - Date.now();
+    if (left < 3000) break;
     try {
-      const res = await fetch(`${GEMINI}/models/${encodeURIComponent(model)}:generateContent`, {
+      const res = await fetchT(`${GEMINI}/models/${encodeURIComponent(model)}:generateContent`, {
         method: 'POST',
         headers,
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: 'Reply with exactly {"ok":true}' }] }],
-          generationConfig: { responseMimeType: 'application/json' },
+          generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 16 },
         }),
-      });
+      }, Math.min(15000, left));
       if (res.ok) return model;
       const j = (await res.json().catch(() => null)) as GeminiError | null;
       if (keyProblem(res.status, j)) return { status: 'invalid', detail: errText(j, res.status) };

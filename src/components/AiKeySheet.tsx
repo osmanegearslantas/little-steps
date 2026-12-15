@@ -23,7 +23,16 @@ export function AiKeySheet({ visible, onClose }: { visible: boolean; onClose: ()
   };
   const save = async () => {
     setState('checking');
-    const r = await saveDirectKey(value);
+    let r: Awaited<ReturnType<typeof saveDirectKey>>;
+    try {
+      // Ne olursa olsun en fazla 60 sn bekle; sonra sebebini göster
+      r = await Promise.race([
+        saveDirectKey(value),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error('zaman aşımı (60 sn)')), 60000)),
+      ]);
+    } catch (e) {
+      r = { status: 'network', detail: e instanceof Error ? e.message : String(e) };
+    }
     setState(r.status === 'ok' ? 'saved' : r.status);
     setDetail(r.status === 'ok' ? '' : r.detail ?? '');
     if (r.status === 'ok') {
