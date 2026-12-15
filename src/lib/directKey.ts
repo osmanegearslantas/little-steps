@@ -176,13 +176,24 @@ async function pickGeminiModel(key: string): Promise<string | SaveResult> {
   return last;
 }
 
-/** Gemini'ye sorar, JSON cevabı çözüp döner. Anahtar yoksa ya da Gemini değilse null. */
-export async function geminiJson(prompt: string): Promise<unknown | null> {
-  const key = getDirectKey();
-  if (!key || providerOf(key) !== 'gemini') return null;
-  let model = sessionStorage.getItem(GEMINI_MODEL);
+/** Gemini isteği güvenlik süzgecine takıldı (çoğunlukla küfür/argo yüzünden) */
+export class GeminiBlockedError extends Error {}
+
+// Görev metni kullanıcının kendi notu: argo/küfür içerse bile istek engellenmesin,
+// uygulama kendi kurallarıyla ("profanity" uyarısı) karar versin.
+const SAFETY = ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map(
+  (category) => ({ category, threshold: 'BLOCK_NONE' }),
+);
+
+type GeminiResponse = {
+  candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+  promptFeedback?: { blockReason?: string };
+};
+
+async function currentGeminiModel(key: string, refresh = false): Promise<string> {
+  let model = refresh ? null : sessionStorage.getItem(GEMINI_MODEL);
   if (!model) {
-    // anahtar.js'ten gelen anahtar: ilk kullanımda çalışan modeli bul ve hatırla
+    // Çalışan modeli bul ve hatırla (anahtar.js'ten gelen anahtarda ilk kullanımda)
     const r = await pickGeminiModel(key);
     if (typeof r !== 'string') throw new Error(`Gemini: ${r.detail ?? r.status}`);
     model = r;
@@ -190,26 +201,57 @@ export async function geminiJson(prompt: string): Promise<unknown | null> {
       sessionStorage.setItem(GEMINI_MODEL, model);
     } catch {}
   }
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45000);
-  try {
-    const res = await fetch(`${GEMINI}/models/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.3 },
-      }),
-      signal: controller.signal,
-    });
-    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-    const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-    const text = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('');
+  return model;
+}
+
+/**
+ * Gemini'ye sorar, JSON cevabı çözüp döner. Anahtar yoksa ya da Gemini değilse null.
+ * schema verilirse Gemini cevabı tam o biçimde vermek zorunda kalır.
+ */
+export async function geminiJson(prompt: string, schema?: object): Promise<unknown | null> {
+  const key = getDirectKey();
+  if (!key || providerOf(key) !== 'gemini') return null;
+  let model = await currentGeminiModel(key);
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetchT(
+      `${GEMINI}/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          safetySettings: SAFETY,
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.3, ...(schema ? { responseSchema: schema } : {}) },
+        }),
+      },
+      45000,
+    );
+    if (!res.ok) {
+      // Kota doldu / model kalktı / geçici hata: bir kez başka çalışan bir model seç ve tekrar dene
+      if (attempt === 1 && [404, 429, 500, 503].includes(res.status)) {
+        try {
+          sessionStorage.removeItem(GEMINI_MODEL);
+        } catch {}
+        const next = await currentGeminiModel(key, true);
+        if (next !== model || res.status >= 500) {
+          model = next;
+          continue;
+        }
+      }
+      throw new Error(`Gemini HTTP ${res.status}`);
+    }
+    const data = (await res.json()) as GeminiResponse;
+    const cand = data.candidates?.[0];
+    if (data.promptFeedback?.blockReason || cand?.finishReason === 'SAFETY' || cand?.finishReason === 'PROHIBITED_CONTENT') {
+      throw new GeminiBlockedError(data.promptFeedback?.blockReason ?? cand?.finishReason ?? 'blocked');
+    }
+    const text = (cand?.content?.parts ?? [])
+      .filter((p) => !p.thought)
+      .map((p) => p.text ?? '')
+      .join('');
     const s = text.indexOf('{');
     const e = text.lastIndexOf('}');
     if (s < 0 || e < s) throw new Error('Gemini JSON döndürmedi');
     return JSON.parse(text.slice(s, e + 1));
-  } finally {
-    clearTimeout(timer);
   }
 }

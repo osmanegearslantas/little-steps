@@ -21,6 +21,12 @@ const EXACT = new Set([
   'piç', 'piçi', 'puşt', 'pust',
   'yarak', 'yarrak', 'yarağı', 'yarrağı',
   'mal', 'salak', 'aptal', 'gerizekalı', 'gerizekali', 'dangalak',
+  // Türkçe karakter olmadan / kısaltılmış yazılanlar
+  'amina', 'amini', 'amk', 'amq', 'aq', 'mına', 'skm', 'sktr', 'siq', 'sikm', 'sikmek',
+  'gotu', 'gotun', 'gotune', 'gotunu', 'gotten', 'yarak', 'yarragi', 'yaragi',
+  'koyim', 'koyayım', 'koyayim', 'koyarım', 'koyarim',
+  'hıyar', 'hiyar', 'öküz', 'eşek', 'esek', 'ayı', 'angut', 'hödük', 'hoduk', 'dümbük', 'dumbuk',
+  'sürtük', 'surtuk', 'kaltak', 'şıllık', 'sillik', 'pezo', 'yavşak', 'yavsak', 'kahpe', 'it',
 ]);
 
 /** Bu köklerle başlayan kelimeler küfür/argo sayılır (masum kelimelerle karışmayan kökler) */
@@ -29,10 +35,13 @@ const STEMS = [
   'amcık', 'amcik', 'amına',
   'orospu', 'pezeven', 'yavşa', 'yavsa', 'şerefsiz', 'serefsiz', 'kahpe', 'gavat', 'ibne',
   'yarrak', 'dalyarak', 'dallama', 'gerizekal', 'piçlik', 'piclik', 'salaklı', 'aptallı',
+  'hassiktir', 'hasiktir', 'aminakoy', 'amınakoy', 'aminako', 'amınako', 'amk', 'sikik', 'sikim', 'siktig', 'siktiğ',
+  'oruspu', 'orosp', 'pezevenk', 'yavşak', 'yavsak', 'kaltak', 'sürtük', 'surtuk', 'şerefsiz', 'serefsiz', 'haysiyetsiz',
+  'götver', 'gotver', 'götlek', 'gotlek', 'ibne', 'puşt', 'pust', 'dingil', 'dangalak', 'mankafa', 'ahmak',
 ];
 
 // "mal" tek başına "eşya/mal almak" anlamında da kullanılır; sadece hakaret kalıbında say
-const CONTEXT_ONLY = new Set(['mal']);
+const CONTEXT_ONLY = new Set(['mal', 'öküz', 'eşek', 'esek', 'ayı', 'it', 'hıyar', 'hiyar', 'koyim', 'koyayım', 'koyayim', 'koyarım', 'koyarim']);
 
 const words = (text: string) =>
   text
@@ -41,7 +50,11 @@ const words = (text: string) =>
     .filter(Boolean);
 
 function isBadWord(w: string, prev?: string) {
-  if (CONTEXT_ONLY.has(w)) return prev === 'seni' || prev === 'sen' || prev === 'ne';
+  if (CONTEXT_ONLY.has(w)) {
+    // "koyayım" sadece küfür kalıbında ("ağzına koyayım"); hayvan adları sadece hakaret kalıbında ("seni eşek")
+    if (/^koy/.test(w)) return !!prev && /^(a[mğ]ı?na|amina|ağzına|agzina|mına|mina)$/.test(prev);
+    return prev === 'seni' || prev === 'sen' || prev === 'ne' || prev === 'bu' || prev === 'şu' || prev === 'su';
+  }
   return EXACT.has(w) || STEMS.some((s) => w.startsWith(s));
 }
 

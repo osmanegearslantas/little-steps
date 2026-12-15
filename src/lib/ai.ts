@@ -6,7 +6,7 @@ import { organizeLocally, splitIntoClauses } from './localOrganizer';
 import { autoReminderAt } from './reminders';
 import { buildOrganizePrompt } from './prompt';
 import { getLang, langInfo, locale } from '../i18n';
-import { directClient, geminiJson } from './directKey';
+import { GeminiBlockedError, directClient, geminiJson } from './directKey';
 import { organize as organizeWithClaude, translate as translateWithClaude } from '../../server/organize';
 
 /**
@@ -30,6 +30,33 @@ function organizeEndpoint(): string | null {
 
 // Aynı metin için ikinci kez sormayalım (ses ekranı → düzenleme ekranı)
 let lastRun: { text: string; promise: Promise<OrganizeResult> } | null = null;
+
+/** Gemini için görev listesi biçimi (server/organize.ts içindeki şemanın aynısı, Gemini yazımıyla) */
+const GEMINI_TASKS_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    notice: { type: 'STRING', enum: ['none', 'partial', 'profanity', 'offtopic'] },
+    tasks: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          title: { type: 'STRING' },
+          emoji: { type: 'STRING' },
+          priority: { type: 'STRING', enum: ['low', 'medium', 'high'] },
+          dueDate: { type: 'STRING', nullable: true },
+          reminderTime: { type: 'STRING', nullable: true },
+          steps: {
+            type: 'ARRAY',
+            items: { type: 'OBJECT', properties: { title: { type: 'STRING' }, minutes: { type: 'INTEGER' } }, required: ['title', 'minutes'] },
+          },
+        },
+        required: ['title', 'emoji', 'priority', 'steps'],
+      },
+    },
+  },
+  required: ['notice', 'tasks'],
+};
 
 const NOTICES: OrganizeNotice[] = ['none', 'partial', 'profanity', 'offtopic'];
 
@@ -160,9 +187,11 @@ async function runOrganize(transcript: string): Promise<OrganizeResult> {
 
   // 2b) Kurulumsuz sürüm: ücretsiz Google Gemini anahtarı
   try {
-    const raw = await geminiJson(buildOrganizePrompt(transcript, now, langInfo().english, locale()));
+    const raw = await geminiJson(buildOrganizePrompt(transcript, now, langInfo().english, locale()), GEMINI_TASKS_SCHEMA);
     if (Array.isArray((raw as { tasks?: unknown })?.tasks)) return finalize(raw, transcript, 'ai');
   } catch (e) {
+    // Güvenlik süzgecine takıldıysa metinde küfür/argo vardır: yerel düzenleyiciye düşmeden söyle
+    if (e instanceof GeminiBlockedError) return finalize({ tasks: [], notice: 'profanity' }, transcript, 'ai');
     console.warn('[organize] Gemini cevap vermedi, yerel düzenleyiciye geçiliyor', e);
   }
 
@@ -244,7 +273,7 @@ export async function translateTexts(texts: string[], language: string): Promise
 
   // 2b) Kurulumsuz sürüm: ücretsiz Google Gemini anahtarı
   try {
-    const raw = await geminiJson(prompt);
+    const raw = await geminiJson(prompt, { type: 'OBJECT', properties: { texts: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['texts'] });
     if (raw) {
       const res = ok(raw);
       if (res) return res;
