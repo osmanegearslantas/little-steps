@@ -306,5 +306,10 @@ export const ja: Dict = {
     hint: "AIをオンにするには：設定 → AIキー。",
     remove: "キーを削除",
     fromFile: "キーはアプリの隣にある anahtar.js ファイルから読み込まれています。消すには、そのファイルからキーを削除してね。",
+    test: "テスト",
+    testOk: "キーは使えます！",
+    fileMissing: "anahtar.js が見つかりません。HTML ファイルと同じフォルダーに置き、名前を正確に anahtar.js にしてください（anahtar.js.txt ではなく）。",
+    fileBroken: "anahtar.js が壊れています。パッケージの新しい anahtar.js に置き換えて、キーをもう一度貼り付けてください。",
+    failed: "AI が動かなかったため、シンプルな整理機能を使いました。設定 → AI キー → テスト。",
   },
 };

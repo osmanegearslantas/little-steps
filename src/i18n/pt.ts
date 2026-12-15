@@ -309,5 +309,10 @@ export const pt: Dict = {
     hint: "Para ligar a IA: Ajustes → Chave de IA.",
     remove: "Apagar chave",
     fromFile: "A chave vem do arquivo anahtar.js ao lado do app. Para removê-la, apague-a desse arquivo.",
+    test: "Testar",
+    testOk: "A chave funciona!",
+    fileMissing: "anahtar.js não foi encontrado. Ele deve estar na mesma pasta do arquivo HTML e se chamar exatamente anahtar.js (não anahtar.js.txt).",
+    fileBroken: "anahtar.js está corrompido. Substitua-o pelo novo anahtar.js do pacote e cole sua chave de novo.",
+    failed: "A IA não funcionou, foi usado o organizador simples. Ajustes → Chave de IA → Testar.",
   },
 };

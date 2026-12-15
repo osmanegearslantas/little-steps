@@ -387,6 +387,11 @@ export const tr = {
     hint: "Yapay zekayı açmak için: Ayarlar → Yapay zeka anahtarı.",
     remove: "Anahtarı sil",
     fromFile: "Anahtar, uygulamanın yanındaki anahtar.js dosyasından geliyor. Kaldırmak için o dosyadaki anahtarı sil.",
+    test: "Test et",
+    testOk: "Anahtar çalışıyor!",
+    fileMissing: "anahtar.js dosyası bulunamadı. HTML dosyasıyla aynı klasörde olmalı ve adı tam olarak anahtar.js olmalı (anahtar.js.txt değil).",
+    fileBroken: "anahtar.js dosyası bozulmuş. Dosyayı paketteki yeni anahtar.js ile değiştir, anahtarını tekrar yapıştır.",
+    failed: "Yapay zeka çalışmadı, basit düzenleyici kullanıldı. Ayarlar → Yapay zeka anahtarı → Test et.",
   },
 };
 

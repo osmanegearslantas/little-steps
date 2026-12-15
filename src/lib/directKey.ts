@@ -21,12 +21,56 @@ export const directKeySupported = () =>
  * HTML'nin yanındaki anahtar.js dosyasına yazılmış anahtar (kullanıcı kendisi yazar).
  * Dosya yoksa ya da boşsa null.
  */
+function cleanKey(raw: string): string | null {
+  // Tırnaklar (düz ya da TextEdit'in kıvrık tırnakları), boşluklar ve satır sonları atılır
+  const key = raw.replace(/["'“”‘’`\s]+/g, '');
+  return key && !/BURAYA|PASTE|^\.+$/i.test(key) ? key : null;
+}
+
+/** anahtar.js dosyasındaki ham değeri okur. İki biçim desteklenir: düz metin ya da tırnaksız yorum bloğu. */
+function rawFileKey(): string | null {
+  const raw = (globalThis as { LITTLE_STEPS_AI_KEY?: unknown }).LITTLE_STEPS_AI_KEY;
+  if (typeof raw === 'string') return raw;
+  if (typeof raw === 'function') {
+    const src = Function.prototype.toString.call(raw);
+    const a = src.indexOf('/*');
+    const b = src.lastIndexOf('*/');
+    if (a >= 0 && b > a) return src.slice(a + 2, b);
+  }
+  return null;
+}
+
 export function fileKey(): string | null {
   if (!directKeySupported()) return null;
-  const raw = (globalThis as { LITTLE_STEPS_AI_KEY?: unknown }).LITTLE_STEPS_AI_KEY;
-  if (typeof raw !== 'string') return null;
-  const key = raw.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, '');
-  return key && !/BURAYA|PASTE|^\.+$/i.test(key) ? key : null;
+  const raw = rawFileKey();
+  return raw == null ? null : cleanKey(raw);
+}
+
+export type KeyFileStatus = 'ok' | 'missing' | 'broken' | 'empty';
+/** anahtar.js'in durumu: bulunamadı / bozuk (yazım hatası) / anahtar yazılmamış / tamam */
+export function keyFileStatus(): { status: KeyFileStatus; detail?: string } {
+  const g = globalThis as { __LS_KEYFILE?: string; LITTLE_STEPS_AI_KEY?: unknown };
+  if (fileKey()) return { status: 'ok' };
+  if (g.__LS_KEYFILE === 'missing') return { status: 'missing' };
+  if (g.__LS_KEYFILE && g.__LS_KEYFILE !== 'loaded') return { status: 'broken', detail: g.__LS_KEYFILE };
+  if (g.LITTLE_STEPS_AI_KEY === undefined && g.__LS_KEYFILE === 'loaded') return { status: 'broken' };
+  return { status: 'empty' };
+}
+
+let lastError = '';
+/** Yapay zeka en son neden çalışmadı (ekranda göstermek için) */
+export const lastAiError = () => lastError;
+export const setLastAiError = (e: unknown) => {
+  lastError = e ? (e instanceof Error ? e.message : String(e)).slice(0, 200) : '';
+};
+
+/** Kayıtlı (ya da dosyadaki) anahtarı yeniden dener */
+export async function testDirectKey(): Promise<SaveResult> {
+  const key = getDirectKey();
+  if (!key) return { status: 'invalid' };
+  const r = await checkKey(key);
+  if (r.status === 'ok') setLastAiError('');
+  return r;
 }
 
 export function getDirectKey(): string | null {
@@ -73,31 +117,41 @@ export interface SaveResult {
 }
 
 /** Anahtarı dener; çalışıyorsa kaydeder. */
-export async function saveDirectKey(raw: string): Promise<SaveResult> {
-  const key = raw.trim().replace(/^["'“”]+|["'“”]+$/g, '');
+/** Anahtarı gerçekten dener (Claude: model listesi, Gemini: çalışan bir model bulur) */
+async function checkKey(key: string): Promise<SaveResult & { model?: string }> {
   const provider = providerOf(key);
   if (!provider) return { status: 'invalid', detail: key.startsWith('sk-') ? 'sk-ant-… ?' : `${key.length}` };
-  let model: string | null = null;
   if (provider === 'claude') {
     try {
       await directClient(key)!.models.list({ limit: 1 }, { timeout: 15000, maxRetries: 0 });
+      return { status: 'ok' };
     } catch (e) {
       const detail = e instanceof Error ? e.message.slice(0, 160) : String(e);
       if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return { status: 'invalid', detail };
       return { status: 'network', detail };
     }
-  } else {
-    const r = await pickGeminiModel(key);
-    if (typeof r !== 'string') return r;
-    model = r;
   }
+  const r = await pickGeminiModel(key);
+  if (typeof r !== 'string') return r;
+  try {
+    sessionStorage.setItem(GEMINI_MODEL, r);
+  } catch {
+    /* önemli değil */
+  }
+  return { status: 'ok', detail: r, model: r };
+}
+
+export async function saveDirectKey(raw: string): Promise<SaveResult> {
+  const key = cleanKey(raw) ?? '';
+  const r = await checkKey(key);
+  if (r.status !== 'ok') return r;
   try {
     sessionStorage.setItem(KEY, key);
-    if (model) sessionStorage.setItem(GEMINI_MODEL, model);
   } catch {
     return { status: 'network', detail: 'sessionStorage' };
   }
-  return { status: 'ok', detail: model ?? undefined };
+  setLastAiError('');
+  return { status: 'ok', detail: r.model };
 }
 
 /* ---------- Google Gemini (ücretsiz anahtar) ---------- */

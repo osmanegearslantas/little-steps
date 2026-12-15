@@ -6,7 +6,7 @@ import { organizeLocally, splitIntoClauses } from './localOrganizer';
 import { autoReminderAt } from './reminders';
 import { buildOrganizePrompt } from './prompt';
 import { getLang, langInfo, locale } from '../i18n';
-import { GeminiBlockedError, directClient, geminiJson } from './directKey';
+import { GeminiBlockedError, directClient, geminiJson, setLastAiError } from './directKey';
 import { organize as organizeWithClaude, translate as translateWithClaude } from '../../server/organize';
 
 /**
@@ -179,8 +179,12 @@ async function runOrganize(transcript: string): Promise<OrganizeResult> {
         language: langInfo().english,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
-      if (Array.isArray((raw as { tasks?: unknown })?.tasks)) return finalize(raw, transcript, 'ai');
+      if (Array.isArray((raw as { tasks?: unknown })?.tasks)) {
+        setLastAiError('');
+        return finalize(raw, transcript, 'ai');
+      }
     } catch (e) {
+      setLastAiError(e);
       console.warn('[organize] anahtarla Claude cevap vermedi, yerel düzenleyiciye geçiliyor', e);
     }
   }
@@ -188,8 +192,12 @@ async function runOrganize(transcript: string): Promise<OrganizeResult> {
   // 2b) Kurulumsuz sürüm: ücretsiz Google Gemini anahtarı
   try {
     const raw = await geminiJson(buildOrganizePrompt(transcript, now, langInfo().english, locale()), GEMINI_TASKS_SCHEMA);
-    if (Array.isArray((raw as { tasks?: unknown })?.tasks)) return finalize(raw, transcript, 'ai');
+    if (Array.isArray((raw as { tasks?: unknown })?.tasks)) {
+      setLastAiError('');
+      return finalize(raw, transcript, 'ai');
+    }
   } catch (e) {
+    if (!(e instanceof GeminiBlockedError)) setLastAiError(e);
     // Güvenlik süzgecine takıldıysa metinde küfür/argo vardır: yerel düzenleyiciye düşmeden söyle
     if (e instanceof GeminiBlockedError) return finalize({ tasks: [], notice: 'profanity' }, transcript, 'ai');
     console.warn('[organize] Gemini cevap vermedi, yerel düzenleyiciye geçiliyor', e);

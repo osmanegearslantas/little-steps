@@ -309,5 +309,10 @@ export const de: Dict = {
     hint: "KI einschalten: Einstellungen → KI-Schlüssel.",
     remove: "Schlüssel löschen",
     fromFile: "Der Schlüssel kommt aus der Datei anahtar.js neben der App. Zum Entfernen lösche ihn aus dieser Datei.",
+    test: "Testen",
+    testOk: "Der Schlüssel funktioniert!",
+    fileMissing: "anahtar.js wurde nicht gefunden. Die Datei muss im selben Ordner wie die HTML-Datei liegen und genau anahtar.js heißen (nicht anahtar.js.txt).",
+    fileBroken: "anahtar.js ist beschädigt. Ersetze sie durch die neue anahtar.js aus dem Paket und füge deinen Schlüssel erneut ein.",
+    failed: "Die KI hat nicht funktioniert, der einfache Organizer wurde benutzt. Einstellungen → KI-Schlüssel → Testen.",
   },
 };

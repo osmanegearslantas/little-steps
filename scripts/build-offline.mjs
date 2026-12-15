@@ -16,7 +16,7 @@ js = js.split('window.location').join('window.__LSLOC');
 const start = html.indexOf('<script>');
 const end = html.indexOf('</script>', start) + '</script>'.length;
 if (start < 0) throw new Error('script bulunamadı');
-html = html.slice(0, start) + `<script src="anahtar.js" onerror="void 0"></script>\n<script>${shim}</script>\n<script>${js.replace(/<\/script/gi, '<\\/script')}</script>` + html.slice(end);
+html = html.slice(0, start) + `<script>window.addEventListener('error',function(e){if(e.filename&&/anahtar\.js/i.test(e.filename))window.__LS_KEYFILE=String(e.message||'hata').slice(0,160)},true)</script>\n<script src="anahtar.js" onload="window.__LS_KEYFILE=window.__LS_KEYFILE||'loaded'" onerror="window.__LS_KEYFILE='missing'"></script>\n<script>${shim}</script>\n<script>${js.replace(/<\/script/gi, '<\\/script')}</script>` + html.slice(end);
 html = html.replace(/<meta name="claude:search"[^>]*>\n?/, '');
 fs.writeFileSync(out, html);
 console.log('kurulumsuz sürüm hazır:', out, (fs.statSync(out).size / 1e6).toFixed(1) + ' MB');

@@ -306,5 +306,10 @@ export const zh: Dict = {
     hint: "开启人工智能：设置 → 人工智能密钥。",
     remove: "删除密钥",
     fromFile: "密钥来自应用旁边的 anahtar.js 文件。要删除，请从该文件中删掉密钥。",
+    test: "测试",
+    testOk: "密钥可用！",
+    fileMissing: "找不到 anahtar.js。它必须和 HTML 文件在同一个文件夹里，文件名必须正好是 anahtar.js（不是 anahtar.js.txt）。",
+    fileBroken: "anahtar.js 已损坏。请用安装包里的新 anahtar.js 替换它，然后重新粘贴密钥。",
+    failed: "AI 没有工作，已使用简单整理器。设置 → AI 密钥 → 测试。",
   },
 };

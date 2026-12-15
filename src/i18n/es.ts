@@ -309,5 +309,10 @@ export const es: Dict = {
     hint: "Para activar la IA: Ajustes → Clave de IA.",
     remove: "Borrar clave",
     fromFile: "La clave viene del archivo anahtar.js junto a la app. Para quitarla, bórrala de ese archivo.",
+    test: "Probar",
+    testOk: "¡La clave funciona!",
+    fileMissing: "No se encontró anahtar.js. Debe estar en la misma carpeta que el archivo HTML y llamarse exactamente anahtar.js (no anahtar.js.txt).",
+    fileBroken: "anahtar.js está dañado. Sustitúyelo por el nuevo anahtar.js del paquete y vuelve a pegar tu clave.",
+    failed: "La IA no funcionó, se usó el organizador simple. Ajustes → Clave de IA → Probar.",
   },
 };

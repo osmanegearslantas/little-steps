@@ -309,5 +309,10 @@ export const fr: Dict = {
     hint: "Pour activer l’IA : Réglages → Clé IA.",
     remove: "Supprimer la clé",
     fromFile: "La clé vient du fichier anahtar.js à côté de l’app. Pour la retirer, efface-la de ce fichier.",
+    test: "Tester",
+    testOk: "La clé fonctionne !",
+    fileMissing: "anahtar.js est introuvable. Il doit être dans le même dossier que le fichier HTML et s'appeler exactement anahtar.js (pas anahtar.js.txt).",
+    fileBroken: "anahtar.js est endommagé. Remplace-le par le nouveau anahtar.js du paquet et colle à nouveau ta clé.",
+    failed: "L'IA n'a pas fonctionné, l'organisateur simple a été utilisé. Réglages → Clé IA → Tester.",
   },
 };

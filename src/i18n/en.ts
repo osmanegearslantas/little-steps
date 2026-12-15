@@ -309,5 +309,10 @@ export const en: Dict = {
     hint: "To turn on AI: Settings → AI key.",
     remove: "Remove key",
     fromFile: "The key comes from the anahtar.js file next to the app. To remove it, delete the key from that file.",
+    test: "Test",
+    testOk: "The key works!",
+    fileMissing: "anahtar.js was not found. It must be in the same folder as the HTML file and named exactly anahtar.js (not anahtar.js.txt).",
+    fileBroken: "anahtar.js is broken. Replace it with the new anahtar.js from the package and paste your key again.",
+    failed: "AI didn't work, the simple organizer was used. Settings → AI key → Test.",
   },
 };
