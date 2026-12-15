@@ -314,5 +314,6 @@ export const en: Dict = {
     fileMissing: "anahtar.js was not found. It must be in the same folder as the HTML file and named exactly anahtar.js (not anahtar.js.txt).",
     fileBroken: "anahtar.js is broken. Replace it with the new anahtar.js from the package and paste your key again.",
     failed: "AI didn't work, the simple organizer was used. Settings → AI key → Test.",
+    why: { quota: "The free quota is used up. Create a new key in a NEW Google project: aistudio.google.com/apikey → Create API key → Create API key in new project. Or try again in a few minutes / tomorrow.", blocked: "The browser couldn't reach the AI. Use Google Chrome; an ad blocker, VPN or school/work network may be blocking it.", slow: "The AI answered too slowly. Try again in a moment.", other: "The AI didn't answer. The reason is shown below." },
   },
 };

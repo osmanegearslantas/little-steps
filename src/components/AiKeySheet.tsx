@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { clearDirectKey, fileKey, getDirectKey, keyFileStatus, saveDirectKey, testDirectKey } from '../lib/directKey';
+import { clearDirectKey, fileKey, getDirectKey, keyFileStatus, reasonOf, saveDirectKey, testDirectKey } from '../lib/directKey';
 import { useBottomInset } from '../lib/layout';
 import { useStore } from '../store';
 import { colors, font, radius } from '../theme';
@@ -94,7 +94,7 @@ export function AiKeySheet({ visible, onClose }: { visible: boolean; onClose: ()
               <Text style={[font.small, { color: colors.leaf, marginTop: 8 }]}>✅ {t.aiKey.testOk}{test.d ? ` (${test.d})` : ''}</Text>
             ) : test.s === 'invalid' || test.s === 'network' ? (
               <>
-                <Text style={[font.small, { color: colors.danger, marginTop: 8 }]}>❌ {t.aiKey[test.s]}</Text>
+                <Text style={[font.small, { color: colors.danger, marginTop: 8 }]}>❌ {test.s === 'network' ? t.aiKey.why[reasonOf(test.d)] : t.aiKey[test.s]}</Text>
                 {test.d ? <Text style={[font.small, { marginTop: 4, fontSize: 12 }]} selectable>({test.d})</Text> : null}
               </>
             ) : null}
@@ -126,7 +126,7 @@ export function AiKeySheet({ visible, onClose }: { visible: boolean; onClose: ()
             />
             {state === 'invalid' || state === 'network' ? (
               <>
-                <Text style={[font.small, { color: colors.danger, marginTop: 8 }]}>{t.aiKey[state]}</Text>
+                <Text style={[font.small, { color: colors.danger, marginTop: 8 }]}>{state === 'network' ? t.aiKey.why[reasonOf(detail)] : t.aiKey[state]}</Text>
                 {detail ? <Text style={[font.small, { marginTop: 4, fontSize: 12 }]} selectable>({detail})</Text> : null}
               </>
             ) : null}

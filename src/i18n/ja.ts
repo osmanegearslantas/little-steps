@@ -311,5 +311,6 @@ export const ja: Dict = {
     fileMissing: "anahtar.js が見つかりません。HTML ファイルと同じフォルダーに置き、名前を正確に anahtar.js にしてください（anahtar.js.txt ではなく）。",
     fileBroken: "anahtar.js が壊れています。パッケージの新しい anahtar.js に置き換えて、キーをもう一度貼り付けてください。",
     failed: "AI が動かなかったため、シンプルな整理機能を使いました。設定 → AI キー → テスト。",
+    why: { quota: "無料枠を使い切りました。新しい Google プロジェクトでキーを作成してください：aistudio.google.com/apikey → Create API key → Create API key in new project。または数分後／明日もう一度試してください。", blocked: "ブラウザが AI に接続できませんでした。Google Chrome を使ってください。広告ブロッカー、VPN、学校や職場のネットワークがブロックしている可能性があります。", slow: "AI の応答が遅すぎました。少ししてからもう一度試してください。", other: "AI が応答しませんでした。理由は下に表示されています。" },
   },
 };

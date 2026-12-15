@@ -206,6 +206,7 @@ async function pickGeminiModel(key: string): Promise<string | SaveResult> {
   if (!candidates.length) candidates.push('gemini-flash-latest');
 
   let last: SaveResult = { status: 'network', detail: 'model' };
+  const tried: string[] = [];
   const deadline = Date.now() + 40000; // en fazla ~40 sn dene
   for (const model of candidates.slice(0, 4)) {
     const left = deadline - Date.now();
@@ -222,11 +223,12 @@ async function pickGeminiModel(key: string): Promise<string | SaveResult> {
       if (res.ok) return model;
       const j = (await res.json().catch(() => null)) as GeminiError | null;
       if (keyProblem(res.status, j)) return { status: 'invalid', detail: errText(j, res.status) };
-      last = { status: 'network', detail: `${model} → ${errText(j, res.status)}` };
+      tried.push(`${model} → ${errText(j, res.status)}`);
     } catch (e) {
-      last = { status: 'network', detail: e instanceof Error ? e.message : String(e) };
+      tried.push(`${model} → ${e instanceof Error ? e.message : String(e)}`);
     }
   }
+  if (tried.length) last = { status: 'network', detail: tried.join(' | ').slice(0, 400) };
   return last;
 }
 
@@ -308,4 +310,14 @@ export async function geminiJson(prompt: string, schema?: object): Promise<unkno
     if (s < 0 || e < s) throw new Error('Gemini JSON döndürmedi');
     return JSON.parse(text.slice(s, e + 1));
   }
+}
+
+export type Reason = 'quota' | 'blocked' | 'slow' | 'other';
+/** Hata metninden kullanıcıya anlaşılır sebep çıkarır */
+export function reasonOf(detail?: string): Reason {
+  const d = detail ?? '';
+  if (/429|quota|RESOURCE_EXHAUSTED|rate.?limit|kota/i.test(d)) return 'quota';
+  if (/zaman aşımı|timeout|timed out/i.test(d)) return 'slow';
+  if (/failed to fetch|load failed|networkerror|network error|connection error|ERR_/i.test(d)) return 'blocked';
+  return 'other';
 }

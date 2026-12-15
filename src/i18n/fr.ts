@@ -314,5 +314,6 @@ export const fr: Dict = {
     fileMissing: "anahtar.js est introuvable. Il doit être dans le même dossier que le fichier HTML et s'appeler exactement anahtar.js (pas anahtar.js.txt).",
     fileBroken: "anahtar.js est endommagé. Remplace-le par le nouveau anahtar.js du paquet et colle à nouveau ta clé.",
     failed: "L'IA n'a pas fonctionné, l'organisateur simple a été utilisé. Réglages → Clé IA → Tester.",
+    why: { quota: "Le quota gratuit est épuisé. Crée une clé dans un NOUVEAU projet Google : aistudio.google.com/apikey → Create API key → Create API key in new project. Ou réessaie dans quelques minutes / demain.", blocked: "Le navigateur n'a pas pu joindre l'IA. Utilise Google Chrome ; un bloqueur de pub, un VPN ou le réseau de l'école/du travail peut la bloquer.", slow: "L'IA a répondu trop lentement. Réessaie dans un instant.", other: "L'IA n'a pas répondu. La raison est indiquée ci-dessous." },
   },
 };

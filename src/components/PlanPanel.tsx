@@ -1,4 +1,4 @@
-import { directKeySupported, getDirectKey, lastAiError } from '../lib/directKey';
+import { directKeySupported, getDirectKey, lastAiError, reasonOf } from '../lib/directKey';
 import React, { useEffect, useRef, useState } from 'react';
 import { useT } from '../store';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
@@ -79,7 +79,7 @@ export function PlanList({ plan, onReminderChange }: { plan: OrganizeResult; onR
         <Text style={styles.localNote}>
           {L.plan.offline}
           {directKeySupported() && !getDirectKey() ? `\n✨ ${L.aiKey.hint}` : ''}
-          {directKeySupported() && getDirectKey() && lastAiError() ? `\n⚠️ ${L.aiKey.failed} (${lastAiError()})` : ''}
+          {directKeySupported() && getDirectKey() && lastAiError() ? `\n⚠️ ${reasonOf(lastAiError()) === "quota" ? L.aiKey.why.quota : L.aiKey.failed} (${lastAiError()})` : ''}
         </Text>
       )}
       {plan.tasks.map((t, ti) => {

@@ -392,6 +392,7 @@ export const tr = {
     fileMissing: "anahtar.js dosyası bulunamadı. HTML dosyasıyla aynı klasörde olmalı ve adı tam olarak anahtar.js olmalı (anahtar.js.txt değil).",
     fileBroken: "anahtar.js dosyası bozulmuş. Dosyayı paketteki yeni anahtar.js ile değiştir, anahtarını tekrar yapıştır.",
     failed: "Yapay zeka çalışmadı, basit düzenleyici kullanıldı. Ayarlar → Yapay zeka anahtarı → Test et.",
+    why: { quota: "Ücretsiz kota dolmuş. Google'da YENİ bir projede yeni anahtar al: aistudio.google.com/apikey → Create API key → Create API key in new project. Ya da birkaç dakika / yarın tekrar dene.", blocked: "Tarayıcı yapay zekaya bağlanamadı. Google Chrome kullan; reklam engelleyici, VPN ya da okul/iş ağı engelliyor olabilir.", slow: "Yapay zeka çok geç cevap verdi. Biraz sonra tekrar dene.", other: "Yapay zeka cevap vermedi. Sebebi aşağıda yazıyor." },
   },
 };
 

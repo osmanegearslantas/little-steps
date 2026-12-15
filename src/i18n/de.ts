@@ -314,5 +314,6 @@ export const de: Dict = {
     fileMissing: "anahtar.js wurde nicht gefunden. Die Datei muss im selben Ordner wie die HTML-Datei liegen und genau anahtar.js heißen (nicht anahtar.js.txt).",
     fileBroken: "anahtar.js ist beschädigt. Ersetze sie durch die neue anahtar.js aus dem Paket und füge deinen Schlüssel erneut ein.",
     failed: "Die KI hat nicht funktioniert, der einfache Organizer wurde benutzt. Einstellungen → KI-Schlüssel → Testen.",
+    why: { quota: "Das kostenlose Kontingent ist aufgebraucht. Erstelle einen Schlüssel in einem NEUEN Google-Projekt: aistudio.google.com/apikey → Create API key → Create API key in new project. Oder versuche es in ein paar Minuten / morgen.", blocked: "Der Browser konnte die KI nicht erreichen. Nutze Google Chrome; ein Werbeblocker, VPN oder Schul-/Firmennetz kann sie blockieren.", slow: "Die KI hat zu langsam geantwortet. Versuche es gleich noch einmal.", other: "Die KI hat nicht geantwortet. Der Grund steht unten." },
   },
 };

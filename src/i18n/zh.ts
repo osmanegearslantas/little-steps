@@ -311,5 +311,6 @@ export const zh: Dict = {
     fileMissing: "找不到 anahtar.js。它必须和 HTML 文件在同一个文件夹里，文件名必须正好是 anahtar.js（不是 anahtar.js.txt）。",
     fileBroken: "anahtar.js 已损坏。请用安装包里的新 anahtar.js 替换它，然后重新粘贴密钥。",
     failed: "AI 没有工作，已使用简单整理器。设置 → AI 密钥 → 测试。",
+    why: { quota: "免费额度已用完。请在一个新的 Google 项目中创建密钥：aistudio.google.com/apikey → Create API key → Create API key in new project。或者几分钟后/明天再试。", blocked: "浏览器无法连接到 AI。请使用 Google Chrome；广告拦截器、VPN 或学校/公司网络可能拦截了它。", slow: "AI 回复太慢。请稍后再试。", other: "AI 没有回复。原因显示在下面。" },
   },
 };
