@@ -12,42 +12,42 @@ type Template = { match: RegExp; emoji: string; steps: [string, number][] };
 
 const TEMPLATES: Template[] = [
   {
-    match: /fatura|öde|kira|aidat|vergi|borç/i,
+    match: /fatura|(?<!\p{L})öde(?!v)|(?<!\p{L})kira(?!z)|aidat|vergi|borç/iu,
     emoji: '💸',
     steps: [['Ödeme uygulamasını ya da siteyi aç', 2], ['Tutarı ve son tarihi kontrol et', 3], ['Ödemeyi yap', 5], ['Dekontu kaydet', 2]],
   },
   {
-    match: /\bara(y[aı]|ma[mk]|dı)|\barasam|telefon|\barama\b/i,
+    match: /(?<!\p{L})ara(y[aı]|ma[mk]|dı|sam|ma(?!\p{L}))|telefon/iu,
     emoji: '📞',
     steps: [['Sessiz bir köşe bul', 2], ['Konuşacağın 2 maddeyi not al', 3], ['Numarayı çevir', 1], ['Çıkan sonucu kısaca not et', 2]],
   },
   {
-    match: /market|alışveriş|satın al|sipariş|\bal(mam|mak|ayım)?\b/i,
+    match: /market|alışveriş|satın al|sipariş|(?<!\p{L})al(mam|mak|ayım|malıyım|acağım)?(?!\p{L})/iu,
     emoji: '🛒',
     steps: [['Dolaba ve mutfağa hızlıca bak', 3], ['Eksikleri telefona listele', 4], ['Markete git ya da online sipariş ver', 20], ['Aldıklarını yerleştir', 8]],
   },
   {
-    match: /temizl|topla|çamaşır|bulaşık|süpür|düzenle|oda/i,
+    match: /temizl|topla(?!nt)|çamaşır|bulaşık|süpür|düzenle|(?<!\p{L})oda/iu,
     emoji: '🧺',
     steps: [['5 dakikalık sayaç kur', 1], ['Tek bir alan seç (ör. masa)', 1], ['Çöpleri at', 4], ['Eşyaları yerine koy', 8], ['Bitirince kendine küçük bir ödül ver', 2]],
   },
   {
-    match: /mail|e-posta|eposta|mesaj|yaz(mam|mak)|cevap/i,
+    match: /mail|e-posta|eposta|mesaj|(?<!\p{L})yaz(mam|mak)|cevap/iu,
     emoji: '✉️',
     steps: [['Yeni bir taslak aç', 1], ['3 cümlelik ilk hali yaz', 5], ['Bir kez oku', 2], ['Gönder', 1]],
   },
   {
-    match: /ödev|proje|sunum|rapor|tez|çalış|sınav|ders|oku/i,
+    match: /ödev|proje|sunum|rapor|(?<!\p{L})tez|çalış|sınav|(?<!\p{L})ders|(?<!\p{L})oku|ingilizce|İngilizce|kurs/iu,
     emoji: '📚',
     steps: [['Gerekli dosyaları ve kaynakları aç', 3], ['Sadece 10 dakika başla', 10], ['Yapılacak bölümleri listele', 5], ['İlk bölümü bitir', 25], ['5 dakika mola ver', 5]],
   },
   {
-    match: /doktor|randevu|hastane|diş|eczane|ilaç/i,
+    match: /doktor|randevu|hastane|(?<!\p{L})diş|eczane|ilaç/iu,
     emoji: '🩺',
     steps: [['Uygun gün ve saatleri düşün', 2], ['Randevu sistemine gir ya da ara', 5], ['Randevuyu takvime ekle', 2]],
   },
   {
-    match: /spor|yürüyüş|koş|egzersiz|yoga|salon/i,
+    match: /spor|yürüyüş|(?<!\p{L})koş|egzersiz|yoga|salon/iu,
     emoji: '🏃',
     steps: [['Spor kıyafetlerini giy', 3], ['Su şişeni doldur', 1], ['İlk 5 dakikayı yap', 5], ['Kalanını tamamla', 20]],
   },
