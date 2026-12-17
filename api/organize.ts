@@ -1,10 +1,12 @@
 /**
  * Vercel fonksiyonu: POST /api/organize
- * Anahtar Vercel ayarlarında durur (Settings → Environment Variables → ANTHROPIC_API_KEY),
+ * Anahtar Vercel ayarlarında durur (Settings → Environment Variables):
+ *   ANTHROPIC_API_KEY (Claude, paralı) ya da GEMINI_API_KEY (Google Gemini, ücretsiz).
  * siteyi açan kişiler anahtarı hiç görmez.
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { organize, translate, type OrganizeBody, type TranslateBody } from '../server/organize';
+import { GeminiKeyError, organizeGemini, translateGemini } from '../server/gemini';
 
 let client: Anthropic | null = null;
 
@@ -12,7 +14,8 @@ const json = (status: number, data: unknown) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 
 export async function POST(req: Request) {
-  if (!process.env.ANTHROPIC_API_KEY) return json(503, { error: 'Vercel ayarlarında ANTHROPIC_API_KEY yok.' });
+  const gemini = process.env.GEMINI_API_KEY?.trim();
+  if (!process.env.ANTHROPIC_API_KEY && !gemini) return json(503, { error: 'Vercel ayarlarında ANTHROPIC_API_KEY ya da GEMINI_API_KEY yok.' });
 
   let body: OrganizeBody & Partial<TranslateBody>;
   try {
@@ -21,6 +24,18 @@ export async function POST(req: Request) {
     body = JSON.parse(raw || '{}');
   } catch {
     return json(400, { error: 'Geçersiz istek' });
+  }
+
+  // Claude anahtarı yoksa ücretsiz Gemini
+  if (!process.env.ANTHROPIC_API_KEY && gemini) {
+    try {
+      if (body.mode === 'translate') return json(200, await translateGemini(gemini, body as TranslateBody));
+      return json(200, await organizeGemini(gemini, body));
+    } catch (err) {
+      if (err instanceof GeminiKeyError) return json(500, { error: 'Gemini anahtarı geçersiz.' });
+      console.error(err);
+      return json(502, { error: err instanceof Error ? err.message : 'Gemini hatası' });
+    }
   }
 
   try {
