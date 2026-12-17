@@ -34,7 +34,8 @@ export function isStandalone() {
   return window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 }
 
-const supported = () => isWeb && !isServerless() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+// Vercel'de bildirim sunucusu yok (sadece yapay zeka fonksiyonu var)
+const supported = () => isWeb && !isServerless() && !/\.vercel\.app$/i.test(location.hostname) && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
 export function pushStatus(): PushStatus {
   if (!isWeb) return 'unsupported';

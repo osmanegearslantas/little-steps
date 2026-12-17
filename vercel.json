@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npx expo export --platform web --output-dir dist",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/organize.ts": { "maxDuration": 60 }
+  },
+  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+}
