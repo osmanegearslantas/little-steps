@@ -9,6 +9,7 @@ import { dict } from '../i18n';
 import { Platform } from 'react-native';
 import type { Task } from '../types';
 import { isArtifact } from './claudeHost';
+import { isServerless } from './directKey';
 
 export type PushStatus =
   | 'unsupported' // bu tarayıcıda yok
@@ -33,7 +34,7 @@ export function isStandalone() {
   return window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 }
 
-const supported = () => isWeb && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const supported = () => isWeb && !isServerless() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
 export function pushStatus(): PushStatus {
   if (!isWeb) return 'unsupported';

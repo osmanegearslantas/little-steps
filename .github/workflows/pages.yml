@@ -1,0 +1,53 @@
+# Uygulamanın web sürümünü GitHub Pages'e yayınlar (main'e her gönderimde).
+# Pages'te sunucu yoktur: yapay zeka, kullanıcının Ayarlar'dan girdiği anahtarla çalışır.
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Set base path
+        run: |
+          BASE="/${GITHUB_REPOSITORY#*/}"
+          node -e "const fs=require('fs');const j=JSON.parse(fs.readFileSync('app.json'));j.expo.experiments={...(j.expo.experiments||{}),baseUrl:process.argv[1]};fs.writeFileSync('app.json',JSON.stringify(j,null,2))" "$BASE"
+          echo "BASE=$BASE" >> "$GITHUB_ENV"
+      - run: npx expo export --platform web --output-dir dist
+      - name: Fix root paths, SPA fallback
+        run: |
+          sed -i "s#href=\"/icons/#href=\"$BASE/icons/#g; s#href=\"/manifest.webmanifest\"#href=\"$BASE/manifest.webmanifest\"#g" dist/index.html
+          sed -i "s#\"/icons/#\"$BASE/icons/#g; s#\"start_url\": \"/\"#\"start_url\": \"$BASE/\"#; s#\"scope\": \"/\"#\"scope\": \"$BASE/\"#" dist/manifest.webmanifest
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

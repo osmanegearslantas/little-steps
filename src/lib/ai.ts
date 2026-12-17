@@ -6,7 +6,7 @@ import { organizeLocally, splitIntoClauses } from './localOrganizer';
 import { autoReminderAt } from './reminders';
 import { buildOrganizePrompt } from './prompt';
 import { getLang, langInfo, locale } from '../i18n';
-import { GeminiBlockedError, directClient, geminiJson, setLastAiError } from './directKey';
+import { GeminiBlockedError, directClient, geminiJson, isServerless, setLastAiError } from './directKey';
 import { organize as organizeWithClaude, translate as translateWithClaude } from '../../server/organize';
 
 /**
@@ -23,7 +23,7 @@ const API_URL = process.env.EXPO_PUBLIC_API_URL;
 function organizeEndpoint(): string | null {
   if (API_URL) return `${API_URL.replace(/\/$/, '')}/organize`;
   // Dosyadan açılan kurulumsuz sürümde sunucu yok: doğrudan yerel düzenleyici
-  if (Platform.OS === 'web' && typeof location !== 'undefined' && location.protocol === 'file:') return null;
+  if (isServerless()) return null;
   if (Platform.OS === 'web' && !isArtifact()) return '/api/organize';
   return null;
 }

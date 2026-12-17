@@ -14,8 +14,13 @@ const GEMINI_MODEL = 'little-steps/gemini-model';
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
 
 /** Sadece dosyadan açılan web sürümünde: orada sunucu yok, anahtar tarayıcıdan kullanılır */
-export const directKeySupported = () =>
-  Platform.OS === 'web' && typeof location !== 'undefined' && location.protocol === 'file:' && typeof sessionStorage !== 'undefined';
+const isFile = () => Platform.OS === 'web' && typeof location !== 'undefined' && location.protocol === 'file:';
+
+/** Sunucusuz web sürümü: dosyadan açılan HTML ya da GitHub Pages (yapay zeka fonksiyonu yok) */
+export const isServerless = () =>
+  Platform.OS === 'web' && typeof location !== 'undefined' && (location.protocol === 'file:' || /\.github\.io$/i.test(location.hostname));
+
+export const directKeySupported = () => isServerless() && typeof sessionStorage !== 'undefined';
 
 /**
  * HTML'nin yanındaki anahtar.js dosyasına yazılmış anahtar (kullanıcı kendisi yazar).
@@ -41,7 +46,8 @@ function rawFileKey(): string | null {
 }
 
 export function fileKey(): string | null {
-  if (!directKeySupported()) return null;
+  // anahtar.js sadece bilgisayardan açılan kurulumsuz sürümde okunur (yayındaki sitede asla)
+  if (!directKeySupported() || !isFile()) return null;
   const raw = rawFileKey();
   return raw == null ? null : cleanKey(raw);
 }
