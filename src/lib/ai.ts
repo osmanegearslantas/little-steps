@@ -220,12 +220,21 @@ async function runOrganize(transcript: string): Promise<OrganizeResult> {
         const timer = setTimeout(() => controller.abort(), 30000);
         const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: controller.signal });
         clearTimeout(timer);
-        if (res.status >= 400 && res.status < 500 && res.status !== 429) throw Object.assign(new Error(`HTTP ${res.status}`), { final: true });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          // Sunucunun söylediği sebebi al (ör. "Gemini 429: quota…"), ekranda gösterilsin
+          const msg = ((await res.json().catch(() => null)) as { error?: string } | null)?.error;
+          const err = new Error(`HTTP ${res.status}${msg ? `: ${msg}` : ''}`);
+          if (res.status >= 400 && res.status < 500 && res.status !== 429) throw Object.assign(err, { final: true });
+          throw err;
+        }
         const raw = await res.json();
-        if (Array.isArray((raw as { tasks?: unknown })?.tasks)) return finalize(raw, transcript, 'ai');
+        if (Array.isArray((raw as { tasks?: unknown })?.tasks)) {
+          setLastAiError('');
+          return finalize(raw, transcript, 'ai');
+        }
         throw new Error('Beklenmeyen cevap');
       } catch (e) {
+        setLastAiError(e);
         console.warn(`[organize] deneme ${attempt} başarısız`, e);
         if ((e as { final?: boolean }).final) break;
         if (attempt === 1) await minDelay(800);

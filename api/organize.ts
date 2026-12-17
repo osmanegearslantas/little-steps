@@ -50,3 +50,32 @@ export async function POST(req: Request) {
     return json(500, { error: err instanceof Error ? err.message : 'Bilinmeyen hata' });
   }
 }
+
+/**
+ * Kontrol sayfası: tarayıcıda /api/organize açılınca hangi anahtarın ayarlı olduğunu
+ * (anahtarın kendisini değil) ve küçük bir deneme isteğinin sonucunu gösterir.
+ */
+export async function GET() {
+  const claude = !!process.env.ANTHROPIC_API_KEY;
+  const gemini = process.env.GEMINI_API_KEY?.trim();
+  const out: Record<string, unknown> = {
+    ANTHROPIC_API_KEY: claude ? 'var' : 'yok',
+    GEMINI_API_KEY: gemini ? `var (${gemini.length} karakter)` : 'yok',
+  };
+  try {
+    if (claude) {
+      client ??= new Anthropic();
+      const r = await organize(client as never, { text: 'yarın faturayı öde', language: 'Turkish' });
+      out.deneme = Array.isArray((r as { tasks?: unknown }).tasks) ? 'ÇALIŞIYOR ✅' : r;
+    } else if (gemini) {
+      const r = await organizeGemini(gemini, { text: 'yarın faturayı öde', language: 'Turkish' });
+      out.deneme = Array.isArray((r as { tasks?: unknown }).tasks) ? 'ÇALIŞIYOR ✅' : r;
+    } else {
+      out.deneme = 'Anahtar yok: Vercel → Settings → Environment Variables → GEMINI_API_KEY ekle, sonra Redeploy.';
+    }
+  } catch (e) {
+    out.deneme = 'HATA ❌';
+    out.sebep = e instanceof Error ? e.message : String(e);
+  }
+  return new Response(JSON.stringify(out, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+}
