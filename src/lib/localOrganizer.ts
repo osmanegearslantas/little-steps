@@ -17,12 +17,12 @@ const TEMPLATES: Template[] = [
     steps: [['Ödeme uygulamasını ya da siteyi aç', 2], ['Tutarı ve son tarihi kontrol et', 3], ['Ödemeyi yap', 5], ['Dekontu kaydet', 2]],
   },
   {
-    match: /(?<!\p{L})ara(y[aı]|ma[mk]|dı|sam|ma(?!\p{L}))|telefon/iu,
+    match: /(?<!\p{L})ara(y[aı]|ma[mk]|dı|sam|ma)?(?!\p{L})|(?<!\p{L})ara(y[aı]|ma[mk])|telefon/iu,
     emoji: '📞',
     steps: [['Sessiz bir köşe bul', 2], ['Konuşacağın 2 maddeyi not al', 3], ['Numarayı çevir', 1], ['Çıkan sonucu kısaca not et', 2]],
   },
   {
-    match: /market|alışveriş|satın al|sipariş|(?<!\p{L})al(mam|mak|ayım|malıyım|acağım)?(?!\p{L})/iu,
+    match: /market|alışveriş|satın al|sipariş|(?<!randevu\s)(?<!\p{L})al(mam|mak|ayım|malıyım|acağım)?(?!\p{L})/iu,
     emoji: '🛒',
     steps: [['Dolaba ve mutfağa hızlıca bak', 3], ['Eksikleri telefona listele', 4], ['Markete git ya da online sipariş ver', 20], ['Aldıklarını yerleştir', 8]],
   },
@@ -64,7 +64,7 @@ const DEFAULT: Omit<Template, 'match'> = {
 };
 
 const FILLERS = /(^|\s)(şey|yani|hmm+|ıı+|eee+|işte|aslında|galiba|herhalde|falan|filan)(?=[\s,.]|$)/gi;
-const NEED = /\s*(lazım|gerek(iyor)?|gerekli|olmalıyım|etmeliyim|yapmalıyım|unutmamalıyım|unutmayayım)\.?$/i;
+const NEED = /\s*(lazım|gerek(iyor)?|gerekli|şart|istiyorum|istiyom|olmalıyım|etmeliyim|yapmalıyım|unutmamalıyım|unutmayayım)\.?$/i;
 
 const DAY_NAMES: Record<string, number> = {
   pazar: 0, pazartesi: 1, salı: 2, sali: 2, çarşamba: 3, carsamba: 3, perşembe: 4, persembe: 4, cuma: 5, cumartesi: 6,
@@ -120,11 +120,17 @@ function detectPriority(text: string, due: string | null, now: Date): Priority {
 function toImperative(t: string) {
   const words = t.split(' ');
   const last = words[words.length - 1];
-  let v = last
-    .replace(/m[ae]l[ıi]y[ıi]m$/i, '')
-    .replace(/y?[ae]ca[ğk][ıi]m$/i, '')
-    .replace(/y?[ae]ce[ğk]im$/i, '')
-    .replace(/m[ae]m$/i, '');
+  const keepNoun = /^(yemek|ekmek|kaymak|çakmak|parmak|kıymak|ilaç)$/i.test(last);
+  let v = keepNoun
+    ? last
+    : last
+        .replace(/m[ae]l[ıi]y[ıi]m$/i, '')
+        .replace(/y?[ae]ca[ğk][ıi]m$/i, '')
+        .replace(/y?[ae]ce[ğk]im$/i, '')
+        .replace(/y?[ae]c[ae]k$/i, '')
+        .replace(/y?[aeıiuü]?c[ae]m$/i, '')
+        .replace(/y?[ıiuü]p$/i, '')
+        .replace(/m[ae][mk]$/i, '');
   if (v !== last && /d$/.test(v) && /(gid|ed)$/i.test(v)) v = v.slice(0, -1) + 't';
   if (v.length < 2) return t;
   words[words.length - 1] = v;
@@ -143,16 +149,62 @@ function cleanTitle(raw: string) {
   return t.charAt(0).toLocaleUpperCase('tr') + t.slice(1);
 }
 
+// Bir görevin bittiğini gösteren fiil sonları: "yapacağım", "yapacam", "gidicem", "toplamalıyım", "istiyorum", "lazım"…
+const CLAUSE_END =
+  /^(.{2,}(m[ae]l[ıi]y[ıi]m|[ae]ca[ğk][ıi]m|[ae]ce[ğk]im|[aeıiuü]?c[ae]m|[ae]c[ae]k)|istiyorum|istiyom|lazım|gerekiyor|gerek|şart)$/i;
+// "okuyup", "toplayıp": ardından yeni bir iş gelir ("gidip/gelip" genelde aynı işin parçası: "gidip ekmek al")
+const CONVERB = /^.{2,}[ıiuü]p$/i;
+const CONVERB_KEEP = /^(gidip|gelip|kalkıp|oturup|dönüp|girip|çıkıp)$/i;
+// "çalışmak ve markete gitmek", "randevu almam ve maile bakmam": "ve" iki işi ayırır
+const BEFORE_VE = /^.{2,}(m[ae]k|m[ae]m|m[ae]y[ıi]|m[ae]s[ıi]|m[ae]n[ıi]|[ıiuü]p)$/i;
+// Emir kipiyle sıralananlar: "faturayı öde annemi ara", "çamaşırları yıka bulaşıkları yıka"
+const IMPERATIVE = new Set(
+  ('öde ara yıka al git gel yap topla oku çalış bak temizle hazırla gönder bitir ye uyu ver getir götür düzenle ' +
+    'ütüle süpür dök pişir ısmarla yolla ödet bul doldur kaydol başvur yürü izle dinle tekrarla ezberle çöz ' +
+    'yatır çek öğren planla ayarla kur ekle sor söyle anlat hallet et').split(' '),
+);
+const COMMENT_START = /^(çünkü|zaten|çok|cok|ki|hem|yoksa|diye|artık)$/i;
+const NOT_AFTER_IMPERATIVE = /^(lazım|gerek|gerekiyor|istiyorum|şart|ve|da|de)$/i;
+
 export function splitIntoClauses(text: string): string[] {
-  return text
+  const prepared = text
     .replace(/\n+/g, '. ')
-    // "...toplamalıyım ve sunumu hazırlamam gerek" → iki ayrı görev
-    .replace(/(m[ae]l[ıi]y[ıi]m|[ae]ca[ğk][ıi]m|[ae]ce[ğk]im|lazım|gerek(iyor)?)\s+ve\s+/gi, '$1. ')
-    // Noktalama olmadan söylenenler: "...ödemem lazım cuma annemi arayacağım" → iki ayrı görev
-    .replace(/(m[ae]l[ıi]y[ıi]m|[ae]ca[ğk][ıi]m|[ae]ce[ğk]im|lazım|gerekiyor|gerek|istiyorum)\s+(?=\p{L})/giu, '$1. ')
-    .split(/[.!?;]+|,\s*(?:ve\s+)?(?:sonra|bir de|ayrıca)\s+|\s+(?:ve sonra|ondan sonra|daha sonra|bir de|bide|ayrıca)\s+/i)
-    .map((s) => s.trim())
-    .filter((s) => s.split(/\s+/).length >= 2);
+    .split(/[.!?;]+|,\s*(?:ve\s+)?(?:sonra|bir de|ayrıca)\s+|,\s+|\s+(?:ve sonra|ondan sonra|daha sonra|sonra da|sonra|bir de|bide|bi de|ayrıca|ama|fakat|ancak)\s+/i);
+  const out: string[] = [];
+  for (const part of prepared) {
+    const words = part.trim().split(/\s+/).filter(Boolean);
+    let cur: string[] = [];
+    const flush = () => {
+      if (cur.length) out.push(cur.join(' '));
+      cur = [];
+    };
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      const low = w.toLocaleLowerCase('tr');
+      const next = words[i + 1]?.toLocaleLowerCase('tr');
+      const prev = cur[cur.length - 1]?.toLocaleLowerCase('tr') ?? '';
+      if (low === 've' && cur.length && (BEFORE_VE.test(prev) || CLAUSE_END.test(prev)) && next) {
+        flush(); // "ve" bırakılır
+        continue;
+      }
+      cur.push(w);
+      if (!next) break;
+      if (CLAUSE_END.test(low) && !/^(ve|lazım|gerek|gerekiyor)$/.test(next)) flush();
+      else if (CONVERB.test(low) && !CONVERB_KEEP.test(low) && cur.length >= 2) flush();
+      else if (IMPERATIVE.has(low) && cur.length >= 2 && !NOT_AFTER_IMPERATIVE.test(next)) flush();
+    }
+    flush();
+  }
+  // Görev olmayan açıklamaları at: "çünkü sınav var", "çok dağınık", "bugün çok yorgunum"
+  const isComment = (seg: string) => {
+    const ws = seg.toLocaleLowerCase('tr').split(/\s+/);
+    const last = ws[ws.length - 1];
+    if (CLAUSE_END.test(last) || IMPERATIVE.has(last) || /^.{2,}m[ae]k$/.test(last)) return false;
+    return COMMENT_START.test(ws[0]) || /^.{3,}[ıiuü]m$/.test(last) || /^(var|yok|değil)$/.test(last);
+  };
+  const clauses = out.map((s) => s.trim()).filter((s) => s.split(/\s+/).length >= 2);
+  const tasks = clauses.filter((c) => !isComment(c));
+  return tasks.length ? tasks : clauses;
 }
 
 export function organizeLocally(transcript: string, now = new Date()): DraftTask[] {
