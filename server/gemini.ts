@@ -5,14 +5,14 @@
 import { SYSTEM_PROMPT, TRANSLATE_SYSTEM, type OrganizeBody, type TranslateBody } from './organize';
 
 const API = 'https://generativelanguage.googleapis.com/v1beta';
-// Sırayla denenir: biri yoksa ya da kotası dolduysa sonrakine geçilir
 // Sırayla denenir: biri yoksa ya da kotası dolduysa sonrakine geçilir.
-// 2.5 Flash "düşünme" kapalıyken hızlı ve yeterince iyi: önce o.
+// "Lite" modeller düşünmeden cevap verir: görevleri bölmek için hızlı ve yeterli (1–2 sn).
+// (Google, 2.5 modellerini yeni kullanıcılara kapattı; gemini-flash-latest ise 20 sn'den uzun düşünebiliyor.)
 const MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat([
-  'gemini-2.5-flash',
-  'gemini-flash-latest',
-  'gemini-2.5-flash-lite',
+  'gemini-3.5-flash-lite',
   'gemini-flash-lite-latest',
+  'gemini-flash-latest',
+  'gemini-2.5-flash',
 ]);
 /** Bu sunucu örneğinde en son çalışan model: bir dahaki istekte önce o denenir */
 let preferred: string | null = null;
@@ -67,7 +67,11 @@ async function call(key: string, system: string, user: string, schema: object): 
           responseMimeType: 'application/json',
           responseSchema: schema,
           // Görevleri bölmek için "düşünme" gerekmiyor: kapatınca cevap birkaç saniyede gelir
-          ...(/2\.5-flash/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+          ...(/2\.5-flash/.test(model)
+            ? { thinkingConfig: { thinkingBudget: 0 } }
+            : /lite/.test(model)
+              ? {}
+              : { thinkingConfig: { thinkingLevel: 'low' } }),
         },
       }),
       signal: AbortSignal.timeout(20000),
