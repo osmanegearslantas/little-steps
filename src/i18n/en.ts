@@ -193,6 +193,7 @@ export const en: Dict = {
     denied: 'Microphone access wasn’t allowed. Turn it on to keep talking; for now you can type.',
     noSpeechWeb: 'This browser has no speech recognition. Open it in Safari on iPhone or Chrome on a computer, or type instead.',
     noSpeechDevice: 'Speech recognition isn’t available on this device. You can type instead.',
+    iosHelp: "On iPhone: turn on Siri / Dictation (Settings → General → Keyboard → Enable Dictation). Then Settings → Safari → Microphone → Allow. Open the link directly in Safari, not inside WhatsApp/Instagram.",
     hint: 'Order doesn’t matter. Say it all and I’ll handle the rest.',
     placeholder: 'E.g. I need to pay the bill tomorrow, I’ll call mom on Friday…',
     tipsHead: 'You could say things like:',

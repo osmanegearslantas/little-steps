@@ -271,6 +271,7 @@ export const tr = {
     denied: 'Mikrofon izni verilmedi. İzni açınca konuşarak devam edebilirsin; şimdilik yazabilirsin.',
     noSpeechWeb: 'Bu tarayıcıda ses tanıma yok. iPhone’da Safari ile, bilgisayarda Chrome ile aç ya da yazarak devam et.',
     noSpeechDevice: 'Bu cihazda ses tanıma kullanılamıyor. Yazarak devam edebilirsin.',
+    iosHelp: "iPhone'da: Ayarlar → Siri → “Siri'ye sor” / Dikte'yi aç (Ayarlar → Genel → Klavye → Dikte). Sonra Ayarlar → Safari → Mikrofon → İzin Ver. Linki WhatsApp/Instagram içinden değil, doğrudan Safari'de aç.",
     hint: 'Sırası, düzeni önemli değil. Hepsini söyle, gerisini ben hallederim.',
     placeholder: 'Örn: Yarın faturayı ödemem lazım, cuma annemi arayacağım…',
     tipsHead: 'Şöyle şeyler söyleyebilirsin:',

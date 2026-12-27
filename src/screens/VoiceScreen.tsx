@@ -207,6 +207,9 @@ export default function VoiceScreen() {
                 : t.voice.hint}
           </Text>
           {denied && <PermissionHelp canAskAgain={speech.canAskAgain} />}
+          {blocked && Platform.OS === 'web' && typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent) && (
+            <Text style={[styles.subtitle, { marginTop: 8 }]}>📱 {t.voice.iosHelp}</Text>
+          )}
 
           {/* Transcript */}
           <View style={styles.transcriptCard}>

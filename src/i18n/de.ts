@@ -193,6 +193,7 @@ export const de: Dict = {
     denied: 'Mikrofon nicht erlaubt. Schalte es ein, um zu sprechen; bis dahin kannst du tippen.',
     noSpeechWeb: 'Dieser Browser hat keine Spracherkennung. Öffne die App in Safari (iPhone) oder Chrome (Computer) oder tippe.',
     noSpeechDevice: 'Spracherkennung ist auf diesem Gerät nicht verfügbar. Du kannst tippen.',
+    iosHelp: "Auf dem iPhone: Siri / Diktierfunktion einschalten (Einstellungen → Allgemein → Tastatur → Diktierfunktion). Dann Einstellungen → Safari → Mikrofon → Erlauben. Öffne den Link direkt in Safari, nicht in WhatsApp/Instagram.",
     hint: 'Die Reihenfolge ist egal. Sag alles, den Rest mache ich.',
     placeholder: 'z. B. Morgen muss ich die Rechnung zahlen, Freitag rufe ich Mama an…',
     tipsHead: 'Du kannst zum Beispiel sagen:',

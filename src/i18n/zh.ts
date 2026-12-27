@@ -190,6 +190,7 @@ export const zh: Dict = {
     denied: '没有获得麦克风权限。开启后就能说话；现在可以先打字。',
     noSpeechWeb: '此浏览器不支持语音识别。请在 iPhone 的 Safari 或电脑的 Chrome 中打开，或改用打字。',
     noSpeechDevice: '此设备无法使用语音识别。你可以打字。',
+    iosHelp: "在 iPhone 上：打开 Siri / 听写（设置 → 通用 → 键盘 → 启用听写）。然后 设置 → Safari → 麦克风 → 允许。请直接在 Safari 中打开链接，不要在 WhatsApp/Instagram 里打开。",
     hint: '顺序不重要。全部说出来，剩下的交给我。',
     placeholder: '例如：明天要交电费，周五给妈妈打电话…',
     tipsHead: '你可以这样说：',

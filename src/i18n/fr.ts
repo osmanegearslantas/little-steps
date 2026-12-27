@@ -193,6 +193,7 @@ export const fr: Dict = {
     denied: 'Le micro n’a pas été autorisé. Active-le pour parler ; en attendant tu peux écrire.',
     noSpeechWeb: 'Ce navigateur n’a pas de reconnaissance vocale. Ouvre l’app dans Safari (iPhone) ou Chrome (ordinateur), ou écris.',
     noSpeechDevice: 'La reconnaissance vocale n’est pas disponible sur cet appareil. Tu peux écrire.',
+    iosHelp: "Sur iPhone : active Siri / Dictée (Réglages → Général → Clavier → Activer Dictée). Puis Réglages → Safari → Micro → Autoriser. Ouvre le lien directement dans Safari, pas dans WhatsApp/Instagram.",
     hint: 'L’ordre n’a pas d’importance. Dis tout, je m’occupe du reste.',
     placeholder: 'Ex. : Demain je dois payer la facture, vendredi j’appelle maman…',
     tipsHead: 'Tu peux dire par exemple :',

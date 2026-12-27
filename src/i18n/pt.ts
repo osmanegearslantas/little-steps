@@ -193,6 +193,7 @@ export const pt: Dict = {
     denied: 'O microfone não foi permitido. Ative-o para falar; por enquanto você pode digitar.',
     noSpeechWeb: 'Este navegador não tem reconhecimento de voz. Abra no Safari (iPhone) ou Chrome (computador), ou digite.',
     noSpeechDevice: 'O reconhecimento de voz não está disponível neste aparelho. Você pode digitar.',
+    iosHelp: "No iPhone: ative a Siri / Ditado (Ajustes → Geral → Teclado → Ativar Ditado). Depois Ajustes → Safari → Microfone → Permitir. Abra o link direto no Safari, não dentro do WhatsApp/Instagram.",
     hint: 'A ordem não importa. Fale tudo que eu cuido do resto.',
     placeholder: 'Ex.: Amanhã preciso pagar a conta, sexta vou ligar para minha mãe…',
     tipsHead: 'Você pode dizer coisas como:',
