@@ -16,7 +16,7 @@ const MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).conc
 ]);
 /** Bu sunucu örneğinde en son çalışan model: bir dahaki istekte önce o denenir */
 let preferred: string | null = null;
-export const lastGemini = { model: '', ms: 0 };
+export const lastGemini = { model: '', ms: 0, failed: [] as string[] };
 const SAFETY = ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map(
   (category) => ({ category, threshold: 'BLOCK_NONE' }),
 );
@@ -52,6 +52,7 @@ export class GeminiKeyError extends Error {}
 
 async function call(key: string, system: string, user: string, schema: object): Promise<unknown> {
   let lastError = 'Gemini cevap vermedi';
+  lastGemini.failed = [];
   const order = preferred ? [preferred, ...MODELS.filter((m) => m !== preferred)] : MODELS;
   for (const model of order) {
     const t0 = Date.now();
@@ -72,6 +73,7 @@ async function call(key: string, system: string, user: string, schema: object): 
       signal: AbortSignal.timeout(20000),
     }).catch((e) => {
       lastError = `Gemini ${model}: ${e instanceof Error ? e.message : e}`;
+      lastGemini.failed.push(`${model} (${Date.now() - t0} ms): ${lastError}`.slice(0, 200));
       return null;
     });
     if (!res) continue;
@@ -82,6 +84,7 @@ async function call(key: string, system: string, user: string, schema: object): 
     } | null;
     if (!res.ok) {
       lastError = `Gemini ${res.status}: ${j?.error?.message ?? ''}`.slice(0, 300);
+      lastGemini.failed.push(`${model} (${Date.now() - t0} ms): ${lastError}`.slice(0, 200));
       if (res.status === 400 || res.status === 401 || res.status === 403) {
         if (/api key|permission|unauthori/i.test(lastError)) throw new GeminiKeyError(lastError);
       }

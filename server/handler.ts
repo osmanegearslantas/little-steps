@@ -73,6 +73,7 @@ export async function handleGet() {
       out.deneme = Array.isArray((r as { tasks?: unknown }).tasks) ? 'ÇALIŞIYOR ✅' : r;
       out.model = lastGemini.model;
       out.sure = `${((Date.now() - t0) / 1000).toFixed(1)} sn`;
+      if (lastGemini.failed.length) out.atlanan = lastGemini.failed;
     } else {
       out.deneme = 'Anahtar yok: sunucu ayarlarına (Environment variables) GEMINI_API_KEY ekle, sonra yeniden yayınla.';
     }
