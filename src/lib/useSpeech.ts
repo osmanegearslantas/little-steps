@@ -45,6 +45,8 @@ let engineListener: EngineListener | null = null;
 let engineQueue: EngineEvent[] = [];
 let engineState: 'idle' | 'starting' | 'listening' = 'idle';
 let wantListening = false;
+/** Bu dinleme süresince motor en az bir kez gerçekten başladı mı (iPhone: kendiliğinden yeniden başlatma reddi izin reddi değildir) */
+let startedThisRun = false;
 let subscribed = false;
 let idleWaiters: (() => void)[] = [];
 
@@ -79,7 +81,10 @@ function beginEngine() {
 function ensureSubscribed() {
   if (subscribed || !Speech) return;
   subscribed = true;
-  Speech.addListener('start', () => emit({ kind: 'state', state: 'listening' }));
+  Speech.addListener('start', () => {
+    startedThisRun = true;
+    emit({ kind: 'state', state: 'listening' });
+  });
   Speech.addListener('result', (e: ExpoSpeechRecognitionResultEvent) => {
     const text = e.results[0]?.transcript ?? '';
     emit({ kind: e.isFinal ? 'final' : 'partial', text });
@@ -88,7 +93,9 @@ function ensureSubscribed() {
     if (e.error === 'no-speech' || e.error === 'aborted') return; // sessizlik normal
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
       wantListening = false;
-      emit({ kind: 'state', state: 'idle', reason: 'not_granted' });
+      // iPhone Safari, dokunuş olmadan yeniden başlatmayı reddeder: daha önce dinlediysek bu izin reddi değil,
+      // sadece duraklama. Kişi mikrofona tekrar dokunarak devam eder.
+      emit({ kind: 'state', state: 'idle', reason: startedThisRun ? 'stopped' : 'not_granted' });
       return;
     }
     emit({ kind: 'error', message: e.message || e.error });
@@ -102,7 +109,7 @@ function ensureSubscribed() {
           beginEngine();
         } catch {
           wantListening = false;
-          emit({ kind: 'state', state: 'idle', reason: 'error' });
+          emit({ kind: 'state', state: 'idle', reason: 'stopped' });
         }
       }, 150);
       return;
@@ -124,6 +131,7 @@ function engineStart() {
   ensureSubscribed();
   engineQueue = [];
   wantListening = true;
+  startedThisRun = false;
   engineState = 'starting';
   beginEngine();
 }
