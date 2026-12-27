@@ -8,6 +8,7 @@ export const zhMood: MoodDict = {
   signature: '最了解你的人——\n你自己 💛',
   another: '换一封信',
   start: '我准备好了，开始吧',
+  screenTitle: 'Future Me',
   opening: '你有一封信 💌',
   labels: {
     unmotivated: '完全不想做',

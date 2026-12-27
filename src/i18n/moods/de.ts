@@ -8,6 +8,7 @@ export const deMood: MoodDict = {
   signature: 'Von der Person, die dich am besten kennt:\ndir selbst 💛',
   another: 'Ein anderer Brief',
   start: 'Ich bin bereit, los geht’s',
+  screenTitle: 'Future Me',
   opening: 'Du hast einen Brief 💌',
   labels: {
     unmotivated: 'Total unmotiviert',

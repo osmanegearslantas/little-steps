@@ -8,6 +8,7 @@ export const itMood: MoodDict = {
   signature: 'Da chi ti conosce meglio,\ntu 💛',
   another: 'Un’altra lettera',
   start: 'Sono pronto, iniziamo',
+  screenTitle: 'Future Me',
   opening: 'Hai una lettera 💌',
   labels: {
     unmotivated: 'Molto demotivato',

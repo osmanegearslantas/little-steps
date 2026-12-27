@@ -8,6 +8,7 @@ export const enMood: MoodDict = {
   signature: 'From the one who knows you best,\nyou 💛',
   another: 'Another letter',
   start: 'I’m ready, let’s start',
+  screenTitle: 'Future Me',
   opening: 'You’ve got a letter 💌',
   labels: {
     unmotivated: 'Really unmotivated',

@@ -8,6 +8,7 @@ export const esMood: MoodDict = {
   signature: 'De quien mejor te conoce,\ntú 💛',
   another: 'Otra carta',
   start: 'Estoy listo, empecemos',
+  screenTitle: 'Future Me',
   opening: 'Tienes una carta 💌',
   labels: {
     unmotivated: 'Muy desmotivado',

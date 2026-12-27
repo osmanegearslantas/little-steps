@@ -36,7 +36,7 @@ export function MoodCheck({ taskTitle, onDone, onClose }: { taskTitle: string; o
         <PressableScale onPress={mood ? () => setMood(null) : onClose} style={styles.iconBtn} accessibilityLabel={mood ? t.common.back : t.common.close}>
           {mood ? <Text style={styles.backArrow}>‹</Text> : <CloseIcon />}
         </PressableScale>
-        <Text style={font.h3}>{t.focus.title}</Text>
+        <Text style={font.h3}>{m.screenTitle}</Text>
         <View style={{ width: 44 }} />
       </View>
 

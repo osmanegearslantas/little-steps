@@ -39,6 +39,8 @@ export type MoodDict = {
   signature: string;
   another: string;
   start: string;
+  /** Duygu sorusu ve mektup ekranının başlığı */
+  screenTitle: string;
   opening: string;
   labels: Record<Mood, string>;
   letters: Record<Mood, [string, string, string]>;
@@ -52,6 +54,7 @@ export const trMood: MoodDict = {
   signature: 'Seni en iyi tanıyan,\nkendin 💛',
   another: 'Başka bir mektup',
   start: 'Hazırım, başlayalım',
+  screenTitle: 'Future Me',
   opening: 'Sana bir mektup var 💌',
   labels: {
     unmotivated: 'Çok isteksiz',

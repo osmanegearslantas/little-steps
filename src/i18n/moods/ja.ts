@@ -8,6 +8,7 @@ export const jaMood: MoodDict = {
   signature: 'あなたをいちばんよく知っている\nあなた自身より 💛',
   another: '別の手紙',
   start: '準備OK、はじめよう',
+  screenTitle: 'Future Me',
   opening: '手紙が届いたよ 💌',
   labels: {
     unmotivated: 'まったくやる気が出ない',
