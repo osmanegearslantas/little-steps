@@ -8,7 +8,7 @@ export const ptMood: MoodDict = {
   signature: 'De quem mais te conhece,\nvocê 💛',
   another: 'Outra carta',
   start: 'Estou pronto, vamos começar',
-  screenTitle: 'Future Me',
+  screenTitle: 'Meu eu do futuro',
   opening: 'Você recebeu uma carta 💌',
   labels: {
     unmotivated: 'Muito desmotivado',

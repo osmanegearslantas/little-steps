@@ -54,7 +54,7 @@ export const trMood: MoodDict = {
   signature: 'Seni en iyi tanıyan,\nkendin 💛',
   another: 'Başka bir mektup',
   start: 'Hazırım, başlayalım',
-  screenTitle: 'Future Me',
+  screenTitle: 'Gelecekteki Ben',
   opening: 'Sana bir mektup var 💌',
   labels: {
     unmotivated: 'Çok isteksiz',

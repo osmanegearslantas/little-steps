@@ -8,7 +8,7 @@ export const ruMood: MoodDict = {
   signature: 'От того, кто знает тебя лучше всех, —\nот тебя 💛',
   another: 'Другое письмо',
   start: 'Я готов, начинаем',
-  screenTitle: 'Future Me',
+  screenTitle: 'Я из будущего',
   opening: 'Тебе письмо 💌',
   labels: {
     unmotivated: 'Совсем нет желания',
