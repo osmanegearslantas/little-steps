@@ -80,7 +80,7 @@ export function PlanList({ plan, onReminderChange }: { plan: OrganizeResult; onR
         <Text style={styles.localNote}>
           {L.plan.offline}
           {directKeySupported() && !getDirectKey() ? `\n✨ ${L.aiKey.hint}` : ''}
-          {(directKeySupported() ? !!getDirectKey() : !isArtifact()) && lastAiError() ? `\n⚠️ ${reasonOf(lastAiError()) === "quota" ? L.aiKey.why.quota : L.aiKey.failed} (${lastAiError()})` : ''}
+          {(directKeySupported() ? !!getDirectKey() : !isArtifact()) && lastAiError() ? `\n⚠️ ${reasonOf(lastAiError()) === "quota" ? `${L.aiKey.why.quota} ` : directKeySupported() ? `${L.aiKey.failed} ` : ""}(${lastAiError()})` : ''}
         </Text>
       )}
       {plan.tasks.map((t, ti) => {
