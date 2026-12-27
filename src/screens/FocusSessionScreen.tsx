@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { goBack } from '../lib/goBack';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -99,13 +100,13 @@ export default function FocusSessionScreen() {
     setTimeout(() => setPhase('celebrate'), HARVEST_MS);
   }, [task, completeTask]);
 
-  const exit = () => router.back();
+  const exit = () => goBack();
 
   if (!task) {
     return (
       <View style={[styles.center, { flex: 1, padding: 24 }]}>
         <Text style={font.h3}>{t.focus.notFound}</Text>
-        <Button title={t.common.goBack} onPress={() => router.back()} style={{ marginTop: 16, minWidth: 180 }} />
+        <Button title={t.common.goBack} onPress={() => goBack()} style={{ marginTop: 16, minWidth: 180 }} />
       </View>
     );
   }

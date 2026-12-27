@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { goBack } from '../lib/goBack';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -107,7 +108,7 @@ export default function VoiceScreen() {
       <LinearGradient colors={[colors.night, '#4A3A6B']} style={{ flex: 1 }}>
         <View style={[styles.wrap, { paddingTop: insets.top + 12, paddingBottom: bottomInset + 16 }]}>
           <View style={styles.topBar}>
-            <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel={t.common.close}>
+            <PressableScale onPress={() => goBack()} style={styles.iconBtn} accessibilityLabel={t.common.close}>
               <CloseIcon color="#fff" />
             </PressableScale>
             <View style={styles.timer}>
@@ -178,7 +179,7 @@ export default function VoiceScreen() {
         <View style={[styles.wrap, { paddingTop: insets.top + 12, paddingBottom: bottomInset + 20 }]}>
           {/* Top bar */}
           <View style={styles.topBar}>
-            <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel={t.common.close}>
+            <PressableScale onPress={() => goBack()} style={styles.iconBtn} accessibilityLabel={t.common.close}>
               <CloseIcon color="#fff" />
             </PressableScale>
             <View style={styles.timer}>

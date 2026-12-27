@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { goBack } from '../lib/goBack';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,7 +25,7 @@ export default function ProfileScreen() {
     if (!draft.trim()) return;
     setName(draft);
     setSaved(true);
-    setTimeout(() => router.back(), 600);
+    setTimeout(() => goBack(), 600);
   };
 
   return (
@@ -34,7 +35,7 @@ export default function ProfileScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.topBar}>
-          <PressableScale onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel={t.common.close}>
+          <PressableScale onPress={() => goBack()} style={styles.iconBtn} accessibilityLabel={t.common.close}>
             <CloseIcon />
           </PressableScale>
           <Text style={font.h3}>{t.profile.title}</Text>

@@ -6,7 +6,7 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { organize, translate, type OrganizeBody, type TranslateBody } from './organize';
-import { GeminiKeyError, organizeGemini, translateGemini } from './gemini';
+import { GeminiKeyError, lastGemini, organizeGemini, translateGemini } from './gemini';
 
 let client: Anthropic | null = null;
 
@@ -68,8 +68,11 @@ export async function handleGet() {
       const r = await organize(client as never, { text: 'yarın faturayı öde', language: 'Turkish' });
       out.deneme = Array.isArray((r as { tasks?: unknown }).tasks) ? 'ÇALIŞIYOR ✅' : r;
     } else if (gemini) {
+      const t0 = Date.now();
       const r = await organizeGemini(gemini, { text: 'yarın faturayı öde', language: 'Turkish' });
       out.deneme = Array.isArray((r as { tasks?: unknown }).tasks) ? 'ÇALIŞIYOR ✅' : r;
+      out.model = lastGemini.model;
+      out.sure = `${((Date.now() - t0) / 1000).toFixed(1)} sn`;
     } else {
       out.deneme = 'Anahtar yok: sunucu ayarlarına (Environment variables) GEMINI_API_KEY ekle, sonra yeniden yayınla.';
     }

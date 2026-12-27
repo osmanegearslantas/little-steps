@@ -6,12 +6,17 @@ import { SYSTEM_PROMPT, TRANSLATE_SYSTEM, type OrganizeBody, type TranslateBody 
 
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 // Sırayla denenir: biri yoksa ya da kotası dolduysa sonrakine geçilir
+// Sırayla denenir: biri yoksa ya da kotası dolduysa sonrakine geçilir.
+// 2.5 Flash "düşünme" kapalıyken hızlı ve yeterince iyi: önce o.
 const MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat([
-  'gemini-flash-latest',
   'gemini-2.5-flash',
-  'gemini-flash-lite-latest',
+  'gemini-flash-latest',
   'gemini-2.5-flash-lite',
+  'gemini-flash-lite-latest',
 ]);
+/** Bu sunucu örneğinde en son çalışan model: bir dahaki istekte önce o denenir */
+let preferred: string | null = null;
+export const lastGemini = { model: '', ms: 0 };
 const SAFETY = ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map(
   (category) => ({ category, threshold: 'BLOCK_NONE' }),
 );
@@ -47,7 +52,9 @@ export class GeminiKeyError extends Error {}
 
 async function call(key: string, system: string, user: string, schema: object): Promise<unknown> {
   let lastError = 'Gemini cevap vermedi';
-  for (const model of MODELS) {
+  const order = preferred ? [preferred, ...MODELS.filter((m) => m !== preferred)] : MODELS;
+  for (const model of order) {
+    const t0 = Date.now();
     const res = await fetch(`${API}/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -55,10 +62,19 @@ async function call(key: string, system: string, user: string, schema: object): 
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: user }] }],
         safetySettings: SAFETY,
-        generationConfig: { responseMimeType: 'application/json', responseSchema: schema },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: schema,
+          // Görevleri bölmek için "düşünme" gerekmiyor: kapatınca cevap birkaç saniyede gelir
+          ...(/2\.5-flash/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        },
       }),
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(20000),
+    }).catch((e) => {
+      lastError = `Gemini ${model}: ${e instanceof Error ? e.message : e}`;
+      return null;
     });
+    if (!res) continue;
     const j = (await res.json().catch(() => null)) as {
       error?: { message?: string };
       promptFeedback?: { blockReason?: string };
@@ -81,6 +97,9 @@ async function call(key: string, system: string, user: string, schema: object): 
       lastError = 'Gemini boş cevap verdi';
       continue;
     }
+    preferred = model;
+    lastGemini.model = model;
+    lastGemini.ms = Date.now() - t0;
     return JSON.parse(text.slice(a, b + 1));
   }
   throw new Error(lastError);
