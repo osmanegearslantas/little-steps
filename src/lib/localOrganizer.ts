@@ -90,7 +90,7 @@ function detectDue(text: string, now: Date): string | null {
   // En uzun eşleşme önce (pazartesi > pazar, cumartesi > cuma)
   const names = Object.keys(DAY_NAMES).sort((a, b) => b.length - a.length);
   for (const name of names) {
-    if (new RegExp(`(^|\\s)${name}`).test(t)) {
+    if (new RegExp(`(^|\\s)${name}((ya|ye)?(?!\\p{L})|'| günü)`, 'u').test(t)) {
       const target = DAY_NAMES[name];
       const add = (target - d.getDay() + 7) % 7 || 7;
       d.setDate(d.getDate() + add);
@@ -101,11 +101,19 @@ function detectDue(text: string, now: Date): string | null {
 }
 
 function detectTime(text: string): string | null {
-  const m = text.match(/\b(?:saat\s*)?([01]?\d|2[0-3])[:.]([0-5]\d)\b/) || text.match(/\bsaat\s*([01]?\d|2[0-3])\b/i);
-  if (m) return `${m[1].padStart(2, '0')}:${(m[2] ?? '00').padStart(2, '0')}`;
-  if (/sabah/i.test(text)) return '09:00';
-  if (/öğle/i.test(text)) return '12:30';
-  if (/akşam/i.test(text)) return '19:00';
+  // Sadece açıkça söylenen saat: "saat 3'te", "15:30", "bu akşam", "yarın sabah"
+  const m = text.match(/(?<!\p{L})(?:saat\s*)?([01]?\d|2[0-3])[:.]([0-5]\d)(?!\d)/u) || text.match(/(?<!\p{L})saat\s*([01]?\d|2[0-3])(?!\d)/iu);
+  if (m) {
+    let h = Number(m[1]);
+    // "saat 3" gündüz söylenir: akşam/öğleden sonra denmişse ya da 1–7 arasıysa öğleden sonra say
+    if (h >= 1 && h <= 7 && !/sabah/i.test(text)) h += 12;
+    if (/akşam|gece|öğleden sonra/i.test(text) && h < 12) h += 12;
+    return `${String(h % 24).padStart(2, '0')}:${(m[2] ?? '00').padStart(2, '0')}`;
+  }
+  const when = /(bu|yarın|öbür gün|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar)( günü)?\s+/i.source;
+  if (new RegExp(`${when}sabah`, 'i').test(text)) return '09:00';
+  if (new RegExp(`${when}öğle`, 'i').test(text)) return '12:30';
+  if (new RegExp(`${when}akşam(?!\\s*yeme)`, 'i').test(text)) return '19:00';
   return null;
 }
 
@@ -143,6 +151,11 @@ function cleanTitle(raw: string) {
   t = t.replace(NEED, '');
   // Tarih/saat bilgisi ayrı etiket olarak gösterildiği için başlıktan çıkar
   t = t.replace(/^(bugün|yarın|öbür gün|hafta ?sonu|bu akşam|bu sabah|(pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)( günü)?)( (sabah|öğlen?|akşam))?\s+/i, '');
+  // Saat ve "…'e kadar" da ayrı etiket olarak görünür
+  t = t.replace(/(^|\s)(saat\s*)?([01]?\d|2[0-3])[:.][0-5]\d(['’]?(te|ta|de|da|e|a))?(?=\s|$)/giu, '$1');
+  t = t.replace(/(^|\s)saat\s*([01]?\d|2[0-3])(['’]?(te|ta|de|da|e|a))?(?=\s|$)/giu, '$1');
+  t = t.replace(/(^|\s)(pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|yarın|hafta ?sonu)(y?[ae])?\s+kadar(?=\s|$)/giu, '$1');
+  t = t.replace(/\s+/g, ' ').trim();
   t = t.replace(/[.,;!?]+$/, '').trim();
   t = toImperative(t);
   if (!t) return '';
@@ -183,7 +196,8 @@ export function splitIntoClauses(text: string): string[] {
       const low = w.toLocaleLowerCase('tr');
       const next = words[i + 1]?.toLocaleLowerCase('tr');
       const prev = cur[cur.length - 1]?.toLocaleLowerCase('tr') ?? '';
-      if (low === 've' && cur.length && (BEFORE_VE.test(prev) || CLAUSE_END.test(prev)) && next) {
+      const afterImperative = IMPERATIVE.has(prev) && cur.length >= 2 && !!words[i + 2] && !IMPERATIVE.has(next ?? '');
+      if (low === 've' && cur.length && (BEFORE_VE.test(prev) || CLAUSE_END.test(prev) || afterImperative) && next) {
         flush(); // "ve" bırakılır
         continue;
       }

@@ -17,8 +17,8 @@ Kurallar:
 3. Her görevi 2–6 küçük, somut, hemen yapılabilir adıma böl. İlk adım çok kolay olsun (başlamayı kolaylaştırsın). Her adım 1–25 dakika; dakikayı gerçekçi tahmin et.
 4. Görev için uygun tek bir emoji seç.
 5. priority: acil/önemli dendiyse veya bugün/yarın ise "high"; "bir ara", "vakit olursa" dendiyse "low"; diğerleri "medium".
-6. Gün söylendiyse (yarın, cuma, hafta sonu, 20 Aralık…) bugünün tarihine göre YYYY-MM-DD olarak dueDate'e yaz; söylenmediyse null.
-7. Saat söylendiyse HH:mm olarak reminderTime'a yaz (akşam ≈ 19:00, sabah ≈ 09:00, öğlen ≈ 12:30); söylenmediyse null.
+6. Gün söylendiyse (yarın, cuma, hafta sonu, 20 Aralık…) bugünün tarihine göre YYYY-MM-DD olarak dueDate'e yaz; söylenmediyse null. Gün söylenmediyse ASLA tahmin etme, kendiliğinden gün koyma: dueDate null olsun.
+7. Saat söylendiyse HH:mm olarak reminderTime'a yaz (akşam ≈ 19:00, sabah ≈ 09:00, öğlen ≈ 12:30); söylenmediyse null. Saat söylenmediyse ASLA saat uydurma: reminderTime null olsun (sadece gün söylendiyse de null; "cuma" → dueDate var, reminderTime null). "Akşam yemeği", "sabah kahvaltısı" gibi ifadeler saat değildir.
 8. Başlıkları ve adımları UYGULAMA DİLİNDE yaz: ${language}. Kullanıcı başka dilde konuşsa veya tek kelime yazsa bile kelimelerini olduğu gibi kopyalama, ${language} diline ÇEVİR (ör. uygulama dili German iken "study math" → "Mathe lernen"; Turkish iken "call mom" → "Annemi ara"). Sıcak ve yargısız ol ama adımlarda gereksiz söz olmasın.
 9. SADECE yapılacak işleri görev yap. Şunlardan ASLA görev çıkarma: küfür, argo, hakaret, cinsel içerik, şaka, soru ("Türkiye'nin başkenti ne?"), sohbet, şarkı/şiir isteği, anlamsız sözler ve yapılacak bir işle ilgisi olmayan her şey.
 10. Başlıklara ve adımlara hiçbir zaman küfür, argo veya kaba söz yazma. Gerçek bir iş kaba sözlerle söylendiyse ("şu lanet ödevi bitirmem lazım") işi temiz ve nazik bir dille yaz ("Ödevi bitir").

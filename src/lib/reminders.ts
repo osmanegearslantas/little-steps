@@ -19,23 +19,17 @@ export function combine(dateISO: string, time: string) {
  * Kişi görevi söylerken gün/saat verdiyse otomatik hatırlatma zamanı.
  *  - gün + saat → o gün o saatte
  *  - sadece saat → bugün (geçtiyse yarın) o saatte
- *  - sadece gün → o gün 09:00 (bugünse ve 09:00 geçtiyse 1 saat sonra)
+ *  - sadece gün → hatırlatma yok (gün görevde görünür)
  *  - hiçbiri → hatırlatma yok
  */
 export function autoReminderAt(dueDate: string | null, reminderTime: string | null, now = new Date()): string | null {
-  if (!dueDate && !reminderTime) return null;
-  if (reminderTime) {
-    const day = dueDate ?? toISODate(now);
-    let at = combine(day, reminderTime);
-    if (!dueDate && at <= now) at = new Date(at.getTime() + 86400000);
-    return at > now ? at.toISOString() : null;
-  }
-  let at = combine(dueDate!, DEFAULT_REMINDER_TIME);
-  if (at <= now) {
-    if (dueDate !== toISODate(now)) return null; // geçmiş bir gün
-    at = roundUp(new Date(now.getTime() + 60 * 60000));
-  }
-  return at.toISOString();
+  // Saat söylenmediyse hatırlatma kurulmaz: uygulama kendi kafasına göre saat koymaz.
+  // (Sadece gün söylendiyse görevde gün görünür; hatırlatmayı kişi isterse kendisi seçer.)
+  if (!reminderTime) return null;
+  const day = dueDate ?? toISODate(now);
+  let at = combine(day, reminderTime);
+  if (!dueDate && at <= now) at = new Date(at.getTime() + 86400000);
+  return at > now ? at.toISOString() : null;
 }
 
 /** Dakikayı 15'in katına yuvarla (yukarı) */
